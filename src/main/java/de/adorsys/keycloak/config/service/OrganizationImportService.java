@@ -71,17 +71,20 @@ public class OrganizationImportService {
     private final UserRepository userRepository;
     private final ImportConfigProperties importConfigProperties;
     private final KeycloakProvider keycloakProvider;
+    private final OrganizationGroupImportService organizationGroupImportService;
 
     public OrganizationImportService(
             OrganizationRepository organizationRepository,
             UserRepository userRepository,
             ImportConfigProperties importConfigProperties,
-            KeycloakProvider keycloakProvider
+            KeycloakProvider keycloakProvider,
+            OrganizationGroupImportService organizationGroupImportService
     ) {
         this.organizationRepository = organizationRepository;
         this.userRepository = userRepository;
         this.importConfigProperties = importConfigProperties;
         this.keycloakProvider = keycloakProvider;
+        this.organizationGroupImportService = organizationGroupImportService;
     }
 
     public void doImport(RealmImport realmImport) {
@@ -119,7 +122,8 @@ public class OrganizationImportService {
                 .map(r -> new OrganizationImport(
                         toOrganizationRepresentation(r),
                         getDeclaredDomains(r),
-                        getDeclaredIdentityProviderLinks(r)))
+                        getDeclaredIdentityProviderLinks(r),
+                        OrganizationGroupImportService.parse(r)))
                 .toList();
     }
 
@@ -246,6 +250,8 @@ public class OrganizationImportService {
         updateOrganizationIfNecessary(realmName, organizationImport, existingOrganization);
         removeIdentityProviderAssociations(realmName, organizationId, organization);
         manageMemberships(realmName, organizationId, organization);
+        // after the memberships: only organization members can join organization groups
+        organizationGroupImportService.importGroups(realmName, organizationId, organizationAlias, organizationImport.groups());
     }
 
     private static OrganizationRepresentation withoutDomainRouting(OrganizationImport organizationImport) {
@@ -518,7 +524,8 @@ public class OrganizationImportService {
     private record OrganizationImport(
             OrganizationRepresentation organization,
             List<DeclaredDomain> domains,
-            List<DeclaredIdentityProviderLink> identityProviderLinks
+            List<DeclaredIdentityProviderLink> identityProviderLinks,
+            List<OrganizationGroupImportService.DeclaredGroup> groups
     ) {
     }
 

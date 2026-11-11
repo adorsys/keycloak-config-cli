@@ -84,7 +84,8 @@ class OrganizationImportServiceTest {
         when(keycloakProvider.getKeycloakVersion()).thenReturn("26.8.1");
 
         service = new OrganizationImportService(
-                organizationRepository, userRepository, importConfigProperties, keycloakProvider);
+                organizationRepository, userRepository, importConfigProperties, keycloakProvider,
+                mock(OrganizationGroupImportService.class));
     }
 
     @Test
