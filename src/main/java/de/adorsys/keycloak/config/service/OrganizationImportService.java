@@ -123,7 +123,7 @@ public class OrganizationImportService {
                         toOrganizationRepresentation(r),
                         getDeclaredDomains(r),
                         getDeclaredIdentityProviderLinks(r),
-                        OrganizationGroupImportService.parse(r)))
+                        OrganizationGroupImportService.parse(r).orElse(null)))
                 .toList();
     }
 
