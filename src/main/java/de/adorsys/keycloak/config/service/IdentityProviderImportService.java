@@ -67,9 +67,9 @@ public class IdentityProviderImportService {
     private void createOrUpdateOrDeleteIdentityProviders(RealmImport realmImport) {
         String realmName = realmImport.getRealm();
         List<IdentityProviderRepresentation> identityProviders = realmImport.getIdentityProviders();
-        List<IdentityProviderRepresentation> existingIdentityProviders = identityProviderRepository.getAll(realmName);
-
         if (identityProviders == null) return;
+
+        List<IdentityProviderRepresentation> existingIdentityProviders = identityProviderRepository.getAll(realmName);
 
         if (importConfigProperties.getManaged().getIdentityProvider() == ImportManagedPropertiesValues.FULL) {
             deleteIdentityProvidersMissingInImport(realmName, identityProviders, existingIdentityProviders);

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- Read all identity providers page by page instead of only the first page returned by Keycloak 23+ (100 by default), so recreating a top-level flow used as first or post broker login flow by more than 100 identity providers no longer fails with HTTP 500 [#1800](https://github.com/adorsys/keycloak-config-cli/issues/1800)
+- With `import.managed.identity-provider=full` / `import.managed.identity-provider-mapper=full` (the defaults), identity providers and mappers beyond the first 100 that are missing from the import are now deleted like all others; previously they were silently left untouched [#1800](https://github.com/adorsys/keycloak-config-cli/issues/1800)
+
 ## [6.6.0] - 2026-11-24
 
 ### Changed

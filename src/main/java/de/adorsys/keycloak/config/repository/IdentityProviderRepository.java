@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.repository;
 
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
+import de.adorsys.keycloak.config.resource.IdentityProvidersPageResource;
 import de.adorsys.keycloak.config.resource.ManagementPermissions;
 import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.admin.client.resource.IdentityProviderResource;
@@ -31,7 +32,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import jakarta.ws.rs.NotFoundException;
@@ -40,6 +44,7 @@ import jakarta.ws.rs.core.Response;
 @Service
 @ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "IMPORT", matchIfMissing = true)
 public class IdentityProviderRepository {
+    private static final int PAGE_SIZE = 100;
 
     private final RealmRepository realmRepository;
     private final KeycloakProvider keycloakProvider;
@@ -72,8 +77,34 @@ public class IdentityProviderRepository {
         return identityProviderResource.toRepresentation();
     }
 
+    /**
+     * Returns all identity providers of the realm as full representations (including the
+     * first/post broker login flow aliases), reading every page of the paged instances endpoint.
+     * <p>
+     * Pages are merged by alias, so a server which ignores the paging parameters and returns the full list
+     * on every request terminates after the second request instead of looping forever.
+     */
     public List<IdentityProviderRepresentation> getAll(String realmName) {
-        return realmRepository.getResource(realmName).identityProviders().findAll();
+        IdentityProvidersPageResource resource = keycloakProvider.getCustomApiProxy(IdentityProvidersPageResource.class);
+        Map<String, IdentityProviderRepresentation> identityProviders = new LinkedHashMap<>();
+
+        int first = 0;
+        while (true) {
+            List<IdentityProviderRepresentation> page = resource.find(realmName, false, first, PAGE_SIZE);
+            if (page == null || page.isEmpty()) {
+                break;
+            }
+
+            int sizeBefore = identityProviders.size();
+            page.forEach(identityProvider -> identityProviders.putIfAbsent(identityProvider.getAlias(), identityProvider));
+
+            if (page.size() < PAGE_SIZE || identityProviders.size() == sizeBefore) {
+                break;
+            }
+            first += page.size();
+        }
+
+        return new ArrayList<>(identityProviders.values());
     }
 
     public void create(String realmName, IdentityProviderRepresentation identityProvider) {
