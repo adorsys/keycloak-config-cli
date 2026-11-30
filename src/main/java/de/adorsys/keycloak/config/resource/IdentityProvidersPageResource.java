@@ -34,9 +34,10 @@ import jakarta.ws.rs.core.MediaType;
 /**
  * JAX-RS proxy interface reading one page of identity providers of a realm.
  * <p>
- * Keycloak 26 pages {@code GET /identity-provider/instances} (100 entries by default), while
- * {@code IdentityProvidersResource#findAll()} sends no paging parameters and admin clients older than 26
- * have no paged {@code find} method. Servers which do not support paging ignore the query parameters.
+ * Keycloak 23+ pages {@code GET /identity-provider/instances} (100 entries by default), while
+ * {@code IdentityProvidersResource#findAll()} sends no paging parameters and the 21.x admin client (used by the
+ * pre-keycloak22 profile) has no paged {@code find} method. Servers which do not support paging ignore the query
+ * parameters.
  */
 public interface IdentityProvidersPageResource {
 
