@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Group import no longer lists every group of the realm for each group it looks up. Top-level groups are found with Keycloak's exact name search, and the full group list is only loaded with `import.managed.group=full`, so the cost of a group import depends on the import instead of the number of groups in the realm [#1681](https://github.com/adorsys/keycloak-config-cli/issues/1681)
 - YAML workflows with an unquoted `on:` key can be imported. YAML 1.1 reads that key as the boolean `true`, so the import failed with `Unrecognized field "true"`; quoting it as `"on":` was required until now [#1667](https://github.com/adorsys/keycloak-config-cli/issues/1667)
 - Signed JWT client assertions (`keycloak.client-assertion-file`) with `keycloak.grant-type=client_credentials` now work in the images for Keycloak 21 to 26.0. These images use a Keycloak admin client before 26.0.4, which requires a client secret for `client_credentials`, so keycloak-config-cli failed at startup with `clientSecret required with grant_type=client_credentials`.
+- Read the clients page by page when importing client roles; listing every client of the realm in one request ran past the Keycloak transaction timeout in realms with many clients and failed with a `JsonMappingException` on the cut-off response [#1799](https://github.com/adorsys/keycloak-config-cli/issues/1799)
 
 ## [6.6.0] - 2026-11-24
 
