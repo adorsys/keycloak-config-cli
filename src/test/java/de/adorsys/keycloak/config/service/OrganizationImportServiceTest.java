@@ -20,6 +20,7 @@
 
 package de.adorsys.keycloak.config.service;
 
+import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
@@ -50,6 +51,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -64,6 +68,7 @@ class OrganizationImportServiceTest {
     private ImportConfigProperties importConfigProperties;
     private ImportConfigProperties.ImportManagedProperties managedProperties;
     private KeycloakProvider keycloakProvider;
+    private ImportConfigProperties.ImportBehaviorsProperties behaviorsProperties;
 
     private OrganizationImportService service;
 
@@ -78,6 +83,9 @@ class OrganizationImportServiceTest {
         when(importConfigProperties.getManaged()).thenReturn(managedProperties);
         when(managedProperties.getOrganization()).thenReturn(ImportManagedPropertiesValues.NO_DELETE);
         when(keycloakProvider.getKeycloakVersion()).thenReturn("26.8.1");
+        behaviorsProperties = mock(ImportConfigProperties.ImportBehaviorsProperties.class);
+        when(importConfigProperties.getBehaviors()).thenReturn(behaviorsProperties);
+        when(behaviorsProperties.isFailOnOrganizationError()).thenReturn(false);
 
         service = new OrganizationImportService(
                 organizationRepository, userRepository, importConfigProperties, keycloakProvider);
@@ -684,6 +692,84 @@ class OrganizationImportServiceTest {
         InOrder order = inOrder(organizationRepository);
         order.verify(organizationRepository).update(eq("test"), any(OrganizationRepresentation.class));
         order.verify(organizationRepository).removeIdentityProvider("test", "org-a-id", "corp");
+    }
+
+    @Test
+    void doImport_failOnError_shouldThrowWhenMemberUserIsMissing() {
+        when(behaviorsProperties.isFailOnOrganizationError()).thenReturn(true);
+        mockExistingOrganization(organization("org-a-id", "org-a"));
+        when(userRepository.search("test", "missing-user")).thenReturn(Optional.empty());
+
+        RealmImport realmImport = realmImport(
+                Map.of("alias", "org-a", "members", List.of(Map.of("username", "missing-user"))));
+
+        ImportProcessingException thrown = assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+        assertTrue(thrown.getMessage().contains("missing-user"), thrown.getMessage());
+    }
+
+    @Test
+    void doImport_failOnError_shouldThrowWhenIdentityProviderCannotBeLinked() {
+        when(behaviorsProperties.isFailOnOrganizationError()).thenReturn(true);
+        mockExistingOrganization(organization("org-a-id", "org-a"));
+        doThrow(new ImportProcessingException("HTTP 404"))
+                .when(organizationRepository).addIdentityProvider("test", "org-a-id", "missing-idp");
+
+        RealmImport realmImport = realmImport(
+                Map.of("alias", "org-a", "identityProviders", List.of(Map.of("alias", "missing-idp"))));
+
+        ImportProcessingException thrown = assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+        assertTrue(thrown.getMessage().contains("missing-idp"), thrown.getMessage());
+    }
+
+    @Test
+    void doImport_failOnError_shouldThrowForDuplicateAndMissingAliases() {
+        when(behaviorsProperties.isFailOnOrganizationError()).thenReturn(true);
+        mockExistingOrganization(organization("org-a-id", "org-a"));
+
+        RealmImport realmImport = realmImport(
+                Map.of("alias", "org-a"),
+                Map.of("alias", "org-a"),
+                Map.of("name", "no-alias"));
+
+        ImportProcessingException thrown = assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+        assertTrue(thrown.getMessage().contains("2 error(s)"), thrown.getMessage());
+        verify(organizationRepository, times(1)).getByAlias("test", "org-a");
+    }
+
+    @Test
+    void doImport_shouldContinueWithNextOrganizationWhenOneFails() {
+        when(organizationRepository.search("test", "org-broken")).thenReturn(Optional.empty());
+        doThrow(new ImportProcessingException("HTTP 409 domain already in use"))
+                .when(organizationRepository).create(eq("test"), any());
+        mockExistingOrganization(organization("org-b-id", "org-b"));
+
+        RealmImport realmImport = realmImport(Map.of("alias", "org-broken"), Map.of("alias", "org-b"));
+
+        service.doImport(realmImport);
+
+        verify(organizationRepository).getIdentityProviders("test", "org-b-id");
+        verify(organizationRepository).getMembers("test", "org-b-id");
+    }
+
+    @Test
+    void doImport_withoutFailOnError_shouldNotThrow() {
+        mockExistingOrganization(organization("org-a-id", "org-a"));
+        when(userRepository.search("test", "missing-user")).thenReturn(Optional.empty());
+
+        RealmImport realmImport = realmImport(
+                Map.of("alias", "org-a", "members", List.of(Map.of("username", "missing-user"))));
+
+        service.doImport(realmImport);
+
+        verify(organizationRepository, never()).addMember(eq("test"), eq("org-a-id"), anyString());
+    }
+
+    @SafeVarargs
+    private static RealmImport realmImport(Map<String, Object>... organizations) {
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test");
+        realmImport.setOrganizationsRaw(List.of(organizations));
+        return realmImport;
     }
 
     private void mockExistingOrganization(OrganizationRepresentation existing) {

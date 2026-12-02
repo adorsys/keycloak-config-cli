@@ -1,0 +1,165 @@
+{
+  "realm": "org-many-members-test",
+  "enabled": true,
+  "organizationsEnabled": true,
+  "users": [
+    {
+      "username": "member01",
+      "email": "member01@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "01"
+    },
+    {
+      "username": "member02",
+      "email": "member02@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "02"
+    },
+    {
+      "username": "member03",
+      "email": "member03@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "03"
+    },
+    {
+      "username": "member04",
+      "email": "member04@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "04"
+    },
+    {
+      "username": "member05",
+      "email": "member05@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "05"
+    },
+    {
+      "username": "member06",
+      "email": "member06@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "06"
+    },
+    {
+      "username": "member07",
+      "email": "member07@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "07"
+    },
+    {
+      "username": "member08",
+      "email": "member08@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "08"
+    },
+    {
+      "username": "member09",
+      "email": "member09@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "09"
+    },
+    {
+      "username": "member10",
+      "email": "member10@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "10"
+    },
+    {
+      "username": "member11",
+      "email": "member11@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "11"
+    },
+    {
+      "username": "member12",
+      "email": "member12@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "12"
+    },
+    {
+      "username": "member13",
+      "email": "member13@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "13"
+    },
+    {
+      "username": "member14",
+      "email": "member14@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "14"
+    },
+    {
+      "username": "member15",
+      "email": "member15@many-members.example",
+      "enabled": true,
+      "firstName": "Member",
+      "lastName": "15"
+    }
+  ],
+  "organizations": [
+    {
+      "alias": "many-members",
+      "name": "Many Members",
+      "members": [
+        {
+          "username": "member01"
+        },
+        {
+          "username": "member02"
+        },
+        {
+          "username": "member03"
+        },
+        {
+          "username": "member04"
+        },
+        {
+          "username": "member05"
+        },
+        {
+          "username": "member06"
+        },
+        {
+          "username": "member07"
+        },
+        {
+          "username": "member08"
+        },
+        {
+          "username": "member09"
+        },
+        {
+          "username": "member10"
+        },
+        {
+          "username": "member11"
+        },
+        {
+          "username": "member12"
+        },
+        {
+          "username": "member13"
+        },
+        {
+          "username": "member14"
+        },
+        {
+          "username": "member15"
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 - Import per-organization identity-provider link settings (`autoMembership` and `membershipType`) on Keycloak 26.8+, preserving alias-only imports and independently reconciling a shared identity provider for each organization [#1729](https://github.com/adorsys/keycloak-config-cli/issues/1729)
+- Add `import.behaviors.fail-on-organization-error` (default `false`). When enabled, the run exits non-zero if an organization cannot be created, updated or deleted, or if one of its members or identity providers cannot be linked or unlinked [#1802](https://github.com/adorsys/keycloak-config-cli/issues/1802)
 
 ### Fixed
 - Fix `NullPointerException` in SnakeYAML when a substitution in a YAML file returns a list or object (for example `"$(env:URIS)"` with a JSON array), and the `expected '<document start>'` parse error when a substituted value starts with `[` but is plain text (for example `[Test] Portal`). Regression in 6.6.0 [#1796](https://github.com/adorsys/keycloak-config-cli/issues/1796)
@@ -17,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Group import no longer lists every group of the realm for each group it looks up. Top-level groups are found with Keycloak's exact name search, and the full group list is only loaded with `import.managed.group=full`, so the cost of a group import depends on the import instead of the number of groups in the realm [#1681](https://github.com/adorsys/keycloak-config-cli/issues/1681)
 - YAML workflows with an unquoted `on:` key can be imported. YAML 1.1 reads that key as the boolean `true`, so the import failed with `Unrecognized field "true"`; quoting it as `"on":` was required until now [#1667](https://github.com/adorsys/keycloak-config-cli/issues/1667)
 - Signed JWT client assertions (`keycloak.client-assertion-file`) with `keycloak.grant-type=client_credentials` now work in the images for Keycloak 21 to 26.0. These images use a Keycloak admin client before 26.0.4, which requires a client secret for `client_credentials`, so keycloak-config-cli failed at startup with `clientSecret required with grant_type=client_credentials`.
+- Read all organization members page by page; Keycloak returns only the first 10 members without paging, which left stale members in place with `import.managed.organization=full` and caused duplicate `addMember` calls with `no-delete` [#1802](https://github.com/adorsys/keycloak-config-cli/issues/1802)
+- Check the HTTP status of organization member, identity provider, update and delete calls, so Keycloak errors are reported instead of only logged at debug level; one failing organization no longer stops the import of the following organizations [#1802](https://github.com/adorsys/keycloak-config-cli/issues/1802)
 
 ## [6.6.0] - 2026-11-24
 

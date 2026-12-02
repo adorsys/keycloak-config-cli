@@ -460,9 +460,14 @@ public class ImportConfigProperties {
         @NotNull
         private final Collection<String> userUpdateIgnoredProperties;
 
+        @NotNull
+        private final boolean failOnOrganizationError;
+
         public ImportBehaviorsProperties(boolean syncUserFederation, boolean removeDefaultRoleFromUser, boolean skipAttributesForFederatedUser,
                                          boolean checksumWithCacheKey, @DefaultValue("continue") ChecksumChangedOption checksumChanged,
-                                         @DefaultValue("attributes") Collection<String> userUpdateIgnoredProperties) {
+                                         @DefaultValue("attributes") Collection<String> userUpdateIgnoredProperties,
+                                         @DefaultValue("false") boolean failOnOrganizationError) {
+            this.failOnOrganizationError = failOnOrganizationError;
             this.syncUserFederation = syncUserFederation;
             this.removeDefaultRoleFromUser = removeDefaultRoleFromUser;
             this.skipAttributesForFederatedUser = skipAttributesForFederatedUser;
@@ -499,6 +504,10 @@ public class ImportConfigProperties {
 
         public ChecksumChangedOption getChecksumChanged() {
             return checksumChanged;
+        }
+
+        public boolean isFailOnOrganizationError() {
+            return failOnOrganizationError;
         }
 
         public Collection<String> getUserUpdateIgnoredProperties() {
