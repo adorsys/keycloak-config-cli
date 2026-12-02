@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- Read the clients page by page when importing client roles; listing every client of the realm in one request ran past the Keycloak transaction timeout in realms with many clients and failed with a `JsonMappingException` on the cut-off response [#1799](https://github.com/adorsys/keycloak-config-cli/issues/1799)
+
 ## [6.6.0] - 2026-11-24
 
 ### Changed
