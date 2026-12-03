@@ -6,24 +6,31 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
+        <meta name="description" content="keycloak-config-cli 6.4.0 adds support for updating a Keycloak user's username through declarative configuration.">
+      
+      
+        <meta name="author" content="keycloak-config-cli contributors">
       
       
         <link rel="canonical" href="https://adorsys.github.io/keycloak-config-cli/blog/keycloak-config-cli-v640-released/">
       
       
-        <link rel="prev" href="../keycloak-config-cli-v650-released/">
       
+        <link rel="next" href="../keycloak-config-cli-v650-released/">
       
       
         
       
+      
+        <link rel="alternate" type="application/rss+xml" title="RSS feed" href="../../feed_rss_created.xml">
+        <link rel="alternate" type="application/rss+xml" title="RSS feed of updated content" href="../../feed_rss_updated.xml">
       
       <link rel="icon" href="../../static/images/logo-profile.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>keycloak-config-cli v6.4.0 Released - keycloak-config-cli</title>
+        <title>keycloak-config-cli v6.4.0: Update usernames through configuration - keycloak-config-cli</title>
       
     
     
@@ -54,10 +61,33 @@
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
+  
+
+
+  
+  
+
+
+  
+    <script>if("undefined"!=typeof __md_analytics){var consent=__md_get("__consent");consent&&consent.analytics&&__md_analytics()}</script>
+  
 
     
     
-  </head>
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="keycloak-config-cli v6.4.0: Update usernames through configuration - keycloak-config-cli" />
+<meta property="og:description" content="keycloak-config-cli 6.4.0 adds support for updating a Keycloak user's username through declarative configuration." />
+<meta property="og:image" content="https://adorsys.github.io/keycloak-config-cli/assets/images/social/blog/keycloak-config-cli-v640-released.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://adorsys.github.io/keycloak-config-cli/blog/keycloak-config-cli-v640-released/" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="keycloak-config-cli v6.4.0: Update usernames through configuration - keycloak-config-cli" />
+<meta property="twitter:description" content="keycloak-config-cli 6.4.0 adds support for updating a Keycloak user's username through declarative configuration." />
+<meta property="twitter:image" content="https://adorsys.github.io/keycloak-config-cli/assets/images/social/blog/keycloak-config-cli-v640-released.png" />
+</head>
   
   
     
@@ -76,7 +106,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#keycloak-config-cli-v640-released" class="md-skip">
+        <a href="#keycloak-config-cli-v640-update-usernames-through-configuration" class="md-skip">
           Skip to content
         </a>
       
@@ -112,7 +142,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              keycloak-config-cli v6.4.0 Released
+              keycloak-config-cli v6.4.0: Update usernames through configuration
             
           </span>
         </div>
@@ -260,6 +290,8 @@
           
   
   
+    
+  
   Docs
 
         </a>
@@ -282,6 +314,8 @@
         <a href="../../config/user-username-update/" class="md-tabs__link">
           
   
+  
+    
   
   Use Cases
 
@@ -315,17 +349,20 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../../community/" class="md-tabs__link">
-        
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../community/" class="md-tabs__link">
+          
   
   
     
   
   Community
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -333,13 +370,17 @@
   
   
   
+    
+  
   
     
     
-      <li class="md-tabs__item">
-        <a href="../2019-05-28-first-blog-post/" class="md-tabs__link">
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
           
   
+  
+    
   
   Blog
 
@@ -469,6 +510,20 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
     
     
       
@@ -522,6 +577,14 @@
   
   
     
+    
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -668,6 +731,70 @@
   
   
     
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1599,6 +1726,20 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
     
     
       
@@ -1829,6 +1970,18 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
     
     
       
@@ -2031,6 +2184,16 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
     
     
       
@@ -2204,6 +2367,18 @@
   
   
     
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -2413,6 +2588,62 @@
   
   
     
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -3256,6 +3487,70 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../community/" class="md-nav__link">
         
@@ -3276,34 +3571,144 @@
     </li>
   
 
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
-        
-          
-          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+              
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/writing-articles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing Articles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/content-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/publishing-calendar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing Calendar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -3317,10 +3722,16 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
@@ -3332,20 +3743,22 @@
           <ul class="md-nav__list" data-md-scrollfix>
             
               
+            
+              
                 
   
   
   
   
     <li class="md-nav__item">
-      <a href="../2019-05-28-first-blog-post/" class="md-nav__link">
+      <a href="../topics/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    First Post
+    Topics
   
 
     
@@ -3365,15 +3778,80 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_3" id="__nav_7_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Archive
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Archive
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+    
+  
+  
     <li class="md-nav__item">
-      <a href="../2019-05-29-long-blog-post/" class="md-nav__link">
+      <a href="../archive/2026/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Long Post
+    2026
   
 
     
@@ -3392,16 +3870,18 @@
   
   
   
+    
+  
   
     <li class="md-nav__item">
-      <a href="../2021-08-26-welcome/" class="md-nav__link">
+      <a href="../archive/2025/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Welcome
+    2025
   
 
     
@@ -3410,6 +3890,276 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Categories
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Categories
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../category/releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../category/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../category/tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authors
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Authors
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../author/kccli-team/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    keycloak-config-cli contributors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -3451,49 +4201,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#whats-new" class="md-nav__link">
+  <a href="#what-changed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What's New
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="What&#39;s New">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-26x-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 26.x Support
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sandboxed-javascript-evaluation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sandboxed JavaScript Evaluation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#upgrade-guide" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Upgrade Guide
+        What changed
       
     </span>
   </a>
@@ -3501,10 +4212,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#download" class="md-nav__link">
+  <a href="#evidence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Download
+        Evidence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrade-safely" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade safely
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Related reading
       
     </span>
   </a>
@@ -3536,6 +4269,25 @@
               </div>
             </div>
             
+              <div class="md-post__authors md-typeset">
+                
+                  <div class="md-profile md-post__profile">
+                    <span class="md-author md-author--long">
+                      <img src="https://github.com/adorsys.png" alt="keycloak-config-cli contributors">
+                    </span>
+                    <span class="md-profile__description">
+                      <strong>
+                        
+                          <a href="https://github.com/adorsys/keycloak-config-cli/graphs/contributors">keycloak-config-cli contributors</a>
+                        
+                      </strong>
+                      <br>
+                      Maintainers and contributors to keycloak-config-cli
+                    </span>
+                  </div>
+                
+              </div>
+            
             <ul class="md-post__meta md-nav__list">
               <li class="md-nav__item md-nav__item--section">
                 <div class="md-post__title">
@@ -3548,10 +4300,20 @@
                     <li class="md-nav__item">
                       <div class="md-nav__link">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 19H5V8h14m-3-7v2H8V1H6v2H5c-1.11 0-2 .89-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-1V1m-1 11h-5v5h5z"/></svg>
-                        <time datetime="2026-03-15 00:00:00+00:00" class="md-ellipsis">March 15, 2026</time>
+                        <time datetime="2025-02-21 00:00:00+00:00" class="md-ellipsis">February 21, 2025</time>
                       </div>
                     </li>
                     
+                    
+                      <li class="md-nav__item">
+                        <div class="md-nav__link">
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 3v15h3V3zm3 2 4 13 3-1-4-13zM5 5v13h3V5zM3 19v2h18v-2z"/></svg>
+                          <span class="md-ellipsis">
+                            in
+                            
+                              <a href="../category/releases/">Releases</a></span>
+                        </div>
+                      </li>
                     
                     
                       
@@ -3582,33 +4344,58 @@
   
 
 
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <a href="../topics/#tag:configuration-as-code" class="md-tag">Configuration as Code</a>
+      
+    
+      
+      
+      
+      
+        <a href="../topics/#tag:release" class="md-tag">Release</a>
+      
+    
+  </nav>
 
 
-<h1 id="keycloak-config-cli-v640-released">keycloak-config-cli v6.4.0 Released</h1>
-<p>We're excited to announce the release of keycloak-config-cli v6.4.0!</p>
-<h2 id="whats-new">What's New</h2>
-<h3 id="keycloak-26x-support">Keycloak 26.x Support</h3>
-<p>Full compatibility with the latest Keycloak 26.x release, including support for:</p>
+
+<h1 id="keycloak-config-cli-v640-update-usernames-through-configuration">keycloak-config-cli v6.4.0: Update usernames through configuration</h1>
+<p>keycloak-config-cli 6.4.0 was released on February 21, 2025. Its documented
+addition is support for updating a user's username through the import
+configuration.</p>
+<!-- more -->
+
+<h2 id="what-changed">What changed</h2>
+<p>The tagged 6.4.0 changelog records this username-update capability as the
+release's addition.</p>
+<p>The release scope is intentionally narrow. We do not attribute unrelated
+Keycloak compatibility, JavaScript substitution, or performance work to this
+version because those items are not present in the tagged 6.4.0 changelog.</p>
+<h2 id="evidence">Evidence</h2>
 <ul>
-<li>New authentication flows</li>
-<li>Enhanced user profile features</li>
-<li>Improved performance for large realm imports</li>
+<li><a href="https://github.com/adorsys/keycloak-config-cli/blob/v6.4.0/CHANGELOG.md#L9-L11">Tagged 6.4.0 changelog, exact release lines</a></li>
+<li><a href="https://github.com/adorsys/keycloak-config-cli/issues/810">Implementation issue #810</a></li>
+<li><a href="https://github.com/adorsys/keycloak-config-cli/releases/tag/v6.4.0">GitHub release v6.4.0</a></li>
 </ul>
-<h3 id="sandboxed-javascript-evaluation">Sandboxed JavaScript Evaluation</h3>
-<p>JavaScript variable substitution now runs in a sandboxed environment for improved security. Dynamic expressions in your YAML files are safer than ever.</p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">sessionTimeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${javascript</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2 * 60 * 60}</span>
+<h2 id="upgrade-safely">Upgrade safely</h2>
+<p>Pin the release instead of using a moving tag:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>docker<span class="w"> </span>pull<span class="w"> </span>adorsys/keycloak-config-cli:6.4.0
 </span></code></pre></div>
-<h2 id="upgrade-guide">Upgrade Guide</h2>
-<p>To upgrade from v6.3.x:</p>
-<ol>
-<li>Update your Docker image tag to <code>v6.4.0</code></li>
-<li>Review the <a href="https://github.com/adorsys/keycloak-config-cli/releases/tag/v6.4.0">changelog</a></li>
-<li>Test in a non-production environment first</li>
-</ol>
-<h2 id="download">Download</h2>
-<p>Get the latest release from <a href="https://github.com/adorsys/keycloak-config-cli/releases/tag/v6.4.0">GitHub Releases</a> or pull the Docker image:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>pull<span class="w"> </span>adorsys/keycloak-config-cli:v6.4.0
-</span></code></pre></div>
+<p>Test username changes in a non-production realm first. A username can be used
+by applications and external processes as an identifier, so changing it may
+affect integrations outside Keycloak.</p>
+<h2 id="related-reading">Related reading</h2>
+<ul>
+<li><a href="../../config/user-username-update/">How username updates behave</a></li>
+<li><a href="../keycloak-config-cli-v650-released/">What changed in keycloak-config-cli 6.5.0</a></li>
+</ul>
+<p><a class="md-button md-button--primary" data-analytics-event="article_cta" data-analytics-label="v640_username_update_docs" href="../../config/user-username-update/">Review username-update behavior</a>
+<a class="md-button" data-analytics-event="release_download" data-analytics-label="v640_github_release" href="https://github.com/adorsys/keycloak-config-cli/releases/tag/v6.4.0">Download v6.4.0</a></p>
 
 
 
@@ -3620,6 +4407,8 @@
   
 
 
+
+  
 
 
   
@@ -3693,10 +4482,85 @@
     </div>
     
     
+      <div class="md-consent" data-md-component="consent" id="__consent" hidden>
+        <div class="md-consent__overlay"></div>
+        <aside class="md-consent__inner">
+          <form class="md-consent__form md-grid md-typeset" name="consent">
+            
+
+
+  
+
+
+<h4>Cookie consent</h4>
+<p>We use optional analytics to understand which documentation and article links are useful. Analytics remains disabled until you consent.</p>
+<input class="md-toggle" type="checkbox" id="__settings" >
+<div class="md-consent__settings">
+  <ul class="task-list">
+    
+    
+      
+        
+  
+  
+    
+    
+  
+  <li class="task-list-item">
+    <label class="task-list-control">
+      <input type="checkbox" name="analytics" checked>
+      <span class="task-list-indicator"></span>
+      Google Analytics
+    </label>
+  </li>
+
+      
+    
+    
+      
+        
+  
+  
+    
+    
+  
+  <li class="task-list-item">
+    <label class="task-list-control">
+      <input type="checkbox" name="github" checked>
+      <span class="task-list-indicator"></span>
+      GitHub
+    </label>
+  </li>
+
+      
+    
+    
+  </ul>
+</div>
+<div class="md-consent__controls">
+  
+    
+      <button class="md-button md-button--primary">Accept</button>
+    
+    
+    
+  
+    
+    
+    
+      <label class="md-button" for="__settings">Manage settings</label>
+    
+  
+</div>
+          </form>
+        </aside>
+      </div>
+      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout((function(){document.querySelector("[data-md-component=consent]").hidden=!1}),250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,(function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map((function(e){return[e,!0]})))),location.hash="",location.reload()}))</script>
+    
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
