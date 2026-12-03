@@ -33,6 +33,8 @@ public class WorkflowRepresentation {
     private String id;
     private String name;
     private Boolean enabled;
+    // YAML 1.1 reads an unquoted `on:` key as the boolean true, which Jackson then sees as the property "true"
+    @JsonAlias("true")
     private String on;
     private WorkflowScheduleRepresentation schedule;
     private WorkflowConcurrencyRepresentation concurrency;
