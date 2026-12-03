@@ -1,0 +1,70 @@
+---
+name: Documentation drift
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/ci.yaml'
+      - '.github/workflows/documentation-drift.yml'
+      - 'README.md'
+      - 'contrib/charts/keycloak-config-cli/templates/job.yaml'
+      - 'contrib/charts/keycloak-config-cli/values.yaml'
+      - 'docs/FEATURES.md'
+      - 'docs/IMPORT.md'
+      - 'docs/MANAGED.md'
+      - 'docs/NORMALIZE.md'
+      - 'docs/SKIP_SERVER_INFO.md'
+      - 'src/main/java/de/adorsys/keycloak/config/properties/**'
+      - 'src/main/resources/application.properties'
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-drift
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Compare public documentation with main
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the documentation site
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: feat/documentation
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Install documentation dependencies
+        run: pip install -r requirements-docs.txt
+
+      - name: Fetch current application source
+        run: git fetch --no-tags origin main:refs/remotes/origin/main
+
+      - name: Detect source and example drift
+        run: python scripts/check_documentation.py --source-ref origin/main
+
+      - name: Build documentation strictly
+        run: mkdocs build --clean --strict
+
+      - name: Validate documentation links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --root-dir '${{ github.workspace }}/docs' --config .lychee.toml './docs/**/*.md'
+          fail: true
+          failIfEmpty: true
+          format: markdown
+          jobSummary: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
