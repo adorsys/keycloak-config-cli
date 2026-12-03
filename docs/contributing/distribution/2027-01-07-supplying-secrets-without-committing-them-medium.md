@@ -77,6 +77,8 @@ evidence links, and the verification checklist.
 - [ ] Canonical website article is live and resolves successfully.
 - [ ] Import the clean adaptation into Medium.
 - [ ] Configure the website article as the canonical URL.
+- [ ] Keep the canonical URL clean and add the documented Medium campaign
+  parameters only to reader-facing website links.
 - [ ] Verify the canonical link in the published page source.
 - [ ] Verify title, description, and topic.
 - [ ] Record the published Medium URL in this file and the roadmap.

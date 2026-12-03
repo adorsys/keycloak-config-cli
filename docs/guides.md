@@ -1,3 +1,8 @@
+---
+title: keycloak-config-cli Guides
+description: Follow task-oriented keycloak-config-cli guides from installation and authentication through CI/CD, Kubernetes, safe operations, and troubleshooting.
+---
+
 # Guides
 
 Use these paths to move from a first import to a production operating model.

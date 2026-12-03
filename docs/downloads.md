@@ -1,3 +1,8 @@
+---
+title: Download keycloak-config-cli
+description: Get keycloak-config-cli container images, Java archives, Helm charts, release notes, and source code from the official distribution channels.
+---
+
 # Downloads
 
 Get keycloak-config-cli for your platform.

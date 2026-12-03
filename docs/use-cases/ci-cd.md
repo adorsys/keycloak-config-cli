@@ -1,3 +1,8 @@
+---
+title: Apply Keycloak Configuration from CI/CD
+description: Reconcile reviewed Keycloak realm configuration from a finite CI/CD job using pinned images, protected credentials, and post-import verification.
+---
+
 # Apply configuration from CI/CD
 
 Use a finite pipeline job when a reviewed configuration revision should be

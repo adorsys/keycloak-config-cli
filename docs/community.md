@@ -1,3 +1,8 @@
+---
+title: keycloak-config-cli Community
+description: Join keycloak-config-cli discussions, report issues, contribute changes, review releases, and connect with other Keycloak operators.
+---
+
 # Community
 
 Connect with the keycloak-config-cli community.

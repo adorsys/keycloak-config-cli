@@ -1,3 +1,8 @@
+---
+title: Troubleshooting keycloak-config-cli
+description: Diagnose missing import files, authentication and authorization failures, TLS errors, version mismatches, deletion surprises, and slow imports.
+---
+
 # Troubleshooting
 
 ## The CLI finds no files

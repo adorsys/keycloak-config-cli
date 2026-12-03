@@ -45,6 +45,7 @@ require before enabling full management?
 - [ ] Maintainer technical review is complete.
 - [ ] Website article is live.
 - [ ] Website link resolves successfully.
+- [ ] Website link uses the documented GitHub Discussion campaign parameters.
 - [ ] Discussion claims still match the canonical article.
 - [ ] Publish in the correct repository discussion category.
 - [ ] Record the published URL in this file and the roadmap.

@@ -28,6 +28,7 @@ clients, roles, groups, scopes, and flows?
 
 - [ ] Maintainer review is complete.
 - [ ] Canonical article is live and its URL is inserted above.
+- [ ] Website link uses the documented GitHub Discussion campaign parameters.
 - [ ] Claims still match the canonical article.
 - [ ] Publish in the correct Discussion category.
 - [ ] Record the Discussion URL in this file and roadmap.

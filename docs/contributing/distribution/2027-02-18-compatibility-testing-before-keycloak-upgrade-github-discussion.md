@@ -31,6 +31,7 @@ keycloak-config-cli version pair?
 
 - [ ] Maintainer compatibility review is complete.
 - [ ] Canonical article is live and linked above.
+- [ ] Website link uses the documented GitHub Discussion campaign parameters.
 - [ ] Matrix claims were refreshed against current immutable evidence.
 - [ ] Publish in the correct Discussion category.
 - [ ] Record the Discussion URL in this file and roadmap.

@@ -27,7 +27,9 @@ website article.
 - Release day: factual release note derived only from the tagged changelog and
   release artifacts.
 - Monthly: review broken external links, outdated version statements, and
-  articles affected by Keycloak or keycloak-config-cli releases.
+  articles affected by Keycloak or keycloak-config-cli releases, following the
+  [content-performance procedure](content-performance.md). The automated audit
+  runs at 09:00 Africa/Douala on the first day of each month.
 - Quarterly: review topic performance and change the calendar based on useful
   search, CTA, and referral evidence—not vanity traffic alone.
 

@@ -1,3 +1,8 @@
+---
+title: keycloak-config-cli Quick Start
+description: Start a disposable Keycloak instance, import a realm with keycloak-config-cli, and verify the result in a few minutes.
+---
+
 # Quick Start
 
 Get started with keycloak-config-cli in just a few minutes.

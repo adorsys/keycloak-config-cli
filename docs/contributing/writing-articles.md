@@ -162,6 +162,10 @@ The website only loads Google Analytics when
 `KC_CONFIG_CLI_GOOGLE_ANALYTICS_ID` is set during the build and the visitor has
 consented. Never commit an analytics property directly to the repository.
 
+Distribution links must follow the lowercase campaign convention in
+[Content Performance](content-performance.md). Keep Medium's canonical URL
+parameter-free; add campaign parameters only to links that readers click.
+
 ## Review and maintenance
 
 At least one maintainer must validate technical claims and commands. Review an

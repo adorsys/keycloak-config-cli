@@ -1,3 +1,8 @@
+---
+title: Keycloak Compatibility Overview
+description: Check keycloak-config-cli compatibility with tested Keycloak versions, Red Hat SSO, known limitations, and version-specific behavior.
+---
+
 # Compatibility Overview
 
 The `keycloak-config-cli` is designed to work with various versions of Keycloak and its enterprise equivalent, Red Hat Single Sign-On (RH-SSO). Since Keycloak evolves over time, some configuration options, features, and behaviors may vary depending on the Keycloak version you are running.

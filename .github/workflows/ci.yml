@@ -44,6 +44,12 @@ jobs:
       - name: Validate Documentation (Strict Build)
         run: mkdocs build --strict
 
+      - name: Validate generated metadata
+        run: >-
+          python scripts/check_site_metadata.py site
+          --site-description "Articles, release notes, and practical guidance for managing Keycloak configuration as code with keycloak-config-cli."
+          --max-fallback-descriptions 62
+
       - name: Validate documentation links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8  # v2.9.0
         with:

@@ -85,3 +85,23 @@ actually happened. Prepared drafts are not marked as externally published.
 - [ ] Publish “CI validation for realm configuration” on February 4, 2027.
 - [ ] Publish “Compatibility testing before a Keycloak upgrade” on
   February 18, 2027.
+
+## Phase 5 — discoverability, measurement, and continuous maintenance
+
+- [x] Audit 91 indexable pages for canonical URLs, descriptions, social cards,
+  RSS, and sitemap output.
+- [x] Replace the generic description on 11 high-value landing pages and add a
+  CI ceiling that prevents metadata regression.
+- [x] Define decision-focused search, CTA, evidence, and referral metrics.
+- [x] Adopt a lowercase UTM convention for GitHub Discussions and Medium.
+- [x] Document the GitHub Pages limits for host-root `robots.txt` and
+  subdirectory site-name structured data.
+- [x] Schedule the monthly documentation and article health audit.
+- [ ] Replace the remaining 62 generic page descriptions with accurate,
+  page-specific summaries and lower the CI ceiling to zero.
+- [ ] Configure the production Google Analytics measurement ID without
+  committing it to the repository.
+- [ ] Verify a Search Console URL-prefix property and submit the generated
+  sitemap.
+- [ ] Run the first complete 30-day performance review after January 2, 2027.
+- [ ] Use the first evidence review to revise the next publishing quarter.

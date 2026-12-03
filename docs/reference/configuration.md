@@ -1,3 +1,8 @@
+---
+title: Complete Configuration Reference
+description: Find every supported keycloak-config-cli runtime property, environment variable, executable default, authentication setting, and import control.
+---
+
 # Configuration reference
 
 This page is the consolidated runtime reference for keycloak-config-cli. Every

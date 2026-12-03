@@ -1,3 +1,8 @@
+---
+title: Keycloak Configuration as Code
+description: Manage Keycloak realms declaratively with version-controlled YAML or JSON, idempotent imports, and CI/CD-ready keycloak-config-cli workflows.
+---
+
 <div class="hero-section">
   <img src="./static/images/logo-wordmark.svg" alt="keycloak-config-cli" class="hero-wordmark">
   <span class="open-source-badge">Open Source</span>

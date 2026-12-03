@@ -54,5 +54,7 @@ verification gate.
 - [ ] Maintainer review and executable validation are complete.
 - [ ] Canonical website article is live.
 - [ ] Canonical URL is configured and verified in page source.
+- [ ] Keep the canonical URL clean and add the documented Medium campaign
+  parameters only to reader-facing website links.
 - [ ] Title, SEO description, and topic are verified.
 - [ ] Published Medium URL is recorded in this file and roadmap.
