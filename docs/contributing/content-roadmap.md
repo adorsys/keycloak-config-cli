@@ -62,6 +62,8 @@ actually happened. Prepared drafts are not marked as externally published.
 - [x] Prepare the conventionally named GitHub Discussion adaptation.
 - [x] Schedule the guarded website and GitHub Discussion launch for
   December 17, 2026.
+- [x] Execute and record the pinned `full`/`no-delete` group transition against
+  Keycloak 26.8.1.
 - [ ] Complete maintainer technical review and remove `draft: true`.
 - [ ] Publish the canonical website article on December 17, 2026.
 - [ ] Verify the production URL and then publish the GitHub Discussion.

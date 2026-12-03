@@ -27,6 +27,13 @@ database backup procedure. Keycloak warns that a realm export is not a complete
 backup because it omits persisted sessions and other state:
 [official import/export warning](https://www.keycloak.org/server/importExport).
 
+Our pinned group test also exposed an ownership boundary worth preserving in
+the short version: `no-delete` kept the omitted group, and merely changing the
+already-empty import to `full` did not retroactively delete it. Deletion was
+verified only after the group was re-established under `full` and then removed
+from the next `full` import. Test the exact transition you intend to use; do not
+infer retroactive cleanup from the mode name.
+
 The full guide and production gate will be linked here after the canonical
 website article is live.
 

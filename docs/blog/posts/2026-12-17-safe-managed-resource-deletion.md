@@ -23,13 +23,14 @@ production data operation, not a routine formatting edit.
 
 <!-- more -->
 
-!!! info "Evidence reviewed on December 3, 2026"
+!!! info "Evidence reviewed and executable behavior checked on December 3, 2026"
 
     This guide was reviewed against immutable keycloak-config-cli 6.6.0
     documentation and defaults, plus Keycloak's official import/export and
-    Admin REST API documentation. The procedure is a documentation-reviewed
-    safety pattern; its commands were not executed against the reader's
-    environment.
+    Admin REST API documentation. The group-management transitions described
+    below were also executed with keycloak-config-cli 6.6.0 and Keycloak
+    26.8.1 in a disposable realm. This does not replace testing against the
+    reader's own realm, extensions, and deployment topology.
 
 ## Understand the two deletion boundaries
 
@@ -131,6 +132,32 @@ resource:
 6. Record the tested keycloak-config-cli image, Keycloak image, configuration,
    and result with the production change.
 
+### Verified transition and an important state boundary
+
+The December 3 validation used these exact images:
+
+- `adorsys/keycloak-config-cli@sha256:1fafe0823820981c5d33d0e7682a27a817f4a178ab6933387a5c2fca366f92f2`
+  (`6.6.0-26.8.1`)
+- `quay.io/keycloak/keycloak@sha256:3f3c5f8e03c614774b4bd9173b88391fefa4153bfc010d8012d59ad825377332`
+  (`26.8.1`)
+
+In a disposable realm, the test produced these Admin API results:
+
+1. Importing `managed-test-group` with remote state enabled and `group=full`
+   created the group.
+2. Importing `groups: []` with `group=no-delete` preserved the same group ID.
+3. Changing that already-empty import to `group=full` did **not** delete the
+   preserved group.
+4. Importing the group again under `full`, followed immediately by
+   `groups: []` under `full`, deleted it; the groups endpoint returned `[]`.
+
+This observed sequence means you must not assume that changing a family from
+`no-delete` to `full` retroactively deletes resources omitted during earlier
+`no-delete` runs. Establish the resource under the intended ownership mode and
+test the exact transition before relying on cleanup. The exact inputs,
+version digests, relevant settings, and observations are recorded in
+[the managed-deletion validation record](../../contributing/validation/2026-12-03-managed-resource-deletion.md).
+
 Do not infer safety from a successful process exit alone. Verify the intended
 resource and its related clients, roles, groups, flows, or components in
 Keycloak after the run.
@@ -164,6 +191,7 @@ If any item is uncertain, keep the affected family on `no-delete`.
 
 - [keycloak-config-cli v6.6.0 resource-management contract](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L27-L74)
 - [keycloak-config-cli v6.6.0 executable defaults](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/main/resources/application.properties#L40-L66)
+- [Executable managed-deletion validation record](../../contributing/validation/2026-12-03-managed-resource-deletion.md)
 - [Keycloak import/export backup warning](https://www.keycloak.org/server/importExport)
 - [Keycloak Admin REST API: Groups](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_groups)
 

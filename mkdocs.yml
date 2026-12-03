@@ -209,6 +209,8 @@ nav:
       - Writing Articles: contributing/writing-articles.md
       - Content Roadmap: contributing/content-roadmap.md
       - Publishing Calendar: contributing/publishing-calendar.md
+      - Validation Records:
+          - Managed-resource deletion (2026-12-03): contributing/validation/2026-12-03-managed-resource-deletion.md
   - Blog:
       - Blog: blog/index.md
       - Topics: blog/topics.md
