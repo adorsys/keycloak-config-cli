@@ -27,8 +27,8 @@ database backup procedure. Keycloak warns that a realm export is not a complete
 backup because it omits persisted sessions and other state:
 [official import/export warning](https://www.keycloak.org/server/importExport).
 
-The full guide and production gate will be available at:
-https://adorsys.github.io/keycloak-config-cli/blog/safe-managed-resource-deletion/
+The full guide and production gate will be linked here after the canonical
+website article is live.
 
 Which resource families do you keep on `no-delete`, and what evidence do you
 require before enabling full management?
