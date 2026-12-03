@@ -11,7 +11,7 @@ website article.
 
 | Target date | Canonical website article | Evidence owner | Distribution | Status |
 | --- | --- | --- | --- | --- |
-| 2026-12-03 | Startup import vs keycloak-config-cli | Maintainer reviewer | Website | Draft complete |
+| 2026-12-03 | Startup import vs keycloak-config-cli | Maintainer reviewer | Website | Published |
 | 2026-12-04 | Startup import vs keycloak-config-cli | Community owner | GitHub Discussion | Adaptation ready |
 | 2026-12-08 | Startup import vs keycloak-config-cli | Editorial owner | Medium | Adaptation ready |
 | 2026-12-17 | Safe managed-resource deletion | Maintainer reviewer | Website + Discussion | Planned |

@@ -26,7 +26,7 @@ Last updated: December 3, 2026.
 - [ ] Obtain the production Google Analytics measurement ID and configure
   `KC_CONFIG_CLI_GOOGLE_ANALYTICS_ID` in the deployment environment.
 - [ ] Maintainer technical review of the first article.
-- [ ] Publish the website article.
+- [x] Publish the website article.
 - [ ] Publish the GitHub Discussion after the website article is live.
 - [ ] Publish the Medium adaptation with the website URL as its canonical URL.
 - [ ] Review the first 30 days of search, CTA, and referral data.
