@@ -107,6 +107,7 @@ nav:
       - Configuration:
           - Overview: config/overview.md
           - Complete Reference: reference/configuration.md
+          - Executable Defaults: reference/runtime-defaults.md
           - Import Settings: config/import-settings.md
           - Managed Resources: config/managed-resource.md
           - User Username Update: config/user-username-update.md

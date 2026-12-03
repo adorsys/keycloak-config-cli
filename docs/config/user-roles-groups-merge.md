@@ -829,7 +829,7 @@ When using merge behavior:
 
 ## Additional Resources
 
-- [Keycloak User Management](https://www.keycloak.org/docs/latest/server_admin/#user-management)
-- [Realm Roles](https://www.keycloak.org/docs/latest/server_admin/#realm-roles)
-- [Groups](https://www.keycloak.org/docs/latest/server_admin/#groups)
+- [Keycloak User Management](https://www.keycloak.org/docs/latest/server_admin/#assembly-managing-users_server_administration_guide)
+- [Realm Roles](https://www.keycloak.org/docs/latest/server_admin/#proc-creating-realm-roles_server_administration_guide)
+- [Groups](https://www.keycloak.org/docs/latest/server_admin/#proc-managing-groups_server_administration_guide)
 - [Import Behaviors](../config/import-settings.md)

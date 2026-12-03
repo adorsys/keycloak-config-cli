@@ -229,7 +229,7 @@ roles:
 ```
 
 ### Option 2: Use Fine-Grained Admin Permissions
-For Keycloak 26.2+, use fine-grained admin permissions instead of relying on built-in roles. See [Keycloak fine-grained permissions documentation](https://www.keycloak.org/docs/latest/server_admin/#_fine_grain_permissions).
+For Keycloak 26.2+, use fine-grained admin permissions instead of relying on built-in roles. See [Keycloak fine-grained permissions documentation](https://www.keycloak.org/docs/latest/server_admin/#_fine_grained_permissions).
 
 ### Option 3: Manage Through Admin Console
 For built-in roles and system clients, manage permissions directly through Keycloak Admin Console rather than via configuration files.

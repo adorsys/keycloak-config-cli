@@ -1,5 +1,5 @@
 <div class="hero-section">
-  <img src="./static/images/favicon.ico" alt="keycloak-config-cli" class="hero-wordmark">
+  <img src="./static/images/logo-wordmark.svg" alt="keycloak-config-cli" class="hero-wordmark">
   <span class="open-source-badge">Open Source</span>
   <h1>Keycloak Configuration as Code</h1>
   <p>Ensure the desired configuration state for your Keycloak realms using YAML or JSON files. Version-controlled, idempotent, and CI/CD-ready — no Keycloak restart required.</p>

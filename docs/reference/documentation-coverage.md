@@ -7,7 +7,7 @@ and its primary evidence. It targets keycloak-config-cli source commit
 | Area | Site documentation | Primary evidence | Status |
 | --- | --- | --- | --- |
 | Install and first import | [Installation](../installation.md), [Quick start](../quick-start.md) | [README quick start](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/README.md#L41-L69) | Covered |
-| All runtime options and defaults | [Configuration reference](configuration.md) | [`application.properties`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/src/main/resources/application.properties#L11-L66) and property classes | Covered |
+| All runtime options and defaults | [Configuration reference](configuration.md), [Executable defaults](runtime-defaults.md) | [`application.properties`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/src/main/resources/application.properties#L11-L66) and property classes | Covered and source-checked |
 | Authentication, service accounts, bearer tokens, signed assertions, TLS | [Authentication](../guides/authentication.md) | [`KeycloakConfigProperties`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/src/main/java/de/adorsys/keycloak/config/properties/KeycloakConfigProperties.java#L34-L117) | Covered |
 | File patterns, URLs, ZIPs, validation, cache, parallel import | [Import files](../guides/import-files.md) | [`IMPORT.md`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/docs/IMPORT.md#L1-L30) | Covered |
 | Variable and file substitution, arrays, JavaScript | [Variable substitution](../variable-substitution/overview.md) | [README substitution](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/README.md#L71-L188) | Covered |
@@ -31,6 +31,20 @@ and its primary evidence. It targets keycloak-config-cli source commit
 - Known limitations are stated next to the workflow they affect.
 - A page should not claim support for a resource merely because it exists in a
   Keycloak export.
+
+## Automated enforcement
+
+Every documentation build fetches the current `main` branch and runs the
+repository's `scripts/check_documentation.py` consistency checker.
+The build fails when a bound runtime property is absent, an executable default
+changes, the tested Keycloak matrix is missing a version, the pinned audit
+revision is stale, an authoritative JSON/YAML example cannot be parsed, a
+documented CLI option is not bound by the source, or a documentation link is
+broken. Strict MkDocs validation separately checks generated navigation and
+internal structure. Hashes of the canonical feature, import, management,
+normalization, server-info, Docker, and Helm sources force a documentation review
+when any of those sources change. The workflow can also be started manually from
+GitHub Actions.
 
 If the code and this site disagree, open a
 [documentation issue](https://github.com/adorsys/keycloak-config-cli/issues/new)

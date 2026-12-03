@@ -27,7 +27,7 @@ Users encounter password history errors when repeatedly importing realms because
 
 - [Keycloak Password Policies Documentation](https://www.keycloak.org/docs/latest/server_admin/#password-policies)
 - [Variable Substitution](../variable-substitution/overview.md)
-- [User Management Best Practices](https://www.keycloak.org/docs/latest/server_admin/#user-management)
+- [User Management Best Practices](https://www.keycloak.org/docs/latest/server_admin/#assembly-managing-users_server_administration_guide)
 
 ### How Password History Works
 

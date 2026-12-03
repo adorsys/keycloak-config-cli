@@ -1,0 +1,28 @@
+verbose = "error"
+format = "compact"
+no_progress = true
+max_redirects = 10
+max_retries = 3
+timeout = 30
+retry_wait_time = 2
+accept = ["200..=204", "429"]
+require_https = true
+include_fragments = "full"
+include_verbatim = false
+extensions = ["md"]
+exclude_all_private = true
+exclude_loopback = true
+exclude = [
+  "^https://github\\.com/adorsys/keycloak-config-cli/issues/new$",
+  "^https://cloud-native\\.slack\\.com/",
+  "^https://docs\\.redhat\\.com/",
+  "^https://mvnrepository\\.com/",
+]
+
+[hosts."github.com"]
+concurrency = 2
+request_interval = "500ms"
+
+[hosts."www.keycloak.org"]
+concurrency = 2
+request_interval = "500ms"

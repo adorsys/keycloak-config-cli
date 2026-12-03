@@ -157,7 +157,7 @@ roles:
 
 Always use the latest keycloak-config-cli version compatible with your Keycloak version to benefit from bug fixes:
 
-- Check the [compatibility matrix](https://github.com/adorsys/keycloak-config-cli#compatibility)
+- Check the [tested compatibility matrix](../compatibility/keycloak-versions.md)
 - Regularly update your CI/CD pipeline to use the latest version
 
 ### 3. Add Descriptions to All Roles

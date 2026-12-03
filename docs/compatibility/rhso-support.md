@@ -161,6 +161,6 @@ if (isRedHatSSO()) {
 
 ## Additional Resources
 
-- [Red Hat SSO Documentation](https://access.redhat.com/documentation/red-hat-single-sign-on/)
-- [Keycloak Documentation](https://www.keycloak.org/documentation/)
+- [Red Hat SSO Documentation](https://docs.redhat.com/documentation/red-hat-single-sign-on/)
+- [Keycloak Documentation](https://www.keycloak.org/documentation)
 - [GitHub Repository](https://github.com/adorsys/keycloak-config-cli)

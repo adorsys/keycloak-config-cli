@@ -405,7 +405,7 @@ When configuring OTP policies in keycloak-config-cli:
 
 ## Additional Resources
 
-- [Keycloak OTP Policy Documentation](https://www.keycloak.org/docs/latest/server_admin/#otp-policies)
+- [Keycloak OTP Policy Documentation](https://www.keycloak.org/docs/latest/server_admin/#one-time-password-otp-policies)
 - [TOTP RFC 6238](https://datatracker.ietf.org/doc/html/rfc6238)
 - [HOTP RFC 4226](https://datatracker.ietf.org/doc/html/rfc4226)
 - [Import Configuration](../config/import-settings.md)

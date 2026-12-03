@@ -32,6 +32,10 @@ Last updated: December 3, 2026.
 - [x] Document CI/CD, Kubernetes Job, and Helm-hook operating patterns.
 - [x] Publish operational guidance and a failure-oriented troubleshooting guide.
 - [x] Publish a capability-to-documentation coverage index.
+- [x] Add source-aware checks for runtime properties and executable defaults.
+- [x] Check the documented compatibility matrix against application CI.
+- [x] Parse authoritative JSON and YAML examples during documentation CI.
+- [x] Validate internal links, external links, redirects, and fragments.
 
 ## Publication operations
 

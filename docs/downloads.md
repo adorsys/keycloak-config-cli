@@ -18,10 +18,10 @@ Get keycloak-config-cli for your platform.
   <a href="https://github.com/adorsys/keycloak-config-cli/releases" class="download-card">
     <h3>GitHub Releases</h3>
     <p>JAR files and release notes for each version</p>
-    <div class="link">v6.5.0 (Latest) →</div>
+    <div class="link">Browse releases →</div>
   </a>
   
-  <a href="helm-chart/" class="download-card">
+  <a href="https://adorsys.github.io/keycloak-config-cli/docker-helm/helm-chart/" class="download-card">
     <h3>Helm Chart</h3>
     <p>Kubernetes Helm chart for init-container deployment</p>
     <div class="link">contrib/charts/keycloak-config-cli →</div>

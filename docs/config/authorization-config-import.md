@@ -406,9 +406,9 @@ jq -r '.authenticationFlow[].authenticator' config.json
 
 - [Issue #1084 - authenticatorConfig is ignored](https://github.com/adorsys/keycloak-config-cli/issues/1084)
 - [Authentication Flows Documentation](https://www.keycloak.org/docs/latest/server_admin/#_authentication-flows)
-- [Authenticator Configuration](https://www.keycloak.org/docs/latest/server_admin/#_authenticator_configuration)
+- [Authentication flows](https://www.keycloak.org/docs/latest/server_admin/#_authentication-flows)
 
 ## Additional Resources
 
-- [Keycloak Export/Import Guide](https://www.keycloak.org/docs/latest/server_admin/#_export_import)
+- [Keycloak Export/Import Guide](https://www.keycloak.org/server/importExport)
 - [keycloak-config-cli Configuration Reference](../index.md)

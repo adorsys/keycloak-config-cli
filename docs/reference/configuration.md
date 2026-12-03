@@ -7,7 +7,8 @@ environment variable, remove hyphens and replace dots with underscores.
 
 The defaults below come from the executable
 [`application.properties`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/src/main/resources/application.properties#L11-L66),
-not from older README tables.
+not from older README tables. The complete source snapshot is published as
+[Executable runtime defaults](runtime-defaults.md).
 
 ## Keycloak connection and authentication
 
@@ -112,18 +113,33 @@ state or changing a resource to full management.
 
 ## Managed-resource modes
 
-The `import.managed.<resource>` settings accept `full` or `no-delete`. Supported
-resource keys include:
+The `import.managed.<resource>` settings accept `full` or `no-delete`.
 
-`required-action`, `group`, `sub-group`, `client-scope`, `scope-mapping`,
-`client-scope-mapping`, `component`, `sub-component`, `authentication-flow`,
-`identity-provider`, `identity-provider-mapper`, `role`, `client`,
-`client-authorization-resources`, `client-authorization-policies`,
-`client-authorization-scopes`, `message-bundles`, `organization`, and `workflow`.
+| Property | Shipped default |
+| --- | --- |
+| `import.managed.required-action` | `full` |
+| `import.managed.group` | `full` |
+| `import.managed.sub-group` | `full` |
+| `import.managed.client-scope` | `no-delete` |
+| `import.managed.scope-mapping` | `no-delete` |
+| `import.managed.client-scope-mapping` | `full` |
+| `import.managed.component` | `full` |
+| `import.managed.sub-component` | `full` |
+| `import.managed.authentication-flow` | `full` |
+| `import.managed.identity-provider` | `full` |
+| `import.managed.identity-provider-mapper` | `full` |
+| `import.managed.role` | `full` |
+| `import.managed.client` | `full` |
+| `import.managed.client-authorization-resources` | `full` |
+| `import.managed.client-authorization-policies` | `full` |
+| `import.managed.client-authorization-scopes` | `full` |
+| `import.managed.message-bundles` | `full` |
+| `import.managed.organization` | `full` |
+| `import.managed.workflow` | `full` |
 
-`full` is the bound default for these properties. The shipped properties file
-overrides `client-scope` and `scope-mapping` to `no-delete`; therefore consult
-the executable defaults for the release you run. The complete bound list is in
+`full` is the bound default. The shipped properties file overrides
+`client-scope` and `scope-mapping` to `no-delete`; therefore consult the
+executable defaults for the release you run. The complete bound list is in
 [`ImportManagedProperties`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/src/main/java/de/adorsys/keycloak/config/properties/ImportConfigProperties.java#L163-L260).
 
 ## Protected roles

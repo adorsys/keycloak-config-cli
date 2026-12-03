@@ -1,0 +1,10 @@
+# Updating a hash means the corresponding source change was reviewed against
+# the public guides, use cases, reference, and limitations pages.
+c65b855d72c33d5d07f310d3f25430401f4853d94413d5b7016f4a15928b35f9  README.md
+eefe862d3f9a22c09e646ef60edba1982fc6c1bcc717c7219558178edf6d9f7c  docs/FEATURES.md
+ba4fb6ead044a025d3beda36ecd165e9d2d76b79dc0c7a1f1c1652cc390e5888  docs/IMPORT.md
+fdaf020aaaedfab05099cfcb0bb95bd2837fe1efb722e6ab558e26c9ee90032a  docs/MANAGED.md
+5cd7a821552112bcf1e56f545c7826cf46803adfc1782b71827e800b9098e5bb  docs/NORMALIZE.md
+4767dedae948791d1b35324d7971ef039bcde4118fba75a3f04018be5ee66886  docs/SKIP_SERVER_INFO.md
+ae99b5114c7ad967e997033117807e99f4ad6d1e0e2e5e46651ca99b7b7344b2  contrib/charts/keycloak-config-cli/values.yaml
+fa8a17322df8b3ad08be9469c0aca89fb04d9762206d00ab6701c9cdff3fa551  contrib/charts/keycloak-config-cli/templates/job.yaml
