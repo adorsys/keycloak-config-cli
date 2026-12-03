@@ -21,12 +21,15 @@
 package de.adorsys.keycloak.config.service;
 
 import de.adorsys.keycloak.config.condition.ConditionalOnKeycloakVersion26OrNewer;
+import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
+import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.repository.OrganizationRepository;
 import de.adorsys.keycloak.config.repository.UserRepository;
 import de.adorsys.keycloak.config.util.CloneUtil;
+import de.adorsys.keycloak.config.util.VersionUtil;
 import org.keycloak.representations.idm.IdentityProviderRepresentation;
 import org.keycloak.representations.idm.MemberRepresentation;
 import org.keycloak.representations.idm.OrganizationDomainRepresentation;
@@ -60,19 +63,26 @@ public class OrganizationImportService {
     private static final Logger logger = LoggerFactory.getLogger(OrganizationImportService.class);
 
     private static final String DOMAINS = "domains";
+    private static final String IDENTITY_PROVIDERS = "identityProviders";
+    private static final String AUTO_MEMBERSHIP = "autoMembership";
+    private static final String MEMBERSHIP_TYPE = "membershipType";
+    private static final String IDP_LINK_SETTINGS_MIN_VERSION = "26.8";
 
     private final OrganizationRepository organizationRepository;
     private final UserRepository userRepository;
     private final ImportConfigProperties importConfigProperties;
+    private final KeycloakProvider keycloakProvider;
 
     public OrganizationImportService(
             OrganizationRepository organizationRepository,
             UserRepository userRepository,
-            ImportConfigProperties importConfigProperties
+            ImportConfigProperties importConfigProperties,
+            KeycloakProvider keycloakProvider
     ) {
         this.organizationRepository = organizationRepository;
         this.userRepository = userRepository;
         this.importConfigProperties = importConfigProperties;
+        this.keycloakProvider = keycloakProvider;
     }
 
     public void doImport(RealmImport realmImport) {
@@ -98,8 +108,55 @@ public class OrganizationImportService {
 
         return raw.stream()
                 .map(r -> new OrganizationImport(
-                        CloneUtil.deepClone(r, OrganizationRepresentation.class),
-                        getDeclaredDomains(r)))
+                        toOrganizationRepresentation(r),
+                        getDeclaredDomains(r),
+                        getDeclaredIdentityProviderLinks(r)))
+                .toList();
+    }
+
+    /**
+     * Link settings are project-level import fields rather than properties of Keycloak's
+     * {@link IdentityProviderRepresentation}. Remove them before converting the organization while preserving all
+     * existing identity-provider properties.
+     */
+    private static OrganizationRepresentation toOrganizationRepresentation(Map<String, Object> rawOrganization) {
+        Map<String, Object> sanitized = new LinkedHashMap<>(rawOrganization);
+        if (rawOrganization.get(IDENTITY_PROVIDERS) instanceof Collection<?> rawIdentityProviders) {
+            sanitized.put(IDENTITY_PROVIDERS, rawIdentityProviders.stream()
+                    .map(OrganizationImportService::withoutIdentityProviderLinkSettings)
+                    .toList());
+        }
+        return CloneUtil.deepClone(sanitized, OrganizationRepresentation.class);
+    }
+
+    private static Object withoutIdentityProviderLinkSettings(Object rawIdentityProvider) {
+        if (!(rawIdentityProvider instanceof Map<?, ?> rawMap)) return rawIdentityProvider;
+
+        Map<Object, Object> sanitized = new LinkedHashMap<>(rawMap);
+        sanitized.remove(AUTO_MEMBERSHIP);
+        sanitized.remove(MEMBERSHIP_TYPE);
+        return sanitized;
+    }
+
+    private static List<DeclaredIdentityProviderLink> getDeclaredIdentityProviderLinks(
+            Map<String, Object> rawOrganization
+    ) {
+        if (!(rawOrganization.get(IDENTITY_PROVIDERS) instanceof Collection<?> rawIdentityProviders)) {
+            return List.of();
+        }
+
+        return rawIdentityProviders.stream()
+                .filter(Map.class::isInstance)
+                .map(Map.class::cast)
+                .filter(raw -> raw.get("alias") != null)
+                .map(raw -> new DeclaredIdentityProviderLink(
+                        String.valueOf(raw.get("alias")),
+                        raw.containsKey(AUTO_MEMBERSHIP)
+                                ? toBoolean(raw.get(AUTO_MEMBERSHIP)).orElse(null)
+                                : null,
+                        raw.containsKey(MEMBERSHIP_TYPE)
+                                ? Objects.toString(raw.get(MEMBERSHIP_TYPE), null)
+                                : null))
                 .toList();
     }
 
@@ -176,6 +233,7 @@ public class OrganizationImportService {
 
         String organizationId = existingOrganization.getId();
         addIdentityProviderAssociations(realmName, organizationId, organization);
+        updateIdentityProviderLinkSettings(realmName, organizationId, organizationImport);
         updateOrganizationIfNecessary(realmName, organizationImport, existingOrganization);
         removeIdentityProviderAssociations(realmName, organizationId, organization);
         manageMemberships(realmName, organizationId, organization);
@@ -197,8 +255,9 @@ public class OrganizationImportService {
             OrganizationImport organizationImport,
             OrganizationRepresentation existingOrganization
     ) {
-        OrganizationRepresentation patched = CloneUtil.patch(
-                existingOrganization, organizationImport.organization(), "id", DOMAINS);
+        OrganizationRepresentation patched = Objects.requireNonNull(
+                CloneUtil.patch(existingOrganization, organizationImport.organization(), "id", DOMAINS),
+                "patched organization");
         patched.setId(existingOrganization.getId());
 
         Collection<RoutedOrganizationDomainRepresentation> domains =
@@ -318,6 +377,69 @@ public class OrganizationImportService {
         }
     }
 
+    private void updateIdentityProviderLinkSettings(
+            String realmName,
+            String organizationId,
+            OrganizationImport organizationImport
+    ) {
+        List<DeclaredIdentityProviderLink> configuredLinks = organizationImport.identityProviderLinks().stream()
+                .filter(DeclaredIdentityProviderLink::hasSettings)
+                .toList();
+        if (configuredLinks.isEmpty()) return;
+
+        String keycloakVersion = keycloakProvider.getKeycloakVersion();
+        if (!VersionUtil.ge(keycloakVersion, IDP_LINK_SETTINGS_MIN_VERSION)) {
+            logger.warn(
+                    "Ignoring identity-provider link settings for organization '{}' in realm '{}': "
+                            + "autoMembership and membershipType require Keycloak {} or newer, but the server is {}",
+                    organizationImport.organization().getAlias(),
+                    realmName,
+                    IDP_LINK_SETTINGS_MIN_VERSION,
+                    keycloakVersion);
+            return;
+        }
+
+        for (DeclaredIdentityProviderLink configured : configuredLinks) {
+            OrganizationIdentityProviderLinkRepresentation current = organizationRepository.getIdentityProviderLink(
+                    realmName, organizationId, configured.alias());
+            if (current == null) current = defaultIdentityProviderLink(organizationId);
+
+            Boolean desiredAutoMembership = configured.autoMembership() != null
+                    ? configured.autoMembership()
+                    : current.getAutoMembership();
+            String desiredMembershipType = configured.membershipType() != null
+                    ? configured.membershipType()
+                    : current.getMembershipType();
+
+            if (Objects.equals(current.getAutoMembership(), desiredAutoMembership)
+                    && Objects.equals(current.getMembershipType(), desiredMembershipType)) {
+                logger.debug(
+                        "No need to update identity provider '{}' link for organization '{}' in realm '{}'",
+                        configured.alias(),
+                        organizationImport.organization().getAlias(),
+                        realmName);
+                continue;
+            }
+
+            OrganizationIdentityProviderLinkRepresentation desired =
+                    new OrganizationIdentityProviderLinkRepresentation(organizationId);
+            desired.setAutoMembership(desiredAutoMembership);
+            desired.setMembershipType(desiredMembershipType);
+            organizationRepository.updateIdentityProviderLink(
+                    realmName, organizationId, configured.alias(), desired);
+        }
+    }
+
+    private static OrganizationIdentityProviderLinkRepresentation defaultIdentityProviderLink(String organizationId) {
+        // Keycloak creates new links with these defaults. A missing representation is treated the same way so
+        // imports remain compatible with a server response that omits link metadata.
+        OrganizationIdentityProviderLinkRepresentation defaults =
+                new OrganizationIdentityProviderLinkRepresentation(organizationId);
+        defaults.setAutoMembership(Boolean.TRUE);
+        defaults.setMembershipType("UNMANAGED");
+        return defaults;
+    }
+
     private static Set<String> getConfiguredIdentityProviderAliases(OrganizationRepresentation organization) {
         List<IdentityProviderRepresentation> identityProviders = organization.getIdentityProviders();
         if (identityProviders == null) return Set.of();
@@ -412,7 +534,11 @@ public class OrganizationImportService {
         }
     }
 
-    private record OrganizationImport(OrganizationRepresentation organization, List<DeclaredDomain> domains) {
+    private record OrganizationImport(
+            OrganizationRepresentation organization,
+            List<DeclaredDomain> domains,
+            List<DeclaredIdentityProviderLink> identityProviderLinks
+    ) {
     }
 
     /**
@@ -420,5 +546,15 @@ public class OrganizationImportService {
      * An empty {@code identityProviderAlias} removes the routing.
      */
     private record DeclaredDomain(String name, Boolean verified, String identityProviderAlias, Boolean autoRedirect) {
+    }
+
+    /**
+     * Link settings as declared under an organization's identity-provider entry; {@code null} means that the
+     * current value is preserved.
+     */
+    private record DeclaredIdentityProviderLink(String alias, Boolean autoMembership, String membershipType) {
+        private boolean hasSettings() {
+            return autoMembership != null || membershipType != null;
+        }
     }
 }

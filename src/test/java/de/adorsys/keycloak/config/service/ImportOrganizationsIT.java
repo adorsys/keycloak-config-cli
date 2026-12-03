@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.service;
 
 import de.adorsys.keycloak.config.AbstractImportIT;
+import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.repository.OrganizationRepository;
 import de.adorsys.keycloak.config.util.VersionUtil;
@@ -184,6 +185,37 @@ class ImportOrganizationsIT extends AbstractImportIT {
         RoutedOrganizationDomainRepresentation unrouted = domain(organizationRepository.getByAlias(realm, "routed"), "routed.example");
         assertThat(unrouted.getIdentityProviderAlias(), nullValue());
         assertThat(unrouted.getAutoRedirect(), is(false));
+    }
+
+    @Test
+    @Order(21)
+    void shouldImportIndependentLinkSettingsForSharedIdentityProviderIdempotently() throws IOException {
+        assumeTrue(VersionUtil.ge(KEYCLOAK_VERSION, "26.8"),
+                "organization identity-provider link settings require Keycloak 26.8+");
+        String realm = "organization-idp-link-settings";
+
+        doImport("14_create_shared_identity_provider_link_settings.json");
+        assertIdentityProviderLink(realm, "northwind", "shared-corporate-idp", false, "UNMANAGED");
+        assertIdentityProviderLink(realm, "contoso", "shared-corporate-idp", true, "MANAGED");
+
+        doImport("14_create_shared_identity_provider_link_settings.json");
+        assertIdentityProviderLink(realm, "northwind", "shared-corporate-idp", false, "UNMANAGED");
+        assertIdentityProviderLink(realm, "contoso", "shared-corporate-idp", true, "MANAGED");
+    }
+
+    private void assertIdentityProviderLink(
+            String realm,
+            String organizationAlias,
+            String identityProviderAlias,
+            boolean autoMembership,
+            String membershipType
+    ) {
+        OrganizationRepresentation organization = organizationRepository.getByAlias(realm, organizationAlias);
+        OrganizationIdentityProviderLinkRepresentation link = organizationRepository.getIdentityProviderLink(
+                realm, organization.getId(), identityProviderAlias);
+        assertThat(link, notNullValue());
+        assertThat(link.getAutoMembership(), is(autoMembership));
+        assertThat(link.getMembershipType(), is(membershipType));
     }
 
     private static RoutedOrganizationDomainRepresentation domain(OrganizationRepresentation organization, String name) {

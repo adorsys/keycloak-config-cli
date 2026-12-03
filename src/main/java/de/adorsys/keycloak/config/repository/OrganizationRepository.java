@@ -21,9 +21,13 @@
 package de.adorsys.keycloak.config.repository;
 
 import de.adorsys.keycloak.config.condition.ConditionalOnKeycloakVersion26OrNewer;
+import de.adorsys.keycloak.config.exception.KeycloakRepositoryException;
+import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
+import de.adorsys.keycloak.config.model.OrganizationIdentityProviderRepresentation;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.resource.OrganizationDomainsResource;
+import de.adorsys.keycloak.config.resource.OrganizationIdentityProviderLinkResource;
 import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.admin.client.resource.OrganizationIdentityProviderResource;
 import org.keycloak.admin.client.resource.OrganizationMemberResource;
@@ -123,6 +127,47 @@ public class OrganizationRepository {
         OrganizationResource resource = getResourceById(realmName, organizationId);
         try (Response response = resource.identityProviders().addIdentityProvider(idpAlias)) {
             logger.debug("Added identity provider '{}' to organization '{}' (status={})", idpAlias, organizationId, response.getStatus());
+        }
+    }
+
+    public OrganizationIdentityProviderLinkRepresentation getIdentityProviderLink(
+            String realmName,
+            String organizationId,
+            String idpAlias
+    ) {
+        OrganizationIdentityProviderRepresentation identityProvider = keycloakProvider
+                .getCustomApiProxy(OrganizationIdentityProviderLinkResource.class)
+                .getIdentityProvider(realmName, organizationId, idpAlias);
+        if (identityProvider.getOrganizationLinks() == null) return null;
+
+        return identityProvider.getOrganizationLinks().stream()
+                .filter(link -> Objects.equals(organizationId, link.getOrganizationId()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public void updateIdentityProviderLink(
+            String realmName,
+            String organizationId,
+            String idpAlias,
+            OrganizationIdentityProviderLinkRepresentation link
+    ) {
+        OrganizationIdentityProviderLinkResource resource = keycloakProvider
+                .getCustomApiProxy(OrganizationIdentityProviderLinkResource.class);
+        try (Response response = resource.updateIdentityProviderLink(
+                realmName, organizationId, idpAlias, link)) {
+            if (response.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+                throw new KeycloakRepositoryException(
+                        "Failed to update identity provider '%s' link for organization '%s' (status=%s)",
+                        idpAlias,
+                        organizationId,
+                        response.getStatus());
+            }
+            logger.debug(
+                    "Updated identity provider '{}' link for organization '{}' (status={})",
+                    idpAlias,
+                    organizationId,
+                    response.getStatus());
         }
     }
 
