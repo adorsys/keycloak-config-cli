@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "realm": "realmWithUnmanagedGroups",
+  "groups": [
+    {
+      "name": "Managed Group"
+    }
+  ]
+}

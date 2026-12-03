@@ -101,9 +101,10 @@ public class GroupImportService {
             buildGroupPathLookupMap(groupPathMap, groupRep, "/");
         }
 
-        // Get groups that were created by config-cli (tracked in state)
+        // Get groups that were created by config-cli (tracked in state). An empty state means that no group is
+        // managed yet, so no group may be deleted.
         List<String> managedGroupNames = stateService.getGroups();
-        boolean useRemoteState = importConfigProperties.getRemoteState().isEnabled() && !managedGroupNames.isEmpty();
+        boolean useRemoteState = importConfigProperties.getRemoteState().isEnabled();
 
         for (GroupRepresentation existingGroup : existingGroups) {
             if (groupPathMap.containsKey("/" + existingGroup.getName())) {
