@@ -1740,6 +1740,38 @@ class ImportGroupsIT extends AbstractImportIT {
         assertThat("subgroup's name not equal", subGroup.getName(), startsWith("My SubGroup"));
     }
 
+    @Test
+    @Order(100)
+    void shouldNotDeleteUnmanagedGroupsWhileRemoteStateTracksNoGroup() throws IOException {
+        String realmName = "realmWithUnmanagedGroups";
+        doImport("100_create_realm_without_groups.json");
+
+        GroupRepresentation unmanagedGroup = new GroupRepresentation();
+        unmanagedGroup.setName("Unmanaged Group");
+        try (var response = keycloakProvider.getInstance().realm(realmName).groups().add(unmanagedGroup)) {
+            assertThat(response.getStatus(), is(201));
+        }
+
+        doImport("101_update_realm_with_empty_groups.json");
+        assertThat(getGroupNames(realmName), contains("Unmanaged Group"));
+
+        doImport("102_update_realm_add_managed_group.json");
+        assertThat(getGroupNames(realmName), containsInAnyOrder("Managed Group", "Unmanaged Group"));
+
+        doImport("103_update_realm_remove_managed_group.json");
+        assertThat(getGroupNames(realmName), contains("Unmanaged Group"));
+    }
+
+    private List<String> getGroupNames(String realmName) {
+        return keycloakProvider.getInstance()
+                .realm(realmName)
+                .groups()
+                .groups()
+                .stream()
+                .map(GroupRepresentation::getName)
+                .toList();
+    }
+
     private GroupRepresentation loadGroup(String groupPath) {
         GroupsResource groupsResource = keycloakProvider.getInstance()
                 .realm(REALM_NAME)
