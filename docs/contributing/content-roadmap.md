@@ -97,6 +97,8 @@ actually happened. Prepared drafts are not marked as externally published.
 - [x] Document the GitHub Pages limits for host-root `robots.txt` and
   subdirectory site-name structured data.
 - [x] Schedule the monthly documentation and article health audit.
+- [x] Respond to the first detected upstream drift by documenting the explicit
+  organization-invitation operation and extending property coverage checks.
 - [ ] Replace the remaining 62 generic page descriptions with accurate,
   page-specific summaries and lower the CI ceiling to zero.
 - [ ] Configure the production Google Analytics measurement ID without

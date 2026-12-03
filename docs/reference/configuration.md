@@ -177,8 +177,9 @@ behavior.
 
 ## Normalization
 
-Set `run.operation=NORMALIZE` to transform a full Keycloak export into a smaller
-configuration. The default operation is `IMPORT`.
+The default `run.operation` is `IMPORT`. Set it to `NORMALIZE` to transform a
+full Keycloak export into a smaller configuration, or select
+`ORGANIZATION_INVITATIONS` for the separate email-sending invitation workflow.
 
 | Property | Default | Purpose |
 | --- | --- | --- |
@@ -190,14 +191,17 @@ configuration. The default operation is `IMPORT`.
 | `normalization.output-format` | `YAML` | `YAML` or `JSON`. |
 | `normalization.fallback-version` | — | Baseline version used if the export's version has no bundled baseline. |
 | `normalize.version` | build's Keycloak version | Explicit comparison version. |
+| `organization-invitations.file` | required for the invitation operation | Dedicated YAML or JSON invitation request file. |
 
 See [Normalize an export](../guides/normalize-export.md) and Keycloak's official
 [realm export documentation](https://www.keycloak.org/server/importExport#_exporting_a_specific_realm).
+For the side-effect boundaries of the invitation operation, see
+[Organization invitations](../organizations/invitations.md).
 
 ## Source policy
 
 This reference targets source commit
-[`16ac25d6`](https://github.com/adorsys/keycloak-config-cli/tree/16ac25d601bea7da6710d068db19f0b8dd8b25cb).
+[`fbe9efc8`](https://github.com/adorsys/keycloak-config-cli/tree/fbe9efc857cab9d003288c1931295895cff9b217).
 For another release, select its tag and inspect the same property files. Keycloak
 realm fields themselves are versioned by Keycloak; use the matching
 [Keycloak Admin REST representation](https://www.keycloak.org/docs-api/latest/rest-api/index.html#RealmRepresentation)

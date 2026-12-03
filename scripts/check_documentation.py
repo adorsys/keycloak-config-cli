@@ -75,6 +75,9 @@ def source_properties(source_ref: str) -> set[str]:
         "src/main/java/de/adorsys/keycloak/config/properties/RunConfigProperties.java": {
             "RunConfigProperties": "run",
         },
+        "src/main/java/de/adorsys/keycloak/config/properties/OrganizationInvitationProperties.java": {
+            "OrganizationInvitationProperties": "organization-invitations",
+        },
         "src/main/java/de/adorsys/keycloak/config/properties/NormalizationKeycloakConfigProperties.java": {
             "NormalizationKeycloakConfigProperties": "normalize",
         },
@@ -221,7 +224,7 @@ def main() -> int:
             *sorted((ROOT / "docs/use-cases").glob("*.md")),
         ]
     )
-    for option in sorted(set(re.findall(r"--((?:keycloak|import|run|normalization|normalize)\.[a-z0-9.-]+)", authoritative))):
+    for option in sorted(set(re.findall(r"--((?:keycloak|import|run|normalization|normalize|organization-invitations)\.[a-z0-9.-]+)", authoritative))):
         if option not in properties:
             errors.append(f"documented CLI option has no bound source property: --{option}")
 

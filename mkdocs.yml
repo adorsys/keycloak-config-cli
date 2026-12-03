@@ -168,6 +168,7 @@ nav:
           - Overview: organizations/overview.md
           - Configuration: organizations/configuration.md
           - Member Management: organizations/member-management.md
+          - Invitations: organizations/invitations.md
           - Identity Providers: organizations/identity-providers.md
           - Examples: organizations/examples.md
       - Documentation Coverage: reference/documentation-coverage.md
