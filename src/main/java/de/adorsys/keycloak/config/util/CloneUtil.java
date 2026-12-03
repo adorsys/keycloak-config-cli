@@ -74,7 +74,7 @@ public class CloneUtil {
      */
 
     public static <T, S> S patch(S origin, T patch, String... ignoredProperties) {
-        if (origin == null) return null;
+        Objects.requireNonNull(origin, "origin must not be null");
         if (patch == null) return origin;
 
         S clonedOrigin = deepClone(origin);

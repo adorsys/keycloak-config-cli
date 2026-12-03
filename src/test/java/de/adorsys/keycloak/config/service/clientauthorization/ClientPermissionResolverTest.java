@@ -30,6 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.keycloak.representations.idm.ClientRepresentation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
@@ -82,7 +83,7 @@ class ClientPermissionResolverTest {
         String id = resolver.resolveObjectId(CLIENT_ID, AUTHZ_NAME);
 
         // Then: Returns client UUID
-        assert id.equals("client-uuid");
+        assertEquals("client-uuid", id);
         verify(clientRepository, times(1)).getByClientId(REALM_NAME, CLIENT_ID);
     }
 

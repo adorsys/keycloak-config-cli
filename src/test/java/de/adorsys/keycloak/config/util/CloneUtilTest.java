@@ -346,10 +346,16 @@ class CloneUtilTest {
 
         assertThat(CloneUtil.deepClone(null), nullValue());
         assertThat(CloneUtil.deepClone(null, TestObject.class), nullValue());
-        assertThat(CloneUtil.patch(null, null), nullValue());
         assertThat(CloneUtil.patch(object, null), is(object));
         assertThat(CloneUtil.deepEquals(null, null), is(true));
         assertThat(CloneUtil.deepEquals(object, null), is(false));
         assertThat(CloneUtil.deepEquals(null, object), is(false));
+    }
+
+    @Test
+    void shouldRejectNullOriginWhenPatching() {
+        Object patch = new Object();
+
+        assertThrows(NullPointerException.class, () -> CloneUtil.patch(null, patch));
     }
 }
