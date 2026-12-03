@@ -234,7 +234,9 @@ public class ClientImportService {
 
         if (!isClientEqual(realmName, existingClient, mergedClient)) {
             logger.debug("Update client '{}' in realm '{}'", clientIdentifier, realmName);
-            updateClient(realmName, mergedClient);
+            if (!updateClient(realmName, mergedClient)) {
+                return;
+            }
             updateClientProtocolMappers(realmName, mergedClient, existingClient);
             updateClientDefaultOptionalClientScopes(realmName, mergedClient, existingClient);
         } else {
@@ -350,12 +352,17 @@ public class ClientImportService {
         return Objects.equals(clientSecret, patchedClientSecret);
     }
 
-    private void updateClient(
+    /**
+     * @return {@code false} if Keycloak refused to update the system client {@code realm-management},
+     *         in which case its protocol mappers and client scopes must not be updated either
+     */
+    private boolean updateClient(
             String realmName,
             ClientRepresentation patchedClient
     ) {
         try {
             clientRepository.update(realmName, patchedClient);
+            return true;
         } catch (WebApplicationException error) {
             int status = -1;
             try {
@@ -367,7 +374,17 @@ public class ClientImportService {
             // FGAP V2: admin-permissions client may return 400 when server-managed. Swallow as defensive fallback.
             if (status == 400 && ADMIN_PERMISSIONS_CLIENT_ID.equals(patchedClient.getClientId())) {
                 logger.debug("Skipping update for 'admin-permissions' client in realm '{}' - FGAP V2 manages this client internally", realmName);
-                return;
+                return true;
+            }
+
+            // Keycloak 26.6.4+ treats 'realm-management' as an internal client and answers 403 to every update of it,
+            // its roles and its protocol mappers (keycloak/keycloak#49427). Its authorization settings are imported
+            // through the authz endpoints, which are still allowed, so skip only the client-level update.
+            if (status == 403 && REALM_MANAGEMENT_CLIENT_ID.equals(patchedClient.getClientId())) {
+                logger.warn("Keycloak does not allow updating the system client '{}' in realm '{}'; "
+                        + "skipping its client properties, protocol mappers and client scopes. "
+                        + "Authorization settings are still imported.", REALM_MANAGEMENT_CLIENT_ID, realmName);
+                return false;
             }
 
             String errorMessage = ResponseUtil.getErrorMessage(error);
