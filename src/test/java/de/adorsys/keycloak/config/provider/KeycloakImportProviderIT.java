@@ -23,6 +23,7 @@ package de.adorsys.keycloak.config.provider;
 import de.adorsys.keycloak.config.AbstractImportTest;
 import de.adorsys.keycloak.config.exception.InvalidImportException;
 import de.adorsys.keycloak.config.model.KeycloakImport;
+import de.adorsys.keycloak.config.model.RealmImport;
 import org.apache.commons.io.IOUtils;
 import org.apache.http.client.utils.URIBuilder;
 import org.junit.jupiter.api.Nested;
@@ -38,6 +39,7 @@ import org.springframework.test.context.TestPropertySource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -77,6 +79,59 @@ class KeycloakImportProviderIT extends AbstractImportTest {
         assertThat(keycloakImport.getRealmImports().get(location).values().iterator().next()
                         .get(0).getComponents().get("org.keycloak.keys.KeyProvider").get(0).getConfig().get("privateKey"),
                 contains(expectedPrivateKey));
+    }
+
+    @Test
+    void shouldParseStructuredYamlSubstitutionInMultiDocumentFile() throws IOException {
+        String property = "kcc.junit.structured-redirect-uris";
+        System.setProperty(property, "[\"https://a/cb\", \"https://b/cb\"]");
+
+        try {
+            Path importFile = Files.createTempFile("keycloak-config-cli-structured-substitution", ".yaml");
+            Files.writeString(importFile, """
+                    realm: kccli-1796-first
+                    clients:
+                      - clientId: c1
+                        redirectUris: "$(sys:%s)"
+                    ---
+                    realm: kccli-1796-second
+                    """.formatted(property));
+
+            String location = "file:" + importFile.toAbsolutePath();
+            List<RealmImport> realmImports = keycloakImportProvider.readFromLocations(location)
+                    .getRealmImports().get(location).values().iterator().next();
+
+            assertThat(realmImports, hasSize(2));
+            assertThat(realmImports.get(0).getClients().get(0).getRedirectUris(),
+                    contains("https://a/cb", "https://b/cb"));
+            assertThat(realmImports.get(1).getRealm(), is("kccli-1796-second"));
+        } finally {
+            System.clearProperty(property);
+        }
+    }
+
+    @Test
+    void shouldKeepBracketPrefixedYamlSubstitutionAsString() throws IOException {
+        String property = "kcc.junit.bracket-display-name";
+        System.setProperty(property, "[Test] Portal");
+
+        try {
+            Path importFile = Files.createTempFile("keycloak-config-cli-bracket-substitution", ".yaml");
+            Files.writeString(importFile, """
+                    realm: kccli-1796-bracket
+                    displayName: "$(sys:%s)"
+                    enabled: true
+                    """.formatted(property));
+
+            String location = "file:" + importFile.toAbsolutePath();
+            RealmImport realmImport = keycloakImportProvider.readFromLocations(location)
+                    .getRealmImports().get(location).values().iterator().next().get(0);
+
+            assertThat(realmImport.getDisplayName(), is("[Test] Portal"));
+            assertThat(realmImport.isEnabled(), is(true));
+        } finally {
+            System.clearProperty(property);
+        }
     }
 
     @Test

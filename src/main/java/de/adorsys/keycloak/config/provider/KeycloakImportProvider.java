@@ -329,9 +329,13 @@ public class KeycloakImportProvider {
         Yaml yaml = new Yaml(loaderOptions);
         Iterable<Object> yamlDocuments = yaml.loadAll(content);
 
+        // loadAll() parses lazily and SnakeYAML instances are not reentrant: loading a substituted
+        // value with the same instance would replace the parser state the iteration still relies on.
+        Yaml substitutionYaml = new Yaml(loaderOptions);
+
         for (Object yamlDocument : yamlDocuments) {
             Object substitutedDocument = isYamlResource(resource)
-                    ? substituteYamlValue(yamlDocument, yaml)
+                    ? substituteYamlValue(yamlDocument, substitutionYaml)
                     : yamlDocument;
             realmImports.add(OBJECT_MAPPER.convertValue(substitutedDocument, RealmImport.class));
         }
