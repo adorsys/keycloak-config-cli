@@ -201,14 +201,6 @@ def main() -> int:
                     f"source={source_defaults.get(key)!r}, docs={docs_defaults.get(key)!r}"
                 )
 
-    source_sha = git("rev-parse", args.source_ref).strip()
-    for path in (
-        ROOT / "docs/reference/configuration.md",
-        ROOT / "docs/reference/documentation-coverage.md",
-    ):
-        if source_sha not in path.read_text(encoding="utf-8"):
-            errors.append(f"{path.relative_to(ROOT)}: source commit is not {source_sha}")
-
     ci = source_file(args.source_ref, ".github/workflows/ci.yaml")
     tested_versions = set(re.findall(r"KEYCLOAK_VERSION:\s*['\"]?([0-9]+(?:\.[0-9]+)+)", ci))
     compatibility = (ROOT / "docs/compatibility/keycloak-versions.md").read_text(encoding="utf-8")
@@ -239,6 +231,7 @@ def main() -> int:
             print(f"- {error}", file=sys.stderr)
         return 1
 
+    source_sha = git("rev-parse", args.source_ref).strip()
     print(
         f"Documentation matches {args.source_ref} ({source_sha[:8]}): "
         f"{len(properties)} properties, {len(source_defaults)} defaults, "

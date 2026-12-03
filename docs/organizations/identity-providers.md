@@ -1,209 +1,96 @@
-# Identity Provider Integration
+# Organization identity-provider links
 
-This section covers integrating identity providers with organizations, allowing organizations to have specific authentication methods and user sources.
+keycloak-config-cli can associate an existing realm identity provider with an
+organization. On Keycloak 26.8 and newer, it can also reconcile membership
+behavior on each individual association.
 
-## Overview
+## Configure a link
 
-Organization identity provider (IDP) integration allows you to associate specific authentication methods with individual organizations. This enables multi-tenant applications where different organizations can use different authentication providers.
+Define the realm identity provider first, then reference its alias from the
+organization:
 
-## Supported Identity Provider Types
+```yaml
+identityProviders:
+  - alias: corporate-idp
+    providerId: oidc
+    enabled: true
+    config:
+      clientId: $(env:CORPORATE_IDP_CLIENT_ID)
+      clientSecret: $(file:UTF-8:/run/secrets/corporate-idp-client-secret)
 
-Keycloak supports various identity provider types that can be associated with organizations:
-
-- **SAML 2.0** - Enterprise SSO solutions
-- **OpenID Connect** - Modern OAuth2/OIDC providers
-- **Social Providers** - Google, GitHub, Facebook, etc.
-- **LDAP/Active Directory** - Directory-based authentication
-
-## Basic Configuration
-
-### IDP Association
-
-```json
-{
-  "organizations": [
-    {
-      "name": "Acme Corp",
-      "alias": "acme-corp",
-      "identityProviders": ["saml-acme", "oidc-google"]
-    }
-  ]
-}
+organizations:
+  - name: Internal employees
+    alias: employees
+    identityProviders:
+      - alias: corporate-idp
+        autoMembership: true
+        membershipType: MANAGED
 ```
 
-### Multiple IDPs
+Do not commit the identity-provider client secret. The example assumes
+[variable substitution](../variable-substitution/overview.md) is enabled and the
+secret is mounted in the CLI container.
 
-```json
-{
-  "organizations": [
-    {
-      "name": "Flexible Corp",
-      "alias": "flexible-corp",
-      "identityProviders": [
-        "saml-enterprise",
-        "oidc-google",
-        "github-social"
-      ]
-    }
-  ]
-}
+## Per-organization settings
+
+The same realm identity provider can have different behavior in different
+organizations:
+
+```yaml
+organizations:
+  - name: Internal employees
+    alias: employees
+    identityProviders:
+      - alias: corporate-idp
+        autoMembership: true
+        membershipType: MANAGED
+  - name: External partners
+    alias: partners
+    identityProviders:
+      - alias: corporate-idp
+        autoMembership: false
+        membershipType: UNMANAGED
 ```
 
-## IDP Properties
+| Field | Values | Behavior |
+| --- | --- | --- |
+| `alias` | existing realm IDP alias | Selects the identity-provider association. |
+| `autoMembership` | `true`, `false`, or omitted | Controls automatic organization membership for this link. |
+| `membershipType` | `MANAGED`, `UNMANAGED`, or omitted | Controls how membership established through this link is classified. |
 
-| Property | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `identityProviders` | Array | No | List of identity provider aliases |
+Both settings are optional. Omitting one preserves its current value, and an
+alias-only entry preserves the association's current behavior. Keycloak rejects
+`autoMembership: false` together with `membershipType: MANAGED`. Only one
+organization can claim managed membership for a shared identity provider.
 
-## Setup Process
+These rules come directly from the canonical
+[`FEATURES.md`](https://github.com/adorsys/keycloak-config-cli/blob/7ec47cc6/docs/FEATURES.md#L63-L91)
+added with the feature implementation.
 
-### Step 1: Configure Identity Providers
+## Version behavior
 
-First, configure identity providers in Keycloak:
+Per-link `autoMembership` and `membershipType` require Keycloak 26.8 or newer.
+Against earlier Keycloak versions, the association retains the server-specific
+behavior, while these per-link settings are ignored with a warning because the
+server does not expose them.
 
-```json
-{
-  "identityProviders": [
-    {
-      "alias": "saml-acme",
-      "displayName": "Acme SAML",
-      "providerId": "saml",
-      "config": {
-        "validateSignature": "true",
-        "singleSignOnServiceUrl": "https://sso.acme.com/saml",
-        "nameIDPolicyFormat": "urn:oasis:names:tc:SAML:2.0:nameid-format:emailAddress"
-      }
-    },
-    {
-      "alias": "oidc-google",
-      "displayName": "Google Workspace",
-      "providerId": "oidc",
-      "config": {
-        "clientId": "your-google-client-id",
-        "clientSecret": "your-google-secret",
-        "authorizationUrl": "https://accounts.google.com/o/oauth2/auth",
-        "tokenUrl": "https://oauth2.googleapis.com/token",
-        "userInfoUrl": "https://www.googleapis.com/oauth2/v2/userinfo"
-      }
-    }
-  ]
-}
-```
+Use an image built for the Keycloak version being operated and review the
+[tested compatibility matrix](../compatibility/keycloak-versions.md). Keycloak's
+upstream organization behavior is documented in
+[Managing organizations](https://www.keycloak.org/docs/latest/server_admin/#_managing_organizations).
 
-### Step 2: Associate with Organizations
+## Safe rollout
 
-Then associate the configured IDPs with organizations:
+1. Test the association and login flow in a matching staging environment.
+2. Start with an alias-only entry if existing membership behavior must remain
+   untouched.
+3. Add `autoMembership` and `membershipType` deliberately.
+4. Verify membership after both a new brokered login and an existing member's
+   login.
+5. Apply the same configuration again and confirm no unintended changes.
 
-```json
-{
-  "organizations": [
-    {
-      "name": "Acme Corp",
-      "alias": "acme-corp",
-      "identityProviders": ["saml-acme", "oidc-google"]
-    },
-    {
-      "name": "Tech Startup",
-      "alias": "tech-startup",
-      "identityProviders": ["oidc-github", "oidc-google"]
-    }
-  ]
-}
-```
+## Related guides
 
-## IDP Integration Scenarios
-
-### Enterprise SSO Integration
-
-```json
-{
-  "organizations": [
-    {
-      "name": "Enterprise Division",
-      "alias": "enterprise-div",
-      "identityProviders": ["saml-enterprise", "ldap-ad"],
-      "domains": ["enterprise.company.com"]
-    }
-  ]
-}
-```
-
-### Multi-Tenant SaaS Setup
-
-```json
-{
-  "organizations": [
-    {
-      "name": "Client A",
-      "alias": "client-a",
-      "identityProviders": ["saml-client-a"],
-      "domains": ["client-a.saas.com"]
-    },
-    {
-      "name": "Client B",
-      "alias": "client-b", 
-      "identityProviders": ["oidc-client-b"],
-      "domains": ["client-b.saas.com"]
-    }
-  ]
-}
-```
-
-### Social Provider Integration
-
-```json
-{
-  "organizations": [
-    {
-      "name": "Startup Company",
-      "alias": "startup-co",
-      "identityProviders": ["google", "github"],
-      "domains": ["startup.com"]
-    }
-  ]
-}
-```
-
-### LDAP/AD Integration
-
-```json
-{
-  "organizations": [
-    {
-      "name": "Corporate Division",
-      "alias": "corporate-div",
-      "identityProviders": ["ldap-corporate"],
-      "domains": ["corp.company.com"]
-    }
-  ]
-}
-```
-
-## Best Practices
-
-### Planning
-
-1. **IDP Inventory**: Catalog all required identity providers
-2. **Organization Mapping**: Plan which organizations need which IDPs
-3. **Domain Strategy**: Align email domains with IDP choices
-4. **Fallback Planning**: Design backup authentication methods
-
-### Implementation
-
-1. **Configure IDPs First**: Set up identity providers before organizations
-2. **Test Separately**: Verify each IDP works independently
-3. **Associate Gradually**: Link IDPs to organizations incrementally
-4. **Validate Access**: Test authentication flows for each organization
-
-### Security
-
-1. **Separate Credentials**: Use unique credentials per organization IDP
-2. **Certificate Management**: Properly configure SAML certificates
-3. **Access Controls**: Limit IDP access to authorized organizations
-4. **Audit Logging**: Enable comprehensive IDP access logging
-
-## Related Topics
-
-- [Configuration](configuration.md) - Organization setup
-- [Member Management](member-management.md) - Managing organization users
-- [Examples](examples.md) - Complete scenarios with examples
+- [Organization configuration](configuration.md)
+- [Organization members](member-management.md)
+- [Multiple environments](../guides/multi-environment.md)

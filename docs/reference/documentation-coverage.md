@@ -2,7 +2,7 @@
 
 This index maps the supported product surface to maintained site documentation
 and its primary evidence. It targets keycloak-config-cli source commit
-[`16ac25d6`](https://github.com/adorsys/keycloak-config-cli/tree/16ac25d601bea7da6710d068db19f0b8dd8b25cb).
+[`7ec47cc6`](https://github.com/adorsys/keycloak-config-cli/tree/7ec47cc6).
 
 | Area | Site documentation | Primary evidence | Status |
 | --- | --- | --- | --- |
@@ -37,10 +37,9 @@ and its primary evidence. It targets keycloak-config-cli source commit
 Every documentation build fetches the current `main` branch and runs the
 repository's `scripts/check_documentation.py` consistency checker.
 The build fails when a bound runtime property is absent, an executable default
-changes, the tested Keycloak matrix is missing a version, the pinned audit
-revision is stale, an authoritative JSON/YAML example cannot be parsed, a
-documented CLI option is not bound by the source, or a documentation link is
-broken. Strict MkDocs validation separately checks generated navigation and
+changes, the tested Keycloak matrix is missing a version, an authoritative
+JSON/YAML example cannot be parsed, a documented CLI option is not bound by the
+source, or a documentation link is broken. Strict MkDocs validation separately checks generated navigation and
 internal structure. Hashes of the canonical feature, import, management,
 normalization, server-info, Docker, and Helm sources force a documentation review
 when any of those sources change. The workflow can also be started manually from
