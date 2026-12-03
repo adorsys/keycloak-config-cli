@@ -217,6 +217,10 @@
          <lastmod>2026-12-03</lastmod>
     </url>
     <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/content-performance/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
          <loc>https://adorsys.github.io/keycloak-config-cli/contributing/content-roadmap/</loc>
          <lastmod>2026-12-03</lastmod>
     </url>
@@ -282,6 +286,10 @@
     </url>
     <url>
          <loc>https://adorsys.github.io/keycloak-config-cli/organizations/identity-providers/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/organizations/invitations/</loc>
          <lastmod>2026-12-03</lastmod>
     </url>
     <url>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Articles, release notes, and practical guidance for managing Keycloak configuration as code with keycloak-config-cli.">
+        <meta name="description" content="Find every supported keycloak-config-cli runtime property, environment variable, executable default, authentication setting, and import control.">
       
       
         <meta name="author" content="keycloak-config-cli contributors">
@@ -32,7 +32,7 @@
     
     
       
-        <title>Complete Reference - keycloak-config-cli</title>
+        <title>Complete Configuration Reference - keycloak-config-cli</title>
       
     
     
@@ -78,16 +78,16 @@
     
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Complete Reference - keycloak-config-cli" />
-<meta property="og:description" content="Articles, release notes, and practical guidance for managing Keycloak configuration as code with keycloak-config-cli." />
+<meta property="og:title" content="Complete Configuration Reference - keycloak-config-cli" />
+<meta property="og:description" content="Find every supported keycloak-config-cli runtime property, environment variable, executable default, authentication setting, and import control." />
 <meta property="og:image" content="https://adorsys.github.io/keycloak-config-cli/assets/images/social/reference/configuration.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://adorsys.github.io/keycloak-config-cli/reference/configuration/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Complete Reference - keycloak-config-cli" />
-<meta property="twitter:description" content="Articles, release notes, and practical guidance for managing Keycloak configuration as code with keycloak-config-cli." />
+<meta property="twitter:title" content="Complete Configuration Reference - keycloak-config-cli" />
+<meta property="twitter:description" content="Find every supported keycloak-config-cli runtime property, environment variable, executable default, authentication setting, and import control." />
 <meta property="twitter:image" content="https://adorsys.github.io/keycloak-config-cli/assets/images/social/reference/configuration.png" />
 </head>
   
@@ -144,7 +144,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Complete Reference
+              Complete Configuration Reference
             
           </span>
         </div>
@@ -2908,6 +2908,8 @@
       
         
       
+        
+      
     
     
     
@@ -3029,6 +3031,34 @@
     
   
     Member Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../organizations/invitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Invitations
   
 
     
@@ -4150,6 +4180,8 @@
       
         
       
+        
+      
     
     
     
@@ -4315,6 +4347,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../contributing/content-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
       
@@ -4335,10 +4395,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_6" >
         
           
-          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="0">
             
   
   
@@ -4356,8 +4416,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5584,8 +5644,9 @@ variable relaxed binding can alter map keys. The authoritative semantics are in
 and <a href="https://docs.spring.io/spring-boot/reference/features/external-config.html#features.external-config.files.configtree">config tree</a>
 behavior.</p>
 <h2 id="normalization">Normalization</h2>
-<p>Set <code>run.operation=NORMALIZE</code> to transform a full Keycloak export into a smaller
-configuration. The default operation is <code>IMPORT</code>.</p>
+<p>The default <code>run.operation</code> is <code>IMPORT</code>. Set it to <code>NORMALIZE</code> to transform a
+full Keycloak export into a smaller configuration, or select
+<code>ORGANIZATION_INVITATIONS</code> for the separate email-sending invitation workflow.</p>
 <table>
 <thead>
 <tr>
@@ -5635,13 +5696,20 @@ configuration. The default operation is <code>IMPORT</code>.</p>
 <td>build's Keycloak version</td>
 <td>Explicit comparison version.</td>
 </tr>
+<tr>
+<td><code>organization-invitations.file</code></td>
+<td>required for the invitation operation</td>
+<td>Dedicated YAML or JSON invitation request file.</td>
+</tr>
 </tbody>
 </table>
 <p>See <a href="../../guides/normalize-export/">Normalize an export</a> and Keycloak's official
-<a href="https://www.keycloak.org/server/importExport#_exporting_a_specific_realm">realm export documentation</a>.</p>
+<a href="https://www.keycloak.org/server/importExport#_exporting_a_specific_realm">realm export documentation</a>.
+For the side-effect boundaries of the invitation operation, see
+<a href="../../organizations/invitations/">Organization invitations</a>.</p>
 <h2 id="source-policy">Source policy</h2>
 <p>This reference targets source commit
-<a href="https://github.com/adorsys/keycloak-config-cli/tree/16ac25d601bea7da6710d068db19f0b8dd8b25cb"><code>16ac25d6</code></a>.
+<a href="https://github.com/adorsys/keycloak-config-cli/tree/fbe9efc857cab9d003288c1931295895cff9b217"><code>fbe9efc8</code></a>.
 For another release, select its tag and inspect the same property files. Keycloak
 realm fields themselves are versioned by Keycloak; use the matching
 <a href="https://www.keycloak.org/docs-api/latest/rest-api/index.html#RealmRepresentation">Keycloak Admin REST representation</a>
@@ -5652,6 +5720,9 @@ as the upstream model.</p>
 
 
 
+
+  
+  
 
 
 
