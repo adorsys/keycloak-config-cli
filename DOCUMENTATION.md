@@ -6,6 +6,10 @@ See: [README.md](README.md)
 
 See: [docs/FEATURES.md](docs/FEATURES.md)
 
+# Organization invitations
+
+See: [docs/ORGANIZATION_INVITATIONS.md](docs/ORGANIZATION_INVITATIONS.md)
+
 # Workflow concurrency
 
 On Keycloak versions supporting workflows, root-level `restart-in-progress` and

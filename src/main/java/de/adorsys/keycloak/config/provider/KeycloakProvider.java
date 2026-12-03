@@ -42,7 +42,7 @@ import org.keycloak.representations.info.ServerInfoRepresentation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
@@ -67,7 +67,8 @@ import jakarta.ws.rs.core.Response;
  * to avoid a deadlock.
  */
 @Component
-@ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "IMPORT", matchIfMissing = true)
+@ConditionalOnExpression("'${run.operation:IMPORT}' == 'IMPORT' || "
+        + "'${run.operation:IMPORT}' == 'ORGANIZATION_INVITATIONS'")
 public class KeycloakProvider implements AutoCloseable {
     private static final Logger logger = LoggerFactory.getLogger(KeycloakProvider.class);
 
