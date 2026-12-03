@@ -1,0 +1,2 @@
+mkdocs-material[imaging]>=9.7,<10
+mkdocs-rss-plugin>=1.17,<2

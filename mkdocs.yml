@@ -1,5 +1,9 @@
 site_name: keycloak-config-cli
 site_url: https://adorsys.github.io/keycloak-config-cli/
+site_description: >-
+  Articles, release notes, and practical guidance for managing Keycloak
+  configuration as code with keycloak-config-cli.
+site_author: keycloak-config-cli contributors
 repo_url: https://github.com/adorsys/keycloak-config-cli
 repo_name: adorsys/keycloak-config-cli
 edit_uri: ""
@@ -17,6 +21,8 @@ exclude_docs: |
   tsconfig.json
   sidebars.ts
   index-backup.md
+  contributing/distribution/*
+  overrides/*
 
 theme:
   name: material
@@ -40,6 +46,7 @@ theme:
     - navigation.tabs.sticky
     - navigation.sections
     - navigation.expand
+    - navigation.indexes
     - navigation.top
     - search.suggest
     - search.highlight
@@ -48,9 +55,40 @@ theme:
 
 plugins:
   - search
+  - tags:
+      tags_allowed:
+        - Automation
+        - Compatibility
+        - Configuration as Code
+        - GitOps
+        - Keycloak 26
+        - Release
+        - Security
   - blog:
       blog_dir: blog
       post_url_format: "{slug}"
+      archive: true
+      archive_name: Archive
+      categories: true
+      categories_name: Categories
+      categories_allowed:
+        - Community
+        - Releases
+        - Security
+        - Tutorials
+      authors: true
+      authors_profiles: true
+      draft: false
+      draft_on_serve: true
+      draft_if_future_date: true
+  - social
+  - rss:
+      match_path: blog/posts/.*
+      date_from_meta:
+        as_creation: date
+      categories:
+        - categories
+        - tags
 
 extra_css:
   - stylesheets/extra.css
@@ -152,12 +190,23 @@ nav:
       - First Broker Login Flow: config/first-broker-login-flow.md
       
   - Downloads: downloads.md
-  - Community: community.md
+  - Community:
+      - Community: community.md
+      - Writing Articles: contributing/writing-articles.md
+      - Content Roadmap: contributing/content-roadmap.md
+      - Publishing Calendar: contributing/publishing-calendar.md
   - Blog:
-      - First Post: blog/2019-05-28-first-blog-post.md
-      - Long Post: blog/2019-05-29-long-blog-post.md
-      - Welcome: blog/2021-08-26-welcome/index.md
+      - Blog: blog/index.md
+      - Topics: blog/topics.md
 extra:
+  analytics:
+    provider: kccli-google
+    property: !ENV [KC_CONFIG_CLI_GOOGLE_ANALYTICS_ID, ""]
+  consent:
+    title: Cookie consent
+    description: >-
+      We use optional analytics to understand which documentation and article
+      links are useful. Analytics remains disabled until you consent.
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/adorsys/keycloak-config-cli

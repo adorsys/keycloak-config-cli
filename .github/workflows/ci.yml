@@ -30,8 +30,7 @@ jobs:
             ${{ runner.os }}-pip-
 
       - name: Install dependencies
-        run: |
-          pip install mkdocs-material[imaging]
+        run: pip install -r requirements-docs.txt
 
       - name: Validate Documentation (Strict Build)
         run: mkdocs build --strict
@@ -58,8 +57,7 @@ jobs:
             ${{ runner.os }}-pip-
 
       - name: Install dependencies
-        run: |
-          pip install mkdocs-material[imaging]
+        run: pip install -r requirements-docs.txt
 
       - name: Build Documentation
         run: mkdocs build --strict

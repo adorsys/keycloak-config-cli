@@ -1,0 +1,17 @@
+{% if config.extra.analytics %}
+  {% set property = config.extra.analytics.property | d("", true) %}
+{% endif %}
+{% if property %}
+  <script id="__analytics">
+    function __md_analytics() {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function() { dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", "{{ property }}");
+      var script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id={{ property }}";
+      document.getElementById("__analytics").insertAdjacentElement("afterEnd", script);
+    }
+  </script>
+{% endif %}

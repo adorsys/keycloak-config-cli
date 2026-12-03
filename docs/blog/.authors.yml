@@ -1,0 +1,6 @@
+authors:
+  kccli-team:
+    name: keycloak-config-cli contributors
+    description: Maintainers and contributors to keycloak-config-cli
+    avatar: https://github.com/adorsys.png
+    url: https://github.com/adorsys/keycloak-config-cli/graphs/contributors

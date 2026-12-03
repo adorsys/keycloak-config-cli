@@ -1,0 +1,38 @@
+---
+title: Publishing Calendar
+description: Rolling publication calendar for keycloak-config-cli articles and distribution.
+---
+
+# Publishing calendar
+
+The website is the canonical source. GitHub Discussions follows the website,
+and Medium follows with the canonical URL configured to point back to the
+website article.
+
+| Target date | Canonical website article | Evidence owner | Distribution | Status |
+| --- | --- | --- | --- | --- |
+| 2026-12-03 | Startup import vs keycloak-config-cli | Maintainer reviewer | Website | Draft complete |
+| 2026-12-04 | Startup import vs keycloak-config-cli | Community owner | GitHub Discussion | Adaptation ready |
+| 2026-12-08 | Startup import vs keycloak-config-cli | Editorial owner | Medium | Adaptation ready |
+| 2026-12-17 | Safe managed-resource deletion | Maintainer reviewer | Website + Discussion | Planned |
+| 2027-01-07 | Supplying secrets without committing them | Security reviewer | Website + Medium | Planned |
+| 2027-01-21 | Multi-file realm configuration patterns | Maintainer reviewer | Website + Discussion | Planned |
+| 2027-02-04 | CI validation for realm configuration | Maintainer reviewer | Website + Medium | Planned |
+| 2027-02-18 | Compatibility testing before a Keycloak upgrade | Maintainer reviewer | Website + Discussion | Planned |
+
+## Recurring cadence
+
+- First Thursday: production tutorial or operational guide.
+- Third Thursday: focused use case, compatibility note, or community story.
+- Release day: factual release note derived only from the tagged changelog and
+  release artifacts.
+- Monthly: review broken external links, outdated version statements, and
+  articles affected by Keycloak or keycloak-config-cli releases.
+- Quarterly: review topic performance and change the calendar based on useful
+  search, CTA, and referral evidence—not vanity traffic alone.
+
+## Publication gate
+
+Do not publish a scheduled article until its evidence links, version scope,
+commands, deletion implications, and security notes pass the definition of done
+in [Writing Articles](writing-articles.md).

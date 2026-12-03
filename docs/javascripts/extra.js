@@ -1,7 +1,36 @@
 // Extra JavaScript for keycloak-config-cli documentation
 
+// Bind explicit article calls to action, including after instant navigation.
+function bindArticleAnalytics() {
+  document.querySelectorAll('[data-analytics-event]').forEach(link => {
+    if (link.dataset.analyticsBound === 'true') {
+      return;
+    }
+    link.dataset.analyticsBound = 'true';
+
+    link.addEventListener('click', function() {
+      if (typeof window.gtag !== 'function') {
+        return;
+      }
+
+      window.gtag('event', this.dataset.analyticsEvent, {
+        event_label: this.dataset.analyticsLabel || this.textContent.trim(),
+        link_url: this.href,
+        page_path: window.location.pathname
+      });
+    });
+  });
+}
+
+if (typeof document$ !== 'undefined') {
+  document$.subscribe(bindArticleAnalytics);
+} else {
+  document.addEventListener('DOMContentLoaded', bindArticleAnalytics);
+}
+
 // Add copy to clipboard functionality for code blocks
 document.addEventListener('DOMContentLoaded', function() {
+
   // Highlight active nav items
   const currentPath = window.location.pathname;
   const navLinks = document.querySelectorAll('.md-tabs__link, .md-nav__link');
