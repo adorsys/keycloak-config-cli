@@ -50,3 +50,24 @@ Last updated: December 3, 2026.
 
 Items are checked only when the repository change or external publication has
 actually happened. Prepared drafts are not marked as externally published.
+
+## Ongoing evidence-backed publication program
+
+### Safe managed-resource deletion — target December 17, 2026
+
+- [x] Audit the existing managed-resource guide against the v6.6.0 contract.
+- [x] Remove unsupported managed modes, commands, and state-file claims.
+- [x] Prepare `2026-12-17-safe-managed-resource-deletion.md` with immutable
+  keycloak-config-cli evidence and exact official Keycloak references.
+- [x] Prepare the conventionally named GitHub Discussion adaptation.
+- [ ] Complete maintainer technical review and remove `draft: true`.
+- [ ] Publish the canonical website article on December 17, 2026.
+- [ ] Verify the production URL and then publish the GitHub Discussion.
+
+### Subsequent scheduled articles
+
+- [ ] Publish “Supplying secrets without committing them” on January 7, 2027.
+- [ ] Publish “Multi-file realm configuration patterns” on January 21, 2027.
+- [ ] Publish “CI validation for realm configuration” on February 4, 2027.
+- [ ] Publish “Compatibility testing before a Keycloak upgrade” on
+  February 18, 2027.

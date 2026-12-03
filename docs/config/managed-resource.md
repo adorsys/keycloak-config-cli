@@ -1,307 +1,112 @@
-# Managed Resources
+# Managed resources and deletion behavior
 
-This section covers how keycloak-config-cli manages and tracks resources in Keycloak realms.
+keycloak-config-cli reconciles selected Keycloak resource families. For those
+families, an item that is absent from the imported configuration can be
+deleted. The deletion boundary is controlled by two independent settings:
 
-## Overview
+1. `import.managed.<resource>` selects `full` or `no-delete` behavior for a
+   resource family.
+2. `import.remote-state.enabled` controls whether deletion is limited to
+   resources previously tracked by keycloak-config-cli.
 
-keycloak-config-cli can operate in different management modes, determining how existing resources are handled during imports and updates.
+The immutable v6.6.0 sources describe the
+[managed-resource contract](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L27-L74)
+and the
+[executable defaults](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/main/resources/application.properties#L40-L66).
 
-## Management Modes
+## Management modes
 
-### Full Management Mode
+Each supported `import.managed.<resource>` setting accepts one of these values:
 
-When `import.managed=true` (default behavior):
+| Value | Effect |
+| --- | --- |
+| `full` | Reconcile the resource family, including deletion when an existing item is absent from the imported configuration. |
+| `no-delete` | Create or update configured items without deleting absent items in that resource family. |
 
-- **Create**: New resources are created
-- **Update**: Existing resources are updated to match configuration
-- **Delete**: Resources not present in import files are removed
-- **Synchronize**: Complete alignment between configuration and realm state
+There is no global `import.managed` switch and no `partial`, `create-only`,
+`update-only`, or `delete-only` mode in the v6.6.0 configuration contract.
 
-### Partial Management Mode
+For example, preserve groups that are not present in the import:
 
-When `import.managed=partial`:
-
-- **Create**: Only new resources are created
-- **Update**: Existing resources are left unchanged
-- **Delete**: No resources are removed
-- **Preserve**: Existing configurations are maintained
-
-## Resource Types
-
-### Users
-
-```json
-{
-  "users": [
-    {
-      "username": "john.doe",
-      "email": "john.doe@example.com",
-      "enabled": true,
-      "attributes": {
-        "department": "engineering"
-      }
-    }
-  ]
-}
+```properties
+import.managed.group=no-delete
 ```
 
-### Groups
+The v6.6.0 defaults are:
 
-```json
-{
-  "groups": [
-    {
-      "name": "Developers",
-      "path": "/developers",
-      "attributes": {
-        "description": "Development team group"
-      }
-    }
-  ]
-}
-```
+| Resource setting | Default |
+| --- | --- |
+| `authentication-flow` | `full` |
+| `group` | `full` |
+| `required-action` | `full` |
+| `client-scope` | `no-delete` |
+| `scope-mapping` | `no-delete` |
+| `client-scope-mapping` | `full` |
+| `component` | `full` |
+| `sub-component` | `full` |
+| `identity-provider` | `full` |
+| `identity-provider-mapper` | `full` |
+| `role` | `full` |
+| `client` | `full` |
+| `client-authorization-resources` | `full` |
+| `client-authorization-policies` | `full` |
+| `client-authorization-scopes` | `full` |
+| `message-bundles` | `full` |
+| `workflow` | `full` |
 
-### Roles
+Always check the defaults for the exact version you deploy. The table above is
+derived from
+[v6.6.0 `application.properties` lines 50–66](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/main/resources/application.properties#L50-L66).
 
-```json
-{
-  "roles": [
-    {
-      "name": "app-user",
-      "description": "Application user role",
-      "composite": false,
-      "clientRole": true
-    }
-  ]
-}
-```
+## When a resource family is managed
 
-### Clients
+The tagged documentation uses groups to explain the boundary:
 
-```json
-{
-  "clients": [
-    {
-      "clientId": "my-app",
-      "name": "My Application",
-      "enabled": true,
-      "clientAuthenticatorType": "client-secret",
-      "secret": "app-secret",
-      "redirectUris": ["http://localhost:3000/*"],
-      "webOrigins": ["http://localhost:3000"]
-    }
-  ]
-}
-```
+- omitting the `groups` field leaves groups untouched;
+- supplying groups makes the group family managed;
+- supplying an empty group array requests deletion of all groups within the
+  applicable deletion boundary.
 
-### Realms
+See the exact
+[v6.6.0 management-mode explanation](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L33-L40).
 
-```json
-{
-  "realm": "my-realm",
-  "enabled": true,
-  "displayName": "My Realm",
-  "loginTheme": "keycloak",
-  "accountTheme": "keycloak"
-}
-```
+Some Keycloak-created defaults must be represented in configuration because
+the CLI cannot always distinguish them from administrator-created resources.
+The tagged resource table calls out required actions, components,
+sub-components, authentication flows, and the default authorization resource:
+[v6.6.0 supported resources, lines 42–63](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L42-L63).
 
-### Organizations
+## Remote state
 
-```json
-{
-  "organizations": [
-    {
-      "name": "Acme Corp",
-      "alias": "acme-corp",
-      "enabled": true,
-      "domains": ["acme.com"]
-    }
-  ]
-}
-```
+`import.remote-state.enabled=true` is the v6.6.0 default. With it enabled,
+keycloak-config-cli documents that purging is limited to resources it created
+and tracked previously. With it disabled, existing entities absent from the
+import can be purged even when the CLI did not create them. See
+[v6.6.0 state-management lines 72–74](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L72-L74).
 
-## Management Strategies
+Keep remote state enabled unless you have deliberately tested the broader
+deletion boundary. Remote state is stored as realm attributes, as described in
+[v6.6.0 lines 6–9](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L6-L9).
 
-### Create-Only Strategy
+## Production safety checklist
 
-```bash
-java -jar keycloak-config-cli.jar \
-  --import.managed=create-only \
-  --import.files=new-resources.json
-```
+Before switching a resource family from `no-delete` to `full`, or before
+removing an item from configuration:
 
-### Update-Only Strategy
+1. Pin the keycloak-config-cli and Keycloak image versions.
+2. Read the managed defaults for that exact keycloak-config-cli release.
+3. Keep `import.remote-state.enabled=true` unless broader deletion is intended.
+4. Test the same removal in a non-production realm.
+5. Verify the target and related resources after the import.
+6. Use a database backup procedure appropriate to your Keycloak deployment.
 
-```bash
-java -jar keycloak-config-cli.jar \
-  --import.managed=update-only \
-  --import.files=updates.json
-```
+Keycloak warns that realm export has limitations as a backup and restore
+mechanism: it omits persisted sessions, workflow state, revoked tokens, and
+event data. Read the exact official warning in
+[Keycloak's import/export guide](https://www.keycloak.org/server/importExport).
 
-### Delete-Only Strategy
+## Related documentation
 
-```bash
-java -jar keycloak-config-cli.jar \
-  --import.managed=delete-only \
-  --import.files=cleanup.json
-```
-
-## Conflict Resolution
-
-### Automatic Conflict Detection
-
-keycloak-config-cli automatically detects conflicts between:
-
-- **Existing resources** vs **Import configuration**
-- **Schema changes** vs **Existing data**
-- **Dependency conflicts** between related resources
-
-### Resolution Options
-
-| Strategy | Description | Use Case |
-|-----------|-------------|-----------|
-| `SKIP` | Skip conflicting resources | Development environments |
-| `OVERWRITE` | Replace existing resources | Force updates |
-| `MERGE` | Combine configurations | Preserving existing data |
-
-```bash
-java -jar keycloak-config-cli.jar \
-  --import.conflict-strategy=MERGE \
-  --import.conflict.prefer=import
-```
-
-## State Tracking
-
-### State File Format
-
-```json
-{
-  "version": "1.0",
-  "timestamp": "2024-01-15T10:30:00Z",
-  "realm": "my-realm",
-  "resources": {
-    "users": {
-      "created": 5,
-      "updated": 2,
-      "deleted": 0
-    },
-    "groups": {
-      "created": 3,
-      "updated": 1,
-      "deleted": 0
-    }
-  }
-}
-```
-
-### State Management Commands
-
-```bash
-# Enable state tracking
-java -jar keycloak-config-cli.jar \
-  --import.state.enabled=true \
-  --import.state.file=state.json
-
-# Show current state
-java -jar keycloak-config-cli.jar \
-  --import.state.show=true \
-  --import.state.file=state.json
-
-# Reset state
-java -jar keycloak-config-cli.jar \
-  --import.state.reset=true \
-  --import.state.file=state.json
-```
-
-## Selective Management
-
-### Resource Filtering
-
-```bash
-java -jar keycloak-config-cli.jar \
-  --import.filter.type=users \
-  --import.filter.attribute=department=engineering \
-  --import.files=engineering-users.json
-```
-
-### Exclusion Patterns
-
-```bash
-java -jar keycloak-config-cli.jar \
-  --import.exclude.type=clients \
-  --import.exclude.pattern=test-.* \
-  --import.files=production-config.json
-```
-
-## Best Practices
-
-### Resource Management
-
-1. **Use Version Control**: Keep configuration files in git
-2. **Test in Staging**: Validate changes before production
-3. **Backup Data**: Create realm backups before major changes
-4. **Document Changes**: Maintain changelog of resource modifications
-5. **Use State Tracking**: Enable state management for critical realms
-
-### Conflict Prevention
-
-1. **Unique Naming**: Use consistent naming conventions
-2. **Dependency Planning**: Understand resource relationships
-3. **Incremental Changes**: Make small, manageable updates
-4. **Validation**: Use built-in validation features
-5. **Monitoring**: Track resource creation and updates
-
-
-## Subgroup Management
-
-By default, the subgroups of a group are managed globally. If a parent group is defined in the import configuration, any of its subgroups present in Keycloak but missing from that configuration will be deleted.
-
-Setting `import.managed.sub-group=no-delete` allows managing subgroups across multiple configuration files. This is useful when you want to define subgroups for a container group across separate files without them deleting each other on import.
-
-For example, you can have a federation that is retrieving groups from an LDAP directory. Some of those groups must be updated to provide specific roles. For readability, you want the groups from LDAP to be subgroups of a global container group (`LDAPSync`). For maintenance purposes, you prefer to have one configuration file per LDAP group.
-
-## Advanced Features
-
-### Custom Resource Types
-
-```json
-{
-  "customResources": [
-    {
-      "type": "custom-entity",
-      "endpoint": "/api/custom",
-      "management": {
-        "create": true,
-        "read": true,
-        "update": true,
-        "delete": false
-      }
-    }
-  ]
-}
-```
-
-### Batch Operations
-
-```bash
-java -jar keycloak-config-cli.jar \
-  --import.batch.size=100 \
-  --import.batch.delay=1000 \
-  --import.parallel.enabled=true
-```
-
-### Transaction Management
-
-```bash
-java -jar keycloak-config-cli.jar \
-  --import.transaction.enabled=true \
-  --import.transaction.timeout=30000
-```
-
-## Related Topics
-
-- [Import Settings](../config/import-settings.md) - Detailed import configuration
-- [Configuration](../config/overview.md) - General configuration options
-- [State Management](../config/remote-state-management.md) - Advanced state tracking
-- [Conflict Resolution](../config/partial-imports.md#2-conflicting-imports-from-multiple-files) - Handling import conflicts
+- [Configuration reference](../reference/configuration.md)
+- [Runtime defaults](../reference/runtime-defaults.md)
+- [Migrate an existing realm safely](../use-cases/migrate-existing-realm.md)

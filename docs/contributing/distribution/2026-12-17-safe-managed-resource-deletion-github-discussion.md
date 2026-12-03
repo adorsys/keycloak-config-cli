@@ -1,0 +1,43 @@
+# GitHub Discussion adaptation: How do you prevent unintended deletion?
+
+Publication state: prepared; publish after the canonical website article is
+live on December 17, 2026.
+
+Category: General.
+
+## Draft
+
+Removing a group, client, role, or another managed item from configuration can
+be a deletion request. Two keycloak-config-cli controls define the boundary:
+
+- `import.managed.<resource>=no-delete` prevents deletion for that resource
+  family.
+- `import.remote-state.enabled=true` limits purging to resources the CLI
+  previously created and tracked.
+
+Both statements are pinned to the v6.6.0 contract:
+
+- [Managed modes, lines 65–71](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L65-L71)
+- [Remote-state behavior, lines 72–74](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L72-L74)
+- [Executable defaults, lines 40–66](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/main/resources/application.properties#L40-L66)
+
+The safe rollout is to pin versions, begin with `no-delete`, reproduce one
+intentional removal outside production, verify dependencies, and use a tested
+database backup procedure. Keycloak warns that a realm export is not a complete
+backup because it omits persisted sessions and other state:
+[official import/export warning](https://www.keycloak.org/server/importExport).
+
+The full guide and production gate will be available at:
+https://adorsys.github.io/keycloak-config-cli/blog/safe-managed-resource-deletion/
+
+Which resource families do you keep on `no-delete`, and what evidence do you
+require before enabling full management?
+
+## GitHub publication checklist
+
+- [ ] Maintainer technical review is complete.
+- [ ] Website article is live.
+- [ ] Website link resolves successfully.
+- [ ] Discussion claims still match the canonical article.
+- [ ] Publish in the correct repository discussion category.
+- [ ] Record the published URL in this file and the roadmap.
