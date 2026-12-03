@@ -48,6 +48,7 @@
 | Update identity provider mappers                   | 2.0.0  | Update identityProviderMappers while updating realms                                                     |
 | Remove identity provider mappers                   | 2.0.0  | Remove identityProviderMappers while updating realms                                                     |
 | Manage organization identity-provider links       | x.x.x  | Reconcile per-organization auto-membership and membership type on Keycloak 26.8+                         |
+| Create organization invitations                   | x.x.x  | Explicit opt-in operation for safe invitation creation and renewal on Keycloak 26.5+                    |
 | Add clientScopes                                   | 2.0.0  | Add clientScopes (inclusive protocolMappers) while creating or updating realms                           |
 | Update clientScopes                                | 2.0.0  | Update existing (inclusive protocolMappers) clientScopes while creating or updating realms               |
 | Remove clientScopes                                | 2.0.0  | Remove existing clientScopes while creating or updating realms                                           |
