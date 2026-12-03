@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.service;
 
 import de.adorsys.keycloak.config.AbstractImportIT;
+import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.repository.OrganizationRepository;
 import de.adorsys.keycloak.config.util.VersionUtil;
@@ -29,7 +30,6 @@ import org.junit.jupiter.api.Test;
 import org.keycloak.representations.idm.IdentityProviderRepresentation;
 import org.keycloak.representations.idm.MemberRepresentation;
 import org.keycloak.representations.idm.OrganizationDomainRepresentation;
-import org.keycloak.representations.idm.OrganizationIdentityProviderLinkRepresentation;
 import org.keycloak.representations.idm.OrganizationRepresentation;
 import org.keycloak.representations.idm.RealmRepresentation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -211,12 +211,9 @@ class ImportOrganizationsIT extends AbstractImportIT {
             String membershipType
     ) {
         OrganizationRepresentation organization = organizationRepository.getByAlias(realm, organizationAlias);
-        IdentityProviderRepresentation identityProvider = organizationRepository.getIdentityProvider(
+        OrganizationIdentityProviderLinkRepresentation link = organizationRepository.getIdentityProviderLink(
                 realm, organization.getId(), identityProviderAlias);
-        OrganizationIdentityProviderLinkRepresentation link = identityProvider.getOrganizationLinks().stream()
-                .filter(candidate -> organization.getId().equals(candidate.getOrganizationId()))
-                .findFirst()
-                .orElseThrow();
+        assertThat(link, notNullValue());
         assertThat(link.getAutoMembership(), is(autoMembership));
         assertThat(link.getMembershipType(), is(membershipType));
     }

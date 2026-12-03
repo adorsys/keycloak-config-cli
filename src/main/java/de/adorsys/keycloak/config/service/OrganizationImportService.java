@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.service;
 
 import de.adorsys.keycloak.config.condition.ConditionalOnKeycloakVersion26OrNewer;
+import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
@@ -32,7 +33,6 @@ import de.adorsys.keycloak.config.util.VersionUtil;
 import org.keycloak.representations.idm.IdentityProviderRepresentation;
 import org.keycloak.representations.idm.MemberRepresentation;
 import org.keycloak.representations.idm.OrganizationDomainRepresentation;
-import org.keycloak.representations.idm.OrganizationIdentityProviderLinkRepresentation;
 import org.keycloak.representations.idm.OrganizationRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.slf4j.Logger;
@@ -255,8 +255,9 @@ public class OrganizationImportService {
             OrganizationImport organizationImport,
             OrganizationRepresentation existingOrganization
     ) {
-        OrganizationRepresentation patched = CloneUtil.patch(
-                existingOrganization, organizationImport.organization(), "id", DOMAINS);
+        OrganizationRepresentation patched = Objects.requireNonNull(
+                CloneUtil.patch(existingOrganization, organizationImport.organization(), "id", DOMAINS),
+                "patched organization");
         patched.setId(existingOrganization.getId());
 
         Collection<RoutedOrganizationDomainRepresentation> domains =
@@ -399,9 +400,9 @@ public class OrganizationImportService {
         }
 
         for (DeclaredIdentityProviderLink configured : configuredLinks) {
-            IdentityProviderRepresentation identityProvider = organizationRepository.getIdentityProvider(
+            OrganizationIdentityProviderLinkRepresentation current = organizationRepository.getIdentityProviderLink(
                     realmName, organizationId, configured.alias());
-            OrganizationIdentityProviderLinkRepresentation current = getCurrentLink(identityProvider, organizationId);
+            if (current == null) current = defaultIdentityProviderLink(organizationId);
 
             Boolean desiredAutoMembership = configured.autoMembership() != null
                     ? configured.autoMembership()
@@ -429,18 +430,7 @@ public class OrganizationImportService {
         }
     }
 
-    private static OrganizationIdentityProviderLinkRepresentation getCurrentLink(
-            IdentityProviderRepresentation identityProvider,
-            String organizationId
-    ) {
-        List<OrganizationIdentityProviderLinkRepresentation> links = identityProvider.getOrganizationLinks();
-        if (links != null) {
-            Optional<OrganizationIdentityProviderLinkRepresentation> matching = links.stream()
-                    .filter(link -> Objects.equals(organizationId, link.getOrganizationId()))
-                    .findFirst();
-            if (matching.isPresent()) return matching.get();
-        }
-
+    private static OrganizationIdentityProviderLinkRepresentation defaultIdentityProviderLink(String organizationId) {
         // Keycloak creates new links with these defaults. A missing representation is treated the same way so
         // imports remain compatible with a server response that omits link metadata.
         OrganizationIdentityProviderLinkRepresentation defaults =
