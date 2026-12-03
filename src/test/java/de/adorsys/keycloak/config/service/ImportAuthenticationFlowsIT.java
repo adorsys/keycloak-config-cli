@@ -951,7 +951,9 @@ class ImportAuthenticationFlowsIT extends AbstractImportIT {
 
         authConfig = getAuthenticatorConfig(realm, "otp-config");
         assertThat(authConfig, hasSize(1));
-        assertThat(authConfig.get(0).getConfig(), hasEntry(is("otpType"), is("totp")));
+        // Keycloak 26.8.0, 26.7.3 and 26.6.7 mask config values that no authenticator declares, like otpType here
+        // (keycloak/keycloak#51005)
+        assertThat(authConfig.get(0).getConfig(), hasEntry(is("otpType"), anyOf(is("totp"), is(ComponentRepresentation.SECRET_VALUE))));
     }
 
     @Test
