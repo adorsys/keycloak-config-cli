@@ -58,7 +58,7 @@ class OrganizationInvitationFileProviderTest {
 
         assertThat(operation.realm(), is("invitation-operations"));
         assertThat(operation.organization(), is("acme"));
-        assertThat(operation.invitations().getFirst().effectiveExpiredPolicy(),
+        assertThat(operation.invitations().get(0).effectiveExpiredPolicy(),
                 is(ExpiredInvitationPolicy.SKIP));
     }
 
