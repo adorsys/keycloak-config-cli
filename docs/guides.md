@@ -1,34 +1,39 @@
 # Guides
 
-Step-by-step tutorials to help you get the most out of keycloak-config-cli.
+Use these paths to move from a first import to a production operating model.
 
-<div class="guide-grid">
-  <a href="https://adorsys.github.io/keycloak-config-cli/intro/" class="guide-card">
-    <h3>Getting Started</h3>
-    <p>Learn the basics of keycloak-config-cli and set up your first realm configuration.</p>
-  </a>
-  
-  <a href="https://adorsys.github.io/keycloak-config-cli/variable-substitution/overview/" class="guide-card">
-    <h3>Variable Substitution</h3>
-    <p>Use environment variables, files, and JavaScript expressions in your config files.</p>
-  </a>
-  
-  <a href="https://adorsys.github.io/keycloak-config-cli/docker-helm/overview/" class="guide-card">
-    <h3>Helm Chart Deployment</h3>
-    <p>Deploy to Kubernetes using the official Helm chart as an init container.</p>
-  </a>
-  
-  <a href="https://adorsys.github.io/keycloak-config-cli/config/remote-state-management/" class="guide-card">
-    <h3>Remote State Management</h3>
-    <p>Track managed resources and safely clean up configurations.</p>
-  </a>
-</div>
+## Start here
 
----
+1. [Install keycloak-config-cli](installation.md).
+2. [Run the quick start](quick-start.md).
+3. [Authenticate to Keycloak](guides/authentication.md).
+4. [Discover and import files](guides/import-files.md).
+5. Read the [complete configuration reference](reference/configuration.md).
 
-## Quick Links
+## Build maintainable configuration
 
-- [Documentation](./intro.md)
-- [Downloads](downloads.md)
-- [Community](community.md)
-- [GitHub Repository](https://github.com/adorsys/keycloak-config-cli)
+- [Variable substitution](variable-substitution/overview.md)
+- [Manage multiple environments](guides/multi-environment.md)
+- [Managed resources and deletion](config/managed-resource.md)
+- [Supported Keycloak resources](config/supported-features.md)
+- [Normalize an existing export](guides/normalize-export.md)
+
+## Deploy and operate
+
+- [Docker usage](docker-helm/docker-usage.md)
+- [Kubernetes Job and Helm hook](docker-helm/kubernetes-deployment.md)
+- [CI/CD reconciliation](use-cases/ci-cd.md)
+- [Safe operations, logs, secrets, and retries](guides/operations.md)
+- [Troubleshooting](troubleshooting.md)
+
+## Common use cases
+
+- [Migrate an existing realm](use-cases/migrate-existing-realm.md)
+- [Work with arrays](config/environmental-variable-substitution-for-json-array.md)
+- [Authenticate outside the master realm](config/non-master-realm-authentication.md)
+- [Merge user roles and groups](config/user-roles-groups-merge.md)
+- [Manage fine-grained admin permissions v2](config/fine-grained-admin-permissions-v2.md)
+- [Configure organizations](organizations/overview.md)
+
+For an auditable map of product capabilities to pages and source evidence, see
+[Documentation coverage](reference/documentation-coverage.md).

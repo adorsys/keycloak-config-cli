@@ -1,627 +1,133 @@
----
-title: Kubernetes Deployment
-description: Advanced Kubernetes deployment configurations for keycloak-config-cli
-sidebar_position: 3
----
+# Run keycloak-config-cli on Kubernetes
 
-# Kubernetes Deployment
+Run keycloak-config-cli as a finite `Job`, Helm hook, or controlled init step.
+The process reconciles configuration and exits; a continuously running
+`Deployment` adds restart loops without adding watch behavior.
 
-Deploy keycloak-config-cli on Kubernetes with advanced configurations for production environments.
-
-## Prerequisites
-
-- Kubernetes cluster (v1.20+)
-- kubectl configured
-- Appropriate RBAC permissions
-
-## Basic Kubernetes Deployment
-
-### Deployment Manifest
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: keycloak-config-cli
-  namespace: keycloak-config
-  labels:
-    app: keycloak-config-cli
-    version: v1
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: keycloak-config-cli
-  template:
-    metadata:
-      labels:
-        app: keycloak-config-cli
-        version: v1
-    spec:
-      containers:
-        - name: keycloak-config-cli
-          image: adorsys/keycloak-config-cli:latest
-          imagePullPolicy: IfNotPresent
-          env:
-            - name: KEYCLOAK_URL
-              value: "https://keycloak.company.com"
-            - name: KEYCLOAK_USER
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-credentials
-                  key: username
-            - name: KEYCLOAK_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-credentials
-                  key: password
-            - name: REALM_NAME
-              value: "production-realm"
-            - name: IMPORT_VAR_SUBSTITUTION_ENABLED
-              value: "true"
-          volumeMounts:
-            - name: config-volume
-              mountPath: /config
-              readOnly: true
-          resources:
-            requests:
-              memory: "256Mi"
-              cpu: "250m"
-            limits:
-              memory: "512Mi"
-              cpu: "500m"
-      volumes:
-        - name: config-volume
-          configMap:
-            name: keycloak-config
-      restartPolicy: Always
-```
-
-### ConfigMap for Configuration
-
-```yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: keycloak-config
-  namespace: keycloak-config
-data:
-  realm.json: |
-    {
-      "realm": "${REALM_NAME}",
-      "enabled": true,
-      "displayName": "Production Realm",
-      "users": [
-        {
-          "username": "${ADMIN_USER}",
-          "enabled": true,
-          "credentials": [
-            {
-              "type": "password",
-              "value": "${ADMIN_PASSWORD}",
-              "temporary": false
-            }
-          ]
-        }
-      ]
-    }
-  clients.json: |
-    {
-      "clients": [
-        {
-          "clientId": "${CLIENT_ID}",
-          "name": "Application Client",
-          "enabled": true,
-          "publicClient": true,
-          "redirectUris": ["${REDIRECT_URI}"]
-        }
-      ]
-    }
-```
-
-### Secret for Credentials
-
-```yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: keycloak-credentials
-  namespace: keycloak-config
-type: Opaque
-data:
-  username: <base64-encoded-username>
-  password: <base64-encoded-password>
-```
-
-## Advanced Configurations
-
-### Job-Based Deployment
-
-Run as a Kubernetes Job for one-time configuration:
+## Job with a client secret
 
 ```yaml
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-config-job
-  namespace: keycloak-config
+  name: keycloak-config-cli
 spec:
-  backoffLimit: 3
-  completions: 1
-  parallelism: 1
+  backoffLimit: 1
   template:
     spec:
-      containers:
-        - name: keycloak-config-cli
-          image: adorsys/keycloak-config-cli:latest
-          env:
-            - name: KEYCLOAK_URL
-              value: "https://keycloak.company.com"
-            - name: KEYCLOAK_USER
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-credentials
-                  key: username
-            - name: KEYCLOAK_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-credentials
-                  key: password
-          volumeMounts:
-            - name: config-volume
-              mountPath: /config
-          command: ["java", "-jar", "/app/keycloak-config-cli.jar"]
-          args: ["--import.files=realm.json,clients.json"]
-      volumes:
-        - name: config-volume
-          configMap:
-            name: keycloak-config
       restartPolicy: Never
-```
-
-### CronJob for Scheduled Updates
-
-```yaml
-apiVersion: batch/v1
-kind: CronJob
-metadata:
-  name: keycloak-config-cron
-  namespace: keycloak-config
-spec:
-  schedule: "0 2 * * *"  # Daily at 2 AM
-  jobTemplate:
-    spec:
-      template:
-        spec:
-          containers:
-            - name: keycloak-config-cli
-              image: adorsys/keycloak-config-cli:latest
-              env:
-                - name: KEYCLOAK_URL
-                  value: "https://keycloak.company.com"
-                - name: KEYCLOAK_USER
-                  valueFrom:
-                    secretKeyRef:
-                      name: keycloak-credentials
-                      key: username
-                - name: KEYCLOAK_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: keycloak-credentials
-                      key: password
-              volumeMounts:
-                - name: config-volume
-                  mountPath: /config
-              command: ["java", "-jar", "/app/keycloak-config-cli.jar"]
-              args: ["--import.files=realm.json"]
-          volumes:
-            - name: config-volume
-              configMap:
-                name: keycloak-config
-          restartPolicy: Never
-  successfulJobsHistoryLimit: 3
-  failedJobsHistoryLimit: 1
-```
-
-## Multi-Environment Setup
-
-### Namespace Configuration
-
-```yaml
-# development-namespace.yaml
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: keycloak-config-dev
-  labels:
-    environment: development
----
-# production-namespace.yaml
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: keycloak-config-prod
-  labels:
-    environment: production
-```
-
-### Environment-Specific Deployment
-
-```yaml
-# keycloak-config-dev.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: keycloak-config-cli
-  namespace: keycloak-config-dev
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: keycloak-config-cli-dev
-  template:
-    metadata:
-      labels:
-        app: keycloak-config-cli-dev
-    spec:
       containers:
         - name: keycloak-config-cli
-          image: adorsys/keycloak-config-cli:latest
+          image: adorsys/keycloak-config-cli:VERSION-KEYCLOAK_VERSION
           env:
             - name: KEYCLOAK_URL
-              value: "http://keycloak-dev:8080"
-            - name: KEYCLOAK_USER
-              value: "admin"
-            - name: KEYCLOAK_PASSWORD
-              value: "admin"
-            - name: REALM_NAME
-              value: "development"
-            - name: LOGGING_LEVEL_DE_ADORSYS_KEYCLOAK_CONFIG
-              value: "DEBUG"
-            - name: IMPORT_DRY_RUN
+              value: https://keycloak.example.com
+            - name: KEYCLOAK_CLIENTID
+              value: keycloak-config-cli
+            - name: KEYCLOAK_CLIENTSECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-config-cli-credentials
+                  key: client-secret
+            - name: KEYCLOAK_GRANTTYPE
+              value: client_credentials
+            - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
               value: "true"
+            - name: IMPORT_FILES_LOCATIONS
+              value: /config/*.yaml
           volumeMounts:
-            - name: config-volume
+            - name: config
               mountPath: /config
-          resources:
-            requests:
-              memory: "128Mi"
-              cpu: "100m"
-            limits:
-              memory: "256Mi"
-              cpu: "200m"
+              readOnly: true
       volumes:
-        - name: config-volume
+        - name: config
           configMap:
-            name: keycloak-config-dev
+            name: keycloak-realm-config
 ```
 
-## Security Configuration
+Replace the placeholder image tag with an immutable build matching your
+Keycloak version. A ConfigMap is suitable only for non-secret realm data. Mount
+secrets separately and reference them with file substitution or a config tree.
 
-### Network Policies
+The upstream chart uses the same lifecycle: its template is a `batch/v1` Job
+with `restartPolicy: Never`, as shown in
+[`templates/job.yaml`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/contrib/charts/keycloak-config-cli/templates/job.yaml#L1-L33).
+
+## Helm chart
+
+The chart's default annotations run after install, upgrade, and rollback and
+delete successful or superseded hook Jobs. Pin the chart and image versions,
+then supply realm configuration and an existing Secret. Review the exact current
+values in
+[`values.yaml`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/contrib/charts/keycloak-config-cli/values.yaml#L16-L78).
 
 ```yaml
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: keycloak-config-netpol
-  namespace: keycloak-config
-spec:
-  podSelector:
-    matchLabels:
-      app: keycloak-config-cli
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              name: keycloak
-      ports:
-        - protocol: TCP
-          port: 8080
-    - to: []
-      ports:
-        - protocol: TCP
-          port: 443
-        - protocol: TCP
-          port: 53
-        - protocol: UDP
-          port: 53
+image:
+  repository: docker.io/adorsys/keycloak-config-cli
+  tag: VERSION-KEYCLOAK_VERSION
+
+env:
+  KEYCLOAK_URL: https://keycloak.example.com
+  KEYCLOAK_CLIENTID: keycloak-config-cli
+  KEYCLOAK_GRANTTYPE: client_credentials
+  KEYCLOAK_AVAILABILITYCHECK_ENABLED: "true"
+  IMPORT_FILES_LOCATIONS: /config/*
+
+existingSecrets:
+  - name: keycloak-config-cli-credentials
+    key: client-secret
+    envVar: KEYCLOAK_CLIENTSECRET
+
+config:
+  customer:
+    inline:
+      realm: customer
+      enabled: true
 ```
 
-### Pod Security Policies
+## Workload identity with a signed assertion
+
+For clusters configured with Keycloak's Kubernetes identity provider, project a
+service-account token and set:
 
 ```yaml
-apiVersion: policy/v1beta1
-kind: PodSecurityPolicy
-metadata:
-  name: keycloak-config-psp
-spec:
-  privileged: false
-  allowPrivilegeEscalation: false
-  requiredDropCapabilities:
-    - ALL
-  volumes:
-    - 'configMap'
-    - 'emptyDir'
-    - 'projected'
-    - 'secret'
-    - 'downwardAPI'
-    - 'persistentVolumeClaim'
-  runAsUser:
-    rule: 'MustRunAsNonRoot'
-  seLinux:
-    rule: 'RunAsAny'
-  fsGroup:
-    rule: 'RunAsAny'
+env:
+  - name: KEYCLOAK_LOGINREALM
+    value: kubernetes
+  - name: KEYCLOAK_SKIPSERVERINFO
+    value: "true"
+  - name: KEYCLOAK_VERSION
+    value: "26.8.1"
+  - name: KEYCLOAK_GRANTTYPE
+    value: client_credentials
+  - name: KEYCLOAK_CLIENTID
+    value: keycloak-config-cli
+  - name: KEYCLOAK_CLIENTASSERTIONFILE
+    value: /var/run/secrets/tokens/keycloak
 ```
 
-### RBAC Configuration
+The projected token needs the audience configured for the Keycloak client. The
+complete Keycloak-side procedure and version requirements belong to Keycloak's
+[Kubernetes service accounts](https://www.keycloak.org/docs/latest/server_admin/#_identity_broker_kubernetes)
+guide.
 
-```yaml
-# Service Account
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: keycloak-config-cli
-  namespace: keycloak-config
-  annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/keycloak-config-cli
----
-# Role
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: keycloak-config-cli
-  namespace: keycloak-config
-rules:
-  - apiGroups: [""]
-    resources: ["configmaps", "secrets"]
-    verbs: ["get", "list", "watch"]
-  - apiGroups: [""]
-    resources: ["pods"]
-    verbs: ["get", "list", "watch"]
----
-# Role Binding
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: keycloak-config-cli
-  namespace: keycloak-config
-subjects:
-  - kind: ServiceAccount
-    name: keycloak-config-cli
-    namespace: keycloak-config
-roleRef:
-  kind: Role
-  name: keycloak-config-cli
-  apiGroup: rbac.authorization.k8s.io
-```
+## Scheduling and retries
 
-## Monitoring and Logging
+- Use a Job for release-triggered changes.
+- Use a CronJob only when periodic reconciliation is an explicit requirement;
+  prevent overlapping runs.
+- Keep `backoffLimit` bounded because an invalid desired state will not heal by
+  retrying indefinitely.
+- Use the CLI availability check for Keycloak startup timing.
+- Treat Job failure as release failure and retain its logs.
 
-### Service Monitor for Prometheus
+Kubernetes documents the controller semantics in
+[Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/) and
+[CronJobs](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/).
 
-```yaml
-apiVersion: monitoring.coreos.com/v1
-kind: ServiceMonitor
-metadata:
-  name: keycloak-config-cli
-  namespace: keycloak-config
-  labels:
-    app: keycloak-config-cli
-    release: prometheus
-spec:
-  selector:
-    matchLabels:
-      app: keycloak-config-cli
-  endpoints:
-    - port: http
-      path: /actuator/prometheus
-      interval: 30s
-      scrapeTimeout: 10s
-```
+## Related guides
 
-### Logging Configuration
-
-```yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: keycloak-config-logging
-  namespace: keycloak-config
-data:
-  logback-spring.xml: |
-    <?xml version="1.0" encoding="UTF-8"?>
-    <configuration>
-        <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-            <encoder>
-                <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
-            </encoder>
-        </appender>
-        
-        <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-            <file>/app/logs/keycloak-config.log</file>
-            <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-                <fileNamePattern>/app/logs/keycloak-config.%d{yyyy-MM-dd}.log</fileNamePattern>
-                <maxHistory>30</maxHistory>
-            </rollingPolicy>
-            <encoder>
-                <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
-            </encoder>
-        </appender>
-        
-        <root level="INFO">
-            <appender-ref ref="STDOUT"/>
-            <appender-ref ref="FILE"/>
-        </root>
-    </configuration>
-```
-
-## Autoscaling
-
-### Horizontal Pod Autoscaler
-
-```yaml
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: keycloak-config-cli-hpa
-  namespace: keycloak-config
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: keycloak-config-cli
-  minReplicas: 1
-  maxReplicas: 5
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 80
-    - type: Resource
-      resource:
-        name: memory
-        target:
-          type: Utilization
-          averageUtilization: 80
-  behavior:
-    scaleDown:
-      stabilizationWindowSeconds: 300
-      policies:
-        - type: Percent
-          value: 10
-          periodSeconds: 60
-    scaleUp:
-      stabilizationWindowSeconds: 0
-      policies:
-        - type: Percent
-          value: 100
-          periodSeconds: 15
-      selectPolicy: Max
-```
-
-## Deployment Strategies
-
-### Rolling Update
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: keycloak-config-cli
-  namespace: keycloak-config
-spec:
-  replicas: 3
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxUnavailable: 1
-      maxSurge: 1
-  selector:
-    matchLabels:
-      app: keycloak-config-cli
-  template:
-    metadata:
-      labels:
-        app: keycloak-config-cli
-    spec:
-      containers:
-        - name: keycloak-config-cli
-          image: adorsys/keycloak-config-cli:latest
-          # ... rest of configuration
-```
-
-### Canary Deployment
-
-```yaml
-apiVersion: argoproj.io/v1alpha1
-kind: Rollout
-metadata:
-  name: keycloak-config-cli
-  namespace: keycloak-config
-spec:
-  replicas: 3
-  strategy:
-    canary:
-      steps:
-        - setWeight: 20
-        - pause: {}
-        - setWeight: 40
-        - pause: {}
-        - setWeight: 60
-        - pause: {}
-        - setWeight: 80
-        - pause: {}
-      canaryService: keycloak-config-cli-canary
-      stableService: keycloak-config-cli
-  selector:
-    matchLabels:
-      app: keycloak-config-cli
-  template:
-    metadata:
-      labels:
-        app: keycloak-config-cli
-    spec:
-      containers:
-        - name: keycloak-config-cli
-          image: adorsys/keycloak-config-cli:latest
-          # ... rest of configuration
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Pod Pending**: Check resource requests and limits
-   ```bash
-   kubectl describe pod -l app=keycloak-config-cli
-   ```
-
-2. **Image Pull Errors**: Verify image repository access
-   ```bash
-   kubectl get events --namespace keycloak-config
-   ```
-
-3. **Permission Issues**: Check RBAC configuration
-   ```bash
-   kubectl auth can-i create configmap --namespace keycloak-config
-   ```
-
-### Debug Commands
-
-```bash
-# Check pod status
-kubectl get pods --namespace keycloak-config
-
-# View pod logs
-kubectl logs -f deployment/keycloak-config-cli --namespace keycloak-config
-
-# Describe pod
-kubectl describe pod -l app=keycloak-config-cli --namespace keycloak-config
-
-# Check events
-kubectl get events --namespace keycloak-config --sort-by='.lastTimestamp'
-
-# Port forward for testing
-kubectl port-forward deployment/keycloak-config-cli 8080:8080 --namespace keycloak-config
-```
-
-## Best Practices
-
-1. **Resource Management**: Set appropriate requests and limits
-2. **Security**: Use least-privilege RBAC and NetworkPolicies
-3. **Monitoring**: Implement comprehensive monitoring and logging
-4. **Backup**: Regular backups of configurations and secrets
-5. **Testing**: Test deployments in staging first
-6. **Documentation**: Maintain clear documentation of configurations
-
-## Next Steps
-
-- [Helm Chart](helm-chart.md) - Simplified Helm deployment
-- [Docker Usage](docker-usage.md) - Docker and Docker Compose usage
-- [Configuration](../config/overview.md) - General configuration options
+- [Authentication](../guides/authentication.md)
+- [Operate safely](../guides/operations.md)
+- [Apply from CI/CD](../use-cases/ci-cd.md)
+- [Configuration reference](../reference/configuration.md)

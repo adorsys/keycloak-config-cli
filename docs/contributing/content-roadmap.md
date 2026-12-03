@@ -21,6 +21,18 @@ Last updated: December 3, 2026.
 - [x] Establish a rolling publishing calendar.
 - [x] Audit existing release posts against tagged changelogs.
 
+## Documentation coverage
+
+- [x] Audit the site against current runtime properties and canonical docs.
+- [x] Publish a consolidated, source-linked configuration reference.
+- [x] Document every supported authentication method and TLS configuration.
+- [x] Document file discovery, validation, caching, and parallel import.
+- [x] Document normalization, its limitations, and realm migration.
+- [x] Document multi-environment configuration and secret injection.
+- [x] Document CI/CD, Kubernetes Job, and Helm-hook operating patterns.
+- [x] Publish operational guidance and a failure-oriented troubleshooting guide.
+- [x] Publish a capability-to-documentation coverage index.
+
 ## Publication operations
 
 - [ ] Obtain the production Google Analytics measurement ID and configure

@@ -106,6 +106,7 @@ nav:
           - Quick Start: quick-start.md
       - Configuration:
           - Overview: config/overview.md
+          - Complete Reference: reference/configuration.md
           - Import Settings: config/import-settings.md
           - Managed Resources: config/managed-resource.md
           - User Username Update: config/user-username-update.md
@@ -131,6 +132,7 @@ nav:
           - Role Description Null Error: config/role-description-null-error.md
           - Remote State Management: config/remote-state-management.md
           - User Credential Update Errors: config/user-credential-update-errors.md
+          - User Partial Update: config/user-partial-update.md
           - User Group Update Behavior: config/user-group-update-behavior.md
           - User Profile Unmanaged Attributes: config/user-profile-unmanaged-attributes.md
           - User Profile Unmanaged Attribute Policy: config/user-profile-unmanaged-attribute.md
@@ -143,6 +145,13 @@ nav:
           - File Operations: variable-substitution/file-operations.md
           - Encoding & Decoding: variable-substitution/encoding-decoding.md
           - Java Integration: variable-substitution/java-integration.md
+      - Task Guides:
+          - Authentication: guides/authentication.md
+          - Import Files: guides/import-files.md
+          - Multiple Environments: guides/multi-environment.md
+          - Normalize an Export: guides/normalize-export.md
+          - Operations: guides/operations.md
+          - Troubleshooting: troubleshooting.md
       - Docker & Helm:
           - Overview: docker-helm/overview.md
           - Helm Chart: docker-helm/helm-chart.md
@@ -160,7 +169,11 @@ nav:
           - Member Management: organizations/member-management.md
           - Identity Providers: organizations/identity-providers.md
           - Examples: organizations/examples.md
+      - Documentation Coverage: reference/documentation-coverage.md
   - Use Cases:
+      - CI/CD Reconciliation: use-cases/ci-cd.md
+      - Migrate an Existing Realm: use-cases/migrate-existing-realm.md
+      - Kubernetes Job and Helm Hook: docker-helm/kubernetes-deployment.md
       - User Username Update: config/user-username-update.md
       - User Roles Groups Merge: config/user-roles-groups-merge.md
       - User Profile Default Values: config/user-profile-default-values.md
