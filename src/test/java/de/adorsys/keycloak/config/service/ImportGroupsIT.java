@@ -1762,6 +1762,31 @@ class ImportGroupsIT extends AbstractImportIT {
         assertThat(getGroupNames(realmName), contains("Unmanaged Group"));
     }
 
+    @Test
+    @Order(101)
+    void shouldImportTopLevelGroupAndSubGroupWithTheSameName() throws IOException {
+        String realmName = "realmWithSameNamedGroups";
+
+        doImport("104_create_realm_with_same_named_groups.json");
+        assertThat(getGroupNames(realmName), containsInAnyOrder("Parent", "Shared"));
+        assertThat(getGroupAttribute(realmName, "/Shared"), contains("top"));
+        assertThat(getGroupAttribute(realmName, "/Parent/Shared"), contains("sub"));
+        assertThat(getGroupAttribute(realmName, "/Parent/Shared Extra"), is(nullValue()));
+
+        doImport("105_update_realm_update_same_named_groups.json");
+        assertThat(getGroupNames(realmName), containsInAnyOrder("Parent", "Shared"));
+        assertThat(getGroupAttribute(realmName, "/Shared"), contains("top-updated"));
+        assertThat(getGroupAttribute(realmName, "/Parent/Shared"), contains("sub-updated"));
+    }
+
+    private List<String> getGroupAttribute(String realmName, String groupPath) {
+        Map<String, List<String>> attributes = keycloakProvider.getInstance()
+                .realm(realmName)
+                .getGroupByPath(groupPath)
+                .getAttributes();
+        return attributes == null ? null : attributes.get("level");
+    }
+
     private List<String> getGroupNames(String realmName) {
         return keycloakProvider.getInstance()
                 .realm(realmName)

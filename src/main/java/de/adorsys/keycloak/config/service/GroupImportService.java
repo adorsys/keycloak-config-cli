@@ -73,11 +73,13 @@ public class GroupImportService {
             return;
         }
 
-        List<GroupRepresentation> existingGroups = groupRepository.getAll(realmName);
+        // Listing every group of the realm is expensive on large realms, so only do it when it is needed for deletion
+        boolean fullyManaged = importConfigProperties.getManaged().getGroup() == ImportManagedPropertiesValues.FULL;
+        List<GroupRepresentation> existingGroups = fullyManaged ? groupRepository.getAll(realmName) : List.of();
 
         createOrUpdateGroups(groups, realmName);
 
-        if (importConfigProperties.getManaged().getGroup() == ImportManagedPropertiesValues.FULL) {
+        if (fullyManaged) {
             deleteGroupsMissingInImport(realmName, groups, existingGroups);
         }
     }

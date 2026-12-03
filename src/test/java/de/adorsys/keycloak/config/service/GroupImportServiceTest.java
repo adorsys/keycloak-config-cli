@@ -169,6 +169,21 @@ class GroupImportServiceTest {
         }
     }
 
+    @Test
+    void importGroups_shouldNotListAllGroupsWithoutFullManagement() {
+        ImportConfigProperties.ImportManagedProperties managed = mock(ImportConfigProperties.ImportManagedProperties.class);
+        when(managed.getGroup()).thenReturn(ImportManagedPropertiesValues.NO_DELETE);
+        when(importConfigProperties.getManaged()).thenReturn(managed);
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("someRealm");
+        realmImport.setGroups(List.of());
+
+        groupImportService.importGroups(realmImport);
+
+        verify(groupRepository, never()).getAll(anyString());
+    }
+
     @Nested
     class DeletingGroupsWithFullManagement {
 
