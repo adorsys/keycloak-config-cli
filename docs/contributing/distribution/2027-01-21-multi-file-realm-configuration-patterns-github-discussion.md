@@ -1,0 +1,33 @@
+# GitHub Discussion adaptation: How do you split realm configuration?
+
+Publication state: prepared for January 21, 2027 after the website article.
+
+Category: General.
+
+## Draft
+
+keycloak-config-cli supports multiple locations and Ant-style resource patterns,
+including `*`, `**`, and regex path variables. The immutable contract is
+[v6.6.0 `IMPORT.md` lines 1–30](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/IMPORT.md#L1-L30).
+
+The important limit: discovery patterns do not prove arbitrary merge order or
+safe shared ownership. We recommend that every document names its realm, one
+pipeline owns each managed resource family, and cross-file relationships are
+tested against a disposable Keycloak matching production.
+
+For shared or manually managed families, begin with `no-delete` and remote
+state enabled. The exact deletion boundary is pinned in
+[v6.6.0 `MANAGED.md` lines 65–74](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L65-L74).
+
+The canonical guide will be linked here after publication.
+
+How do you divide realm configuration without hiding dependencies between
+clients, roles, groups, scopes, and flows?
+
+## GitHub publication checklist
+
+- [ ] Maintainer review is complete.
+- [ ] Canonical article is live and its URL is inserted above.
+- [ ] Claims still match the canonical article.
+- [ ] Publish in the correct Discussion category.
+- [ ] Record the Discussion URL in this file and roadmap.

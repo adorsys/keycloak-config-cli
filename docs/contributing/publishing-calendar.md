@@ -16,9 +16,9 @@ website article.
 | 2026-12-03 | Startup import vs keycloak-config-cli | Editorial owner | Medium | Published |
 | 2026-12-17 | Safe managed-resource deletion | Maintainer reviewer | Website + Discussion | Prepared and scheduled |
 | 2027-01-07 | Supplying secrets without committing them | Security reviewer | Website + Medium | Prepared and scheduled |
-| 2027-01-21 | Multi-file realm configuration patterns | Maintainer reviewer | Website + Discussion | Planned |
-| 2027-02-04 | CI validation for realm configuration | Maintainer reviewer | Website + Medium | Planned |
-| 2027-02-18 | Compatibility testing before a Keycloak upgrade | Maintainer reviewer | Website + Discussion | Planned |
+| 2027-01-21 | Multi-file realm configuration patterns | Maintainer reviewer | Website + Discussion | Prepared and scheduled |
+| 2027-02-04 | CI validation for realm configuration | Maintainer reviewer | Website + Medium | Prepared and scheduled |
+| 2027-02-18 | Compatibility testing before a Keycloak upgrade | Maintainer reviewer | Website + Discussion | Prepared and scheduled |
 
 ## Recurring cadence
 

@@ -75,6 +75,10 @@ actually happened. Prepared drafts are not marked as externally published.
 - [ ] Complete maintainer and security review for the secrets article.
 - [ ] Publish “Supplying secrets without committing them” on January 7, 2027.
 - [x] Schedule the guarded January 21, February 4, and February 18 launches.
+- [x] Prepare the multi-file article and GitHub Discussion adaptation.
+- [x] Prepare the CI-validation article and Medium adaptation.
+- [x] Prepare the upgrade-compatibility article and GitHub Discussion
+  adaptation.
 - [ ] Publish “Multi-file realm configuration patterns” on January 21, 2027.
 - [ ] Publish “CI validation for realm configuration” on February 4, 2027.
 - [ ] Publish “Compatibility testing before a Keycloak upgrade” on
