@@ -1,8 +1,11 @@
 # GitHub Discussion adaptation: Which realm import path should you use?
 
-Publication state: prepared, not published.
+Publication state: published on December 3, 2026.
 
-Suggested category: General or Show and tell.
+Published URL:
+https://github.com/adorsys/keycloak-config-cli/discussions/1812
+
+Category: General.
 
 ## Draft
 
@@ -38,8 +41,8 @@ replacement, or continuous reconciliation?
 
 ## GitHub publication checklist
 
-- [ ] Website article is live.
-- [ ] Website link resolves successfully.
-- [ ] Discussion claims still match the canonical article.
-- [ ] Maintainer chooses the correct repository discussion category.
-- [ ] Publish only after explicit maintainer approval.
+- [x] Website article is live.
+- [x] Website link resolves successfully.
+- [x] Discussion claims still match the canonical article.
+- [x] Maintainer chooses the correct repository discussion category.
+- [x] Publish only after explicit maintainer approval.

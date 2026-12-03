@@ -16,6 +16,7 @@ exclude = [
   "^https://github\\.com/adorsys/keycloak-config-cli/issues/new$",
   "^https://cloud-native\\.slack\\.com/",
   "^https://docs\\.redhat\\.com/",
+  "^https://medium\\.com/",
   "^https://mvnrepository\\.com/",
 ]
 

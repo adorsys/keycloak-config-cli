@@ -12,8 +12,8 @@ website article.
 | Target date | Canonical website article | Evidence owner | Distribution | Status |
 | --- | --- | --- | --- | --- |
 | 2026-12-03 | Startup import vs keycloak-config-cli | Maintainer reviewer | Website | Published |
-| 2026-12-04 | Startup import vs keycloak-config-cli | Community owner | GitHub Discussion | Adaptation ready |
-| 2026-12-08 | Startup import vs keycloak-config-cli | Editorial owner | Medium | Adaptation ready |
+| 2026-12-03 | Startup import vs keycloak-config-cli | Community owner | GitHub Discussion | Published |
+| 2026-12-03 | Startup import vs keycloak-config-cli | Editorial owner | Medium | Published |
 | 2026-12-17 | Safe managed-resource deletion | Maintainer reviewer | Website + Discussion | Planned |
 | 2027-01-07 | Supplying secrets without committing them | Security reviewer | Website + Medium | Planned |
 | 2027-01-21 | Multi-file realm configuration patterns | Maintainer reviewer | Website + Discussion | Planned |

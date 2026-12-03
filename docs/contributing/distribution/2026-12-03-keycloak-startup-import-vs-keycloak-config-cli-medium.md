@@ -1,6 +1,9 @@
 # Medium adaptation: Keycloak startup import or keycloak-config-cli?
 
-Publication state: prepared, not published.
+Publication state: published on December 3, 2026.
+
+Published URL:
+https://medium.com/@motouomvictor/keycloak-startup-import-or-keycloak-config-cli-54b269fd1948
 
 Canonical URL to configure before publishing:
 https://adorsys.github.io/keycloak-config-cli/blog/keycloak-startup-import-vs-keycloak-config-cli/
@@ -41,8 +44,8 @@ checklist on the canonical keycloak-config-cli website.
 
 ## Medium publication checklist
 
-- [ ] Website article is live.
-- [ ] Canonical URL is configured in Medium.
-- [ ] Links point to official Keycloak sections or immutable kccli sources.
-- [ ] No command or claim was added beyond the reviewed canonical article.
-- [ ] Final CTA links to the canonical website article.
+- [x] Website article is live.
+- [x] Canonical URL is configured in Medium.
+- [x] Links point to official Keycloak sections or immutable kccli sources.
+- [x] No command or claim was added beyond the reviewed canonical article.
+- [x] Final CTA links to the canonical website article.

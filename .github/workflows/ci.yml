@@ -45,7 +45,7 @@ jobs:
         run: mkdocs build --strict
 
       - name: Validate documentation links
-        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8  # v2.9.0
         with:
           args: --root-dir '${{ github.workspace }}/docs' --config .lychee.toml './docs/**/*.md'
           fail: true
@@ -81,6 +81,8 @@ jobs:
 
       - name: Build Documentation
         run: mkdocs build --strict
+        env:
+          KC_CONFIG_CLI_GOOGLE_ANALYTICS_ID: ${{ vars.KC_CONFIG_CLI_GOOGLE_ANALYTICS_ID }}
 
       - name: Preserve published Helm repository
         run: |
