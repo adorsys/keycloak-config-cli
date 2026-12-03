@@ -1,0 +1,42 @@
+{
+  "realm": "organization-idp-link-settings",
+  "enabled": true,
+  "organizationsEnabled": true,
+  "identityProviders": [
+    {
+      "alias": "shared-corporate-idp",
+      "providerId": "oidc",
+      "enabled": true,
+      "config": {
+        "clientId": "shared-corporate-client",
+        "clientSecret": "shared-corporate-secret",
+        "authorizationUrl": "https://identity.example.test/authorize",
+        "tokenUrl": "https://identity.example.test/token"
+      }
+    }
+  ],
+  "organizations": [
+    {
+      "alias": "northwind",
+      "name": "Northwind Traders",
+      "identityProviders": [
+        {
+          "alias": "shared-corporate-idp",
+          "autoMembership": false,
+          "membershipType": "UNMANAGED"
+        }
+      ]
+    },
+    {
+      "alias": "contoso",
+      "name": "Contoso Ltd",
+      "identityProviders": [
+        {
+          "alias": "shared-corporate-idp",
+          "autoMembership": true,
+          "membershipType": "MANAGED"
+        }
+      ]
+    }
+  ]
+}

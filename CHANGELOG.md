@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+- Import per-organization identity-provider link settings (`autoMembership` and `membershipType`) on Keycloak 26.8+, preserving alias-only imports and independently reconciling a shared identity provider for each organization [#1729](https://github.com/adorsys/keycloak-config-cli/issues/1729)
+
 ### Fixed
 - Fix `NullPointerException` in SnakeYAML when a substitution in a YAML file returns a list or object (for example `"$(env:URIS)"` with a JSON array), and the `expected '<document start>'` parse error when a substituted value starts with `[` but is plain text (for example `[Test] Portal`). Regression in 6.6.0 [#1796](https://github.com/adorsys/keycloak-config-cli/issues/1796)
 

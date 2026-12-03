@@ -47,6 +47,7 @@
 | Add identity provider mappers                      | 2.0.0  | Add identityProviderMappers while updating realms                                                        |
 | Update identity provider mappers                   | 2.0.0  | Update identityProviderMappers while updating realms                                                     |
 | Remove identity provider mappers                   | 2.0.0  | Remove identityProviderMappers while updating realms                                                     |
+| Manage organization identity-provider links       | x.x.x  | Reconcile per-organization auto-membership and membership type on Keycloak 26.8+                         |
 | Add clientScopes                                   | 2.0.0  | Add clientScopes (inclusive protocolMappers) while creating or updating realms                           |
 | Update clientScopes                                | 2.0.0  | Update existing (inclusive protocolMappers) clientScopes while creating or updating realms               |
 | Remove clientScopes                                | 2.0.0  | Remove existing clientScopes while creating or updating realms                                           |
@@ -61,6 +62,36 @@
 | JavaScript Variable Substitution                   | x.x.x  | Evaluate JavaScript expressions in configuration files                                                   |
 
 # Specificities
+
+# Organization identity-provider link settings
+
+Keycloak 26.8 and newer store `autoMembership` and `membershipType` on each link between an organization and
+an identity provider. The same realm identity provider can therefore use different membership behavior in each
+organization:
+
+```yaml
+organizations:
+  - name: Internal employees
+    alias: employees
+    identityProviders:
+      - alias: corporate-idp
+        autoMembership: true
+        membershipType: MANAGED
+  - name: External partners
+    alias: partners
+    identityProviders:
+      - alias: corporate-idp
+        autoMembership: false
+        membershipType: UNMANAGED
+```
+
+Both settings are optional. Omitting a setting preserves its current value, and an alias-only entry keeps the
+existing association behavior. `membershipType` accepts `MANAGED` or `UNMANAGED`. Keycloak rejects
+`autoMembership: false` together with `membershipType: MANAGED`, and only one organization can claim managed
+membership for a shared identity provider.
+
+On Keycloak versions before 26.8, identity-provider associations retain their existing server-specific behavior,
+but link settings are ignored with a warning because the server does not expose this per-association configuration.
 
 # Client - authenticationFlowBindingOverrides
 

@@ -31,6 +31,7 @@ import org.keycloak.admin.client.resource.OrganizationResource;
 import org.keycloak.admin.client.resource.OrganizationsResource;
 import org.keycloak.representations.idm.IdentityProviderRepresentation;
 import org.keycloak.representations.idm.MemberRepresentation;
+import org.keycloak.representations.idm.OrganizationIdentityProviderLinkRepresentation;
 import org.keycloak.representations.idm.OrganizationRepresentation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -123,6 +124,33 @@ public class OrganizationRepository {
         OrganizationResource resource = getResourceById(realmName, organizationId);
         try (Response response = resource.identityProviders().addIdentityProvider(idpAlias)) {
             logger.debug("Added identity provider '{}' to organization '{}' (status={})", idpAlias, organizationId, response.getStatus());
+        }
+    }
+
+    public IdentityProviderRepresentation getIdentityProvider(
+            String realmName,
+            String organizationId,
+            String idpAlias
+    ) {
+        return getResourceById(realmName, organizationId)
+                .identityProviders()
+                .get(idpAlias)
+                .toRepresentation();
+    }
+
+    public void updateIdentityProviderLink(
+            String realmName,
+            String organizationId,
+            String idpAlias,
+            OrganizationIdentityProviderLinkRepresentation link
+    ) {
+        OrganizationResource resource = getResourceById(realmName, organizationId);
+        try (Response response = resource.identityProviders().get(idpAlias).update(link)) {
+            logger.debug(
+                    "Updated identity provider '{}' link for organization '{}' (status={})",
+                    idpAlias,
+                    organizationId,
+                    response.getStatus());
         }
     }
 
