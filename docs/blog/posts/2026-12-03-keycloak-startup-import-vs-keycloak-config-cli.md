@@ -26,10 +26,10 @@ changes.
 !!! info "Evidence reviewed on December 3, 2026"
 
     This article was checked against Keycloak's 26.8.2 import/export and Admin
-    REST API documentation and the immutable keycloak-config-cli 6.5.1
+    REST API documentation and the immutable keycloak-config-cli 6.6.0
     documentation. Those sources were reviewed separately; this article does
     not assert compatibility between Keycloak 26.8.2 and keycloak-config-cli
-    6.5.1, and it makes no benchmark claim.
+    6.6.0, and it makes no benchmark claim.
 
 ## The short answer
 
@@ -48,7 +48,7 @@ seeding, not ongoing reconciliation. See the exact Keycloak section:
 keycloak-config-cli describes itself as declarative and idempotent, applies
 configuration through the Admin API, accepts JSON or YAML based on Keycloak's
 realm-export format, and does not require a Keycloak restart. See the pinned
-[v6.5.1 README lines 26–30](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.1/README.md#L26-L30).
+[v6.6.0 README lines 26–30](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/README.md#L26-L30).
 
 ## Option 1: Keycloak startup import
 
@@ -98,12 +98,13 @@ docker run --rm \
   -e KEYCLOAK_PASSWORD="${KEYCLOAK_PASSWORD}" \
   -e IMPORT_FILES_LOCATIONS='/config/*' \
   -v "$PWD/realms:/config:ro" \
-  adorsys/keycloak-config-cli:6.5.1
+  adorsys/keycloak-config-cli:6.6.0-26.8.1
 ```
 
 The command shape is taken from the pinned
-[v6.5.1 Docker quick start](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.1/README.md#L41-L53),
-with the release tag pinned and the configuration mounted read-only. Supply
+[v6.6.0 Docker quick start](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/README.md#L41-L53),
+with the published kccli and Keycloak version pair pinned and the configuration
+mounted read-only. Supply
 credentials through your deployment platform's secret mechanism; do not put
 real passwords in the article, repository, shell history, or image.
 
@@ -137,9 +138,9 @@ Use a disposable realm or non-production environment and verify all of these:
 5. Removing an item from the file has the deletion behavior you expect.
 
 The fifth check matters. With remote state enabled—the documented default in
-v6.5.1—keycloak-config-cli limits purging to resources it previously created.
+v6.6.0—keycloak-config-cli limits purging to resources it previously created.
 Disabling remote state changes that behavior. Review the exact
-[v6.5.1 managed-resource lines 72–74](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.1/docs/MANAGED.md#L72-L74)
+[v6.6.0 managed-resource lines 72–74](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L72-L74)
 before changing this setting.
 
 ## What these tools do not replace
@@ -156,8 +157,8 @@ warning at the top of
 - [Exact Keycloak startup-import section](https://www.keycloak.org/server/importExport#_importing_a_realm_during_startup)
 - [Exact Keycloak offline-import section](https://www.keycloak.org/server/importExport#_importing_a_realm_from_a_directory)
 - [Keycloak Admin REST API: Realms Admin](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_realms_admin)
-- [keycloak-config-cli v6.5.1 behavior, README lines 26–30](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.1/README.md#L26-L30)
-- [keycloak-config-cli v6.5.1 managed state, lines 72–74](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.1/docs/MANAGED.md#L72-L74)
+- [keycloak-config-cli v6.6.0 behavior, README lines 26–30](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/README.md#L26-L30)
+- [keycloak-config-cli v6.6.0 managed state, lines 72–74](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L72-L74)
 
 ## Related reading
 
@@ -166,4 +167,4 @@ warning at the top of
 - [keycloak-config-cli 6.5.0 release notes](2026-03-12-keycloak-config-cli-6-5-0-released.md)
 
 [Review managed-resource behavior](../../config/managed-resource.md){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="import_strategy_managed_resources" }
-[Open the pinned v6.5.1 documentation](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.1/README.md#L26-L69){ .md-button data-analytics-event="source_open" data-analytics-label="import_strategy_v651_readme" }
+[Open the pinned v6.6.0 documentation](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/README.md#L26-L69){ .md-button data-analytics-event="source_open" data-analytics-label="import_strategy_v660_readme" }

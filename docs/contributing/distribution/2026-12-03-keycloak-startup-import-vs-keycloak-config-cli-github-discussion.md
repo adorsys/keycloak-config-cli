@@ -24,10 +24,10 @@ references are:
 - [Import command and warning](https://www.keycloak.org/server/importExport#_import_export_commands)
 - [Directory import](https://www.keycloak.org/server/importExport#_importing_a_realm_from_a_directory)
 
-keycloak-config-cli 6.5.1 documents a different model: declarative,
+keycloak-config-cli 6.6.0 documents a different model: declarative,
 idempotent configuration through the Admin API without restarting Keycloak.
 See the immutable
-[v6.5.1 README lines 26–30](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.1/README.md#L26-L30).
+[v6.6.0 README lines 26–30](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/README.md#L26-L30).
 
 The full article includes a pinned Docker command, verification checklist, and
 the remote-state deletion warning:

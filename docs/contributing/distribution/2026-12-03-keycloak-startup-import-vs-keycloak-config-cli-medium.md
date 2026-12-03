@@ -21,10 +21,10 @@ caches if an existing realm is overwritten while nodes are running. See
 [Keycloak's import command warning](https://www.keycloak.org/server/importExport#_import_export_commands).
 
 Use keycloak-config-cli when the requirement is to reconcile version-controlled
-YAML or JSON against a running Keycloak server. The pinned v6.5.1 documentation
+YAML or JSON against a running Keycloak server. The pinned v6.6.0 documentation
 describes the tool as declarative and idempotent, using the Admin API without a
 Keycloak restart:
-[README lines 26–30](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.1/README.md#L26-L30).
+[README lines 26–30](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/README.md#L26-L30).
 
 The operational distinction is simple:
 
