@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 - Fix `NullPointerException` in SnakeYAML when a substitution in a YAML file returns a list or object (for example `"$(env:URIS)"` with a JSON array), and the `expected '<document start>'` parse error when a substituted value starts with `[` but is plain text (for example `[Test] Portal`). Regression in 6.6.0 [#1796](https://github.com/adorsys/keycloak-config-cli/issues/1796)
+- Removing keys from map properties, such as group `attributes`, works again. Since 6.6.0, updates merged every nested map with the existing value, so keys removed from the import were kept. Identity provider `config` keeps its key-by-key merge, so partial identity provider updates still preserve the existing config [#1771](https://github.com/adorsys/keycloak-config-cli/pull/1771). Regression in 6.6.0
 
 ## [6.6.0] - 2026-11-24
 

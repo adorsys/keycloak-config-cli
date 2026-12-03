@@ -449,7 +449,7 @@ public class AuthFlowNormalizationServiceTest {
         // No need to mock Javers since this test only checks ID nulling behavior
 
         List<AuthenticationFlowRepresentation> result = service.normalizeAuthFlows(exported, Collections.emptyList());
-        assertThat(result).allMatch(x -> x.getId() == null);
+        assertThat(result).isNotEmpty().allMatch(x -> x.getId() == null);
     }
 
     @Test

@@ -243,9 +243,9 @@ public class ClientImportService {
     }
 
     private void createClient(String realmName, ClientRepresentation client) {
-        ClientRepresentation clientToImport = CloneUtil.deepClone(
+        ClientRepresentation clientToImport = Objects.requireNonNull(CloneUtil.deepClone(
                 client, ClientRepresentation.class, propertiesWithDependencies
-        );
+        ));
 
         prepareClientAttributesForCreate(clientToImport);
 
