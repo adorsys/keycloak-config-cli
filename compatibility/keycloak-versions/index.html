@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Keycloak version compatibility matrix and support information">
+        <meta name="description" content="Articles, release notes, and practical guidance for managing Keycloak configuration as code with keycloak-config-cli.">
       
       
         <meta name="author" content="keycloak-config-cli contributors">
@@ -32,7 +32,7 @@
     
     
       
-        <title>Keycloak Version Compatibility - keycloak-config-cli</title>
+        <title>Keycloak Versions - keycloak-config-cli</title>
       
     
     
@@ -78,16 +78,16 @@
     
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Keycloak Version Compatibility - keycloak-config-cli" />
-<meta property="og:description" content="Keycloak version compatibility matrix and support information" />
+<meta property="og:title" content="Keycloak Versions - keycloak-config-cli" />
+<meta property="og:description" content="Articles, release notes, and practical guidance for managing Keycloak configuration as code with keycloak-config-cli." />
 <meta property="og:image" content="https://adorsys.github.io/keycloak-config-cli/assets/images/social/compatibility/keycloak-versions.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://adorsys.github.io/keycloak-config-cli/compatibility/keycloak-versions/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Keycloak Version Compatibility - keycloak-config-cli" />
-<meta property="twitter:description" content="Keycloak version compatibility matrix and support information" />
+<meta property="twitter:title" content="Keycloak Versions - keycloak-config-cli" />
+<meta property="twitter:description" content="Articles, release notes, and practical guidance for managing Keycloak configuration as code with keycloak-config-cli." />
 <meta property="twitter:image" content="https://adorsys.github.io/keycloak-config-cli/assets/images/social/compatibility/keycloak-versions.png" />
 </head>
   
@@ -108,7 +108,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#keycloak-version-compatibility" class="md-skip">
+        <a href="#tested-keycloak-versions" class="md-skip">
           Skip to content
         </a>
       
@@ -144,7 +144,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Keycloak Version Compatibility
+              Keycloak Versions
             
           </span>
         </div>
@@ -811,6 +811,8 @@
       
         
       
+        
+      
     
     
     
@@ -904,6 +906,34 @@
     
   
     Complete Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/runtime-defaults/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Executable Defaults
   
 
     
@@ -2666,599 +2696,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#supported-keycloak-versions" class="md-nav__link">
+  <a href="#current-matrix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Supported Keycloak Versions
+        Current matrix
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Supported Keycloak Versions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#current-support-matrix" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Current Support Matrix
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#version-support-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version Support Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#keycloak-release-compatibility" class="md-nav__link">
+  <a href="#choose-an-image" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Keycloak Release Compatibility
+        Choose an image
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Keycloak Release Compatibility">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-2655-latest" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 26.5.5 (Latest)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-23x-latest" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 23.x (Latest)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-22x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 22.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-21x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 21.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-20x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 20.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-19x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 19.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-18x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 18.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-17x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 17.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-16x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 16.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-15x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 15.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-14x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 14.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-13x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 13.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-12x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 12.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#legacy-versions" class="md-nav__link">
+  <a href="#server-version-detection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Legacy Versions
+        Server-version detection
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Legacy Versions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-11x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 11.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-10x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 10.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-9x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 9.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#version-detection" class="md-nav__link">
+  <a href="#upgrade-procedure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Version Detection
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Version Detection">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#automatic-detection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Automatic Detection
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#manual-version-specification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Manual Version Specification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#migration-guide" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Migration Guide
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Migration Guide">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#upgrading-keycloak" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Upgrading Keycloak
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#upgrading-keycloak-config-cli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Upgrading keycloak-config-cli
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#breaking-changes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Breaking Changes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Breaking Changes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#major-version-changes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Major Version Changes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Major Version Changes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-15x-16x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 15.x → 16.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-14x-15x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 14.x → 15.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-13x-14x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 13.x → 14.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-config-cli-breaking-changes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        keycloak-config-cli Breaking Changes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="keycloak-config-cli Breaking Changes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#version-4x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version 4.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#version-3x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version 3.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#testing-compatibility" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Testing Compatibility
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Testing Compatibility">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#version-testing-script" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version Testing Script
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#docker-testing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Docker Testing
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#known-limitations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Known Limitations
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Known Limitations">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#feature-limitations-by-version" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Feature Limitations by Version
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#platform-limitations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Platform Limitations
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Best Practices
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Best Practices">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#version-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#configuration-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuration Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Troubleshooting">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#common-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-information" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Debug Information
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next Steps
+        Upgrade procedure
       
     </span>
   </a>
@@ -5286,599 +4760,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#supported-keycloak-versions" class="md-nav__link">
+  <a href="#current-matrix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Supported Keycloak Versions
+        Current matrix
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Supported Keycloak Versions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#current-support-matrix" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Current Support Matrix
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#version-support-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version Support Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#keycloak-release-compatibility" class="md-nav__link">
+  <a href="#choose-an-image" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Keycloak Release Compatibility
+        Choose an image
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Keycloak Release Compatibility">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-2655-latest" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 26.5.5 (Latest)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-23x-latest" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 23.x (Latest)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-22x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 22.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-21x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 21.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-20x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 20.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-19x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 19.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-18x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 18.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-17x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 17.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-16x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 16.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-15x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 15.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-14x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 14.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-13x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 13.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-12x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 12.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#legacy-versions" class="md-nav__link">
+  <a href="#server-version-detection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Legacy Versions
+        Server-version detection
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Legacy Versions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-11x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 11.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-10x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 10.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-9x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 9.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#version-detection" class="md-nav__link">
+  <a href="#upgrade-procedure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Version Detection
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Version Detection">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#automatic-detection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Automatic Detection
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#manual-version-specification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Manual Version Specification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#migration-guide" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Migration Guide
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Migration Guide">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#upgrading-keycloak" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Upgrading Keycloak
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#upgrading-keycloak-config-cli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Upgrading keycloak-config-cli
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#breaking-changes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Breaking Changes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Breaking Changes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#major-version-changes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Major Version Changes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Major Version Changes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-15x-16x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 15.x → 16.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-14x-15x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 14.x → 15.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-13x-14x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keycloak 13.x → 14.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keycloak-config-cli-breaking-changes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        keycloak-config-cli Breaking Changes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="keycloak-config-cli Breaking Changes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#version-4x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version 4.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#version-3x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version 3.x
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#testing-compatibility" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Testing Compatibility
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Testing Compatibility">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#version-testing-script" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version Testing Script
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#docker-testing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Docker Testing
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#known-limitations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Known Limitations
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Known Limitations">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#feature-limitations-by-version" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Feature Limitations by Version
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#platform-limitations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Platform Limitations
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Best Practices
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Best Practices">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#version-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#configuration-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuration Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Troubleshooting">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#common-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-information" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Debug Information
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next Steps
+        Upgrade procedure
       
     </span>
   </a>
@@ -5903,413 +4821,105 @@
 
 
 
-<h1 id="keycloak-version-compatibility">Keycloak Version Compatibility</h1>
-<p>keycloak-config-cli maintains compatibility with various Keycloak versions. This document outlines the supported versions and any known limitations.</p>
-<h2 id="supported-keycloak-versions">Supported Keycloak Versions</h2>
-<h3 id="current-support-matrix">Current Support Matrix</h3>
+<h1 id="tested-keycloak-versions">Tested Keycloak versions</h1>
+<p>Compatibility claims on this site follow the versions exercised by the current
+keycloak-config-cli CI matrix. “Tested” means the project builds and runs its
+automated verification against that exact Keycloak version; it does not mean
+that every possible extension or realm configuration has been certified.</p>
+<h2 id="current-matrix">Current matrix</h2>
 <table>
 <thead>
 <tr>
-<th>keycloak-config-cli Version</th>
-<th>Keycloak Version Range</th>
-<th>Status</th>
-<th>Notes</th>
+<th>Keycloak version</th>
+<th>Compatibility profile used by the build</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>6.x.x</td>
-<td>22.x - 26.x</td>
-<td>✅ Fully Supported</td>
-<td>Latest versions</td>
+<td><code>21.1.2</code></td>
+<td>pre-Keycloak 22 compatibility</td>
 </tr>
 <tr>
-<td>5.x.x</td>
-<td>18.x - 24.x</td>
-<td>✅ Supported</td>
-<td>Maintenance mode</td>
+<td><code>22.0.4</code></td>
+<td>pre-Keycloak 23 compatibility</td>
 </tr>
 <tr>
-<td>4.x.x</td>
-<td>15.x - 23.x</td>
-<td>⚠️ Limited</td>
-<td>Bug fixes only</td>
+<td><code>23.0.7</code></td>
+<td>pre-Keycloak 26 compatibility</td>
 </tr>
 <tr>
-<td>3.x.x</td>
-<td>12.x - 21.x</td>
-<td>❌ Deprecated</td>
-<td>Upgrade recommended</td>
+<td><code>24.0.5</code></td>
+<td>pre-Keycloak 26 compatibility</td>
 </tr>
 <tr>
-<td>2.x.x</td>
-<td>9.x - 18.x</td>
-<td>❌ Deprecated</td>
-<td>Upgrade recommended</td>
+<td><code>25.0.1</code></td>
+<td>pre-Keycloak 26 compatibility</td>
 </tr>
 <tr>
-<td>1.x.x</td>
-<td>6.x - 15.x</td>
-<td>❌ Deprecated</td>
-<td>Upgrade recommended</td>
+<td><code>26.0.5</code></td>
+<td>pre-Keycloak 26.4 compatibility</td>
+</tr>
+<tr>
+<td><code>26.1.0</code></td>
+<td>pre-Keycloak 26.4 compatibility</td>
+</tr>
+<tr>
+<td><code>26.5.5</code></td>
+<td>pre-Keycloak 26.7 compatibility</td>
+</tr>
+<tr>
+<td><code>26.6.2</code></td>
+<td>pre-Keycloak 26.7 compatibility</td>
+</tr>
+<tr>
+<td><code>26.7.4</code></td>
+<td>current feature set</td>
+</tr>
+<tr>
+<td><code>26.8.1</code></td>
+<td>current feature set and default matrix target</td>
 </tr>
 </tbody>
 </table>
-<h3 id="version-support-policy">Version Support Policy</h3>
-<ul>
-<li><strong>Current Versions</strong>: Latest 2 major versions receive full support</li>
-<li><strong>Maintenance Mode</strong>: Previous major versions receive security fixes only</li>
-<li><strong>Deprecated</strong>: Versions older than 2 major releases are deprecated</li>
-</ul>
-<h2 id="keycloak-release-compatibility">Keycloak Release Compatibility</h2>
-<h3 id="keycloak-2655-latest">Keycloak 26.5.5 (Latest)</h3>
-<p><strong>keycloak-config-cli version</strong>: 6.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution
-- ✅ Advanced authentication flows
-- ✅ Fine-grained permissions
-- ✅ WebAuthn Passwordless Policies</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h3 id="keycloak-23x-latest">Keycloak 23.x (Latest)</h3>
-<p><strong>keycloak-config-cli version</strong>: 4.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution
-- ✅ Advanced authentication flows
-- ✅ Fine-grained permissions</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h3 id="keycloak-22x">Keycloak 22.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 4.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution
-- ✅ Advanced authentication flows</p>
-<p><strong>Known Issues</strong>:
-- Minor UI import/export differences</p>
-<h3 id="keycloak-21x">Keycloak 21.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 4.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- Some deprecated features may cause warnings</p>
-<h3 id="keycloak-20x">Keycloak 20.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 4.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h3 id="keycloak-19x">Keycloak 19.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 4.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h3 id="keycloak-18x">Keycloak 18.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 3.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- Some newer features not available</p>
-<h3 id="keycloak-17x">Keycloak 17.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 3.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h3 id="keycloak-16x">Keycloak 16.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 3.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h3 id="keycloak-15x">Keycloak 15.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 3.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h3 id="keycloak-14x">Keycloak 14.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 3.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h3 id="keycloak-13x">Keycloak 13.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 3.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h3 id="keycloak-12x">Keycloak 12.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 3.x+</p>
-<p><strong>Features</strong>:
-- ✅ All import/export functionality
-- ✅ Variable substitution
-- ✅ JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- None reported</p>
-<h2 id="legacy-versions">Legacy Versions</h2>
-<h3 id="keycloak-11x">Keycloak 11.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 2.x+</p>
-<p><strong>Status</strong>: Limited Support</p>
-<p><strong>Features</strong>:
-- ✅ Basic import/export functionality
-- ✅ Variable substitution
-- ⚠️ Limited JavaScript substitution</p>
-<p><strong>Known Issues</strong>:
-- Some newer features not supported
-- Authentication flow differences</p>
-<h3 id="keycloak-10x">Keycloak 10.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 2.x+</p>
-<p><strong>Status</strong>: Limited Support</p>
-<p><strong>Features</strong>:
-- ✅ Basic import/export functionality
-- ✅ Variable substitution
-- ❌ JavaScript substitution not supported</p>
-<p><strong>Known Issues</strong>:
-- Limited feature support
-- API differences</p>
-<h3 id="keycloak-9x">Keycloak 9.x</h3>
-<p><strong>keycloak-config-cli version</strong>: 2.x+</p>
-<p><strong>Status</strong>: Limited Support</p>
-<p><strong>Features</strong>:
-- ✅ Basic import/export functionality
-- ✅ Variable substitution
-- ❌ JavaScript substitution not supported</p>
-<p><strong>Known Issues</strong>:
-- Limited feature support
-- API compatibility issues</p>
-<h2 id="version-detection">Version Detection</h2>
-<p>keycloak-config-cli automatically detects the Keycloak version and adapts its behavior accordingly.</p>
-<h3 id="automatic-detection">Automatic Detection</h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Version is logged at startup</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>java<span class="w"> </span>-jar<span class="w"> </span>keycloak-config-cli.jar<span class="w"> </span>--keycloak.url<span class="o">=</span>https://your-keycloak.com
+<p>The authoritative list and profile-selection rules are in the source
+<a href="https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/.github/workflows/ci.yaml#L30-L94"><code>ci.yaml</code></a>.
+Documentation CI extracts the <code>KEYCLOAK_VERSION</code> entries from that file and
+fails if this page omits a tested version.</p>
+<h2 id="choose-an-image">Choose an image</h2>
+<p>For production, use an immutable image tag containing both the
+keycloak-config-cli release and the Keycloak version it was built against:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>adorsys/keycloak-config-cli:&lt;cli-version&gt;-&lt;keycloak-version&gt;
 </span></code></pre></div>
-<h3 id="manual-version-specification">Manual Version Specification</h3>
-<p>You can specify the expected Keycloak version:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>java<span class="w"> </span>-jar<span class="w"> </span>keycloak-config-cli.jar<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--keycloak.version<span class="o">=</span><span class="m">21</span>.1.1<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--keycloak.url<span class="o">=</span>https://your-keycloak.com
-</span></code></pre></div>
-<h2 id="migration-guide">Migration Guide</h2>
-<h3 id="upgrading-keycloak">Upgrading Keycloak</h3>
-<p>When upgrading Keycloak versions:</p>
+<p>The project also publishes moving aliases, but an immutable tag makes a rollout
+reproducible. The exact tag forms are documented in the source
+<a href="https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/README.md#L291-L305"><code>README.md</code></a>.</p>
+<h2 id="server-version-detection">Server-version detection</h2>
+<p>By default, keycloak-config-cli obtains server information and adapts behavior
+where the implementation has version-specific paths. If authentication occurs
+against a non-master realm, <code>/admin/serverinfo</code> may be forbidden. Set
+<code>keycloak.skip-server-info=true</code> and provide the exact <code>keycloak.version</code> instead.
+See <a href="../../config/non-master-realm-authentication/">Authenticate outside the master realm</a>.</p>
+<h2 id="upgrade-procedure">Upgrade procedure</h2>
 <ol>
-<li><strong>Backup Configuration</strong>: Export current configuration</li>
-<li><strong>Test Compatibility</strong>: Test with new Keycloak version</li>
-<li><strong>Update keycloak-config-cli</strong>: Use compatible version</li>
-<li><strong>Validate Import</strong>: Test configuration import</li>
-<li><strong>Deploy</strong>: Deploy to production</li>
+<li>Select a CLI build tested with the target Keycloak version.</li>
+<li>Read both projects' release notes and migration guidance.</li>
+<li>Import into a staging Keycloak matching the target version.</li>
+<li>Exercise login, logout, token issuance, identity brokering, and any custom
+   extensions used by the realm.</li>
+<li>Run the identical import a second time and investigate unintended changes.</li>
+<li>Back up Keycloak according to your platform's recovery procedure before the
+   production upgrade.</li>
 </ol>
-<h3 id="upgrading-keycloak-config-cli">Upgrading keycloak-config-cli</h3>
-<p>When upgrading keycloak-config-cli:</p>
-<ol>
-<li><strong>Check Compatibility</strong>: Verify Keycloak version support</li>
-<li><strong>Review Release Notes</strong>: Check for breaking changes</li>
-<li><strong>Test Configuration</strong>: Validate with current setup</li>
-<li><strong>Backup</strong>: Keep previous version available</li>
-<li><strong>Gradual Rollout</strong>: Deploy incrementally</li>
-</ol>
-<h2 id="breaking-changes">Breaking Changes</h2>
-<h3 id="major-version-changes">Major Version Changes</h3>
-<h4 id="keycloak-15x-16x">Keycloak 15.x → 16.x</h4>
-<ul>
-<li>No breaking changes reported</li>
-</ul>
-<h4 id="keycloak-14x-15x">Keycloak 14.x → 15.x</h4>
-<ul>
-<li>Minor API changes in authentication flows</li>
-<li>New user profile features</li>
-</ul>
-<h4 id="keycloak-13x-14x">Keycloak 13.x → 14.x</h4>
-<ul>
-<li>Updated client scopes</li>
-<li>New authorization features</li>
-</ul>
-<h3 id="keycloak-config-cli-breaking-changes">keycloak-config-cli Breaking Changes</h3>
-<h4 id="version-4x">Version 4.x</h4>
-<ul>
-<li>Requires Java 17+</li>
-<li>Updated configuration properties</li>
-<li>Enhanced security defaults</li>
-</ul>
-<h4 id="version-3x">Version 3.x</h4>
-<ul>
-<li>Added JavaScript substitution</li>
-<li>Improved error handling</li>
-<li>Updated import strategies</li>
-</ul>
-<h2 id="testing-compatibility">Testing Compatibility</h2>
-<h3 id="version-testing-script">Version Testing Script</h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="ch">#!/bin/bash</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># test-compatibility.sh</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">KEYCLOAK_URL</span><span class="o">=</span><span class="nv">$1</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nv">CONFIG_FILE</span><span class="o">=</span><span class="nv">$2</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Testing compatibility with Keycloak at: </span><span class="nv">$KEYCLOAK_URL</span><span class="s2">"</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Test version detection</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>java<span class="w"> </span>-jar<span class="w"> </span>keycloak-config-cli.jar<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>--keycloak.url<span class="o">=</span><span class="nv">$KEYCLOAK_URL</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--import.dry-run<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>--import.files<span class="o">=</span><span class="nv">$CONFIG_FILE</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--logging.level.de.adorsys.keycloak.config<span class="o">=</span>DEBUG
-</span></code></pre></div>
-<h3 id="docker-testing">Docker Testing</h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Test with different Keycloak versions</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">KEYCLOAK_URL</span><span class="o">=</span>http://keycloak-15:8080<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-v<span class="w"> </span>./config:/config<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>adorsys/keycloak-config-cli:latest
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">KEYCLOAK_URL</span><span class="o">=</span>http://keycloak-21:8080<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>-v<span class="w"> </span>./config:/config<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>adorsys/keycloak-config-cli:latest
-</span></code></pre></div>
-<h2 id="known-limitations">Known Limitations</h2>
-<h3 id="feature-limitations-by-version">Feature Limitations by Version</h3>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Keycloak 9.x</th>
-<th>Keycloak 12.x</th>
-<th>Keycloak 15.x</th>
-<th>Keycloak 21.x</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Basic Import/Export</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>Variable Substitution</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>JavaScript Substitution</td>
-<td>❌</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>Fine-grained Permissions</td>
-<td>❌</td>
-<td>⚠️</td>
-<td>✅</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>User Profile Attributes</td>
-<td>❌</td>
-<td>❌</td>
-<td>✅</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>Advanced Auth Flows</td>
-<td>⚠️</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-</tr>
-</tbody>
-</table>
-<h3 id="platform-limitations">Platform Limitations</h3>
-<ul>
-<li><strong>Java Version</strong>: Keycloak 15+ requires Java 17+</li>
-<li><strong>Memory Usage</strong>: Larger configurations may require increased heap</li>
-<li><strong>Network</strong>: Some corporate networks may block required endpoints</li>
-</ul>
-<h2 id="best-practices">Best Practices</h2>
-<h3 id="version-management">Version Management</h3>
-<ol>
-<li><strong>Pin Versions</strong>: Use specific version tags in production</li>
-<li><strong>Test Thoroughly</strong>: Validate in staging environments</li>
-<li><strong>Monitor</strong>: Watch for compatibility issues</li>
-<li><strong>Plan Upgrades</strong>: Schedule regular upgrade cycles</li>
-</ol>
-<h3 id="configuration-management">Configuration Management</h3>
-<ol>
-<li><strong>Version-Specific Configs</strong>: Maintain separate configs per version</li>
-<li><strong>Feature Detection</strong>: Use feature detection when available</li>
-<li><strong>Fallback Logic</strong>: Implement graceful degradation</li>
-<li><strong>Documentation</strong>: Document version-specific workarounds</li>
-</ol>
-<h2 id="troubleshooting">Troubleshooting</h2>
-<h3 id="common-issues">Common Issues</h3>
-<ol>
-<li><strong>Version Mismatch</strong>: keycloak-config-cli version incompatible with Keycloak</li>
-<li>
-<p><strong>Solution</strong>: Upgrade keycloak-config-cli or downgrade Keycloak</p>
-</li>
-<li>
-<p><strong>Feature Not Available</strong>: Feature used doesn't exist in Keycloak version</p>
-</li>
-<li>
-<p><strong>Solution</strong>: Check version compatibility or upgrade Keycloak</p>
-</li>
-<li>
-<p><strong>API Changes</strong>: Keycloak API changes break functionality</p>
-</li>
-<li><strong>Solution</strong>: Update keycloak-config-cli or use workarounds</li>
-</ol>
-<h3 id="debug-information">Debug Information</h3>
-<p>Enable debug logging to troubleshoot compatibility issues:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>java<span class="w"> </span>-jar<span class="w"> </span>keycloak-config-cli.jar<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--keycloak.url<span class="o">=</span>https://your-keycloak.com<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--logging.level.de.adorsys.keycloak.config<span class="o">=</span>DEBUG<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--import.files<span class="o">=</span>config.json
-</span></code></pre></div>
-<h2 id="next-steps">Next Steps</h2>
-<ul>
-<li><a href="../rhso-support/">RH-SSO Support</a> - Red Hat SSO integration information</li>
-<li><a href="../limitations/">Limitations</a> - Known limitations and constraints</li>
-<li><a href="../../config/overview/">Configuration</a> - General configuration options</li>
-</ul>
+<p>Use Keycloak's official
+<a href="https://www.keycloak.org/docs/latest/upgrading/index.html">Upgrading Guide</a> for
+server migration requirements. Older combinations may work, but absence from
+the current matrix means this project is not continuously testing them.</p>
 
 
 
 
 
 
-
-  
-  
 
 
 

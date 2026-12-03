@@ -18,7 +18,7 @@
         <link rel="prev" href="../../config/overview/">
       
       
-        <link rel="next" href="../../config/import-settings/">
+        <link rel="next" href="../runtime-defaults/">
       
       
         
@@ -813,6 +813,8 @@
       
         
       
+        
+      
     
     
     
@@ -1080,6 +1082,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runtime-defaults/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Executable Defaults
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -4952,7 +4982,8 @@ Spring Boot's relaxed environment-variable binding (<code>KEYCLOAK_URL=...</code
 environment variable, remove hyphens and replace dots with underscores.</p>
 <p>The defaults below come from the executable
 <a href="https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/src/main/resources/application.properties#L11-L66"><code>application.properties</code></a>,
-not from older README tables.</p>
+not from older README tables. The complete source snapshot is published as
+<a href="../runtime-defaults/">Executable runtime defaults</a>.</p>
 <h2 id="keycloak-connection-and-authentication">Keycloak connection and authentication</h2>
 <table>
 <thead>
@@ -5289,16 +5320,96 @@ Start with <a href="../../variable-substitution/overview/">Variable substitution
 Read <a href="../../config/managed-resource/">Managed resources</a> before disabling remote
 state or changing a resource to full management.</p>
 <h2 id="managed-resource-modes">Managed-resource modes</h2>
-<p>The <code>import.managed.&lt;resource&gt;</code> settings accept <code>full</code> or <code>no-delete</code>. Supported
-resource keys include:</p>
-<p><code>required-action</code>, <code>group</code>, <code>sub-group</code>, <code>client-scope</code>, <code>scope-mapping</code>,
-<code>client-scope-mapping</code>, <code>component</code>, <code>sub-component</code>, <code>authentication-flow</code>,
-<code>identity-provider</code>, <code>identity-provider-mapper</code>, <code>role</code>, <code>client</code>,
-<code>client-authorization-resources</code>, <code>client-authorization-policies</code>,
-<code>client-authorization-scopes</code>, <code>message-bundles</code>, <code>organization</code>, and <code>workflow</code>.</p>
-<p><code>full</code> is the bound default for these properties. The shipped properties file
-overrides <code>client-scope</code> and <code>scope-mapping</code> to <code>no-delete</code>; therefore consult
-the executable defaults for the release you run. The complete bound list is in
+<p>The <code>import.managed.&lt;resource&gt;</code> settings accept <code>full</code> or <code>no-delete</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Shipped default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import.managed.required-action</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.group</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.sub-group</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.client-scope</code></td>
+<td><code>no-delete</code></td>
+</tr>
+<tr>
+<td><code>import.managed.scope-mapping</code></td>
+<td><code>no-delete</code></td>
+</tr>
+<tr>
+<td><code>import.managed.client-scope-mapping</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.component</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.sub-component</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.authentication-flow</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.identity-provider</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.identity-provider-mapper</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.role</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.client</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.client-authorization-resources</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.client-authorization-policies</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.client-authorization-scopes</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.message-bundles</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.organization</code></td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>import.managed.workflow</code></td>
+<td><code>full</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>full</code> is the bound default. The shipped properties file overrides
+<code>client-scope</code> and <code>scope-mapping</code> to <code>no-delete</code>; therefore consult the
+executable defaults for the release you run. The complete bound list is in
 <a href="https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/src/main/java/de/adorsys/keycloak/config/properties/ImportConfigProperties.java#L163-L260"><code>ImportManagedProperties</code></a>.</p>
 <h2 id="protected-roles">Protected roles</h2>
 <table>

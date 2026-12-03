@@ -811,6 +811,8 @@
       
         
       
+        
+      
     
     
     
@@ -904,6 +906,34 @@
     
   
     Complete Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runtime-defaults/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Executable Defaults
   
 
     
@@ -2985,6 +3015,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#automated-enforcement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automated enforcement
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4707,6 +4748,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#automated-enforcement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automated enforcement
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4728,7 +4780,7 @@
 <h1 id="documentation-coverage">Documentation coverage</h1>
 <p>This index maps the supported product surface to maintained site documentation
 and its primary evidence. It targets keycloak-config-cli source commit
-<a href="https://github.com/adorsys/keycloak-config-cli/tree/16ac25d601bea7da6710d068db19f0b8dd8b25cb"><code>16ac25d6</code></a>.</p>
+<a href="https://github.com/adorsys/keycloak-config-cli/tree/7ec47cc6"><code>7ec47cc6</code></a>.</p>
 <table>
 <thead>
 <tr>
@@ -4747,9 +4799,9 @@ and its primary evidence. It targets keycloak-config-cli source commit
 </tr>
 <tr>
 <td>All runtime options and defaults</td>
-<td><a href="../configuration/">Configuration reference</a></td>
+<td><a href="../configuration/">Configuration reference</a>, <a href="../runtime-defaults/">Executable defaults</a></td>
 <td><a href="https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/src/main/resources/application.properties#L11-L66"><code>application.properties</code></a> and property classes</td>
-<td>Covered</td>
+<td>Covered and source-checked</td>
 </tr>
 <tr>
 <td>Authentication, service accounts, bearer tokens, signed assertions, TLS</td>
@@ -4841,6 +4893,17 @@ and its primary evidence. It targets keycloak-config-cli source commit
 <li>A page should not claim support for a resource merely because it exists in a
   Keycloak export.</li>
 </ul>
+<h2 id="automated-enforcement">Automated enforcement</h2>
+<p>Every documentation build fetches the current <code>main</code> branch and runs the
+repository's <code>scripts/check_documentation.py</code> consistency checker.
+The build fails when a bound runtime property is absent, an executable default
+changes, the tested Keycloak matrix is missing a version, an authoritative
+JSON/YAML example cannot be parsed, a documented CLI option is not bound by the
+source, or a documentation link is broken. Strict MkDocs validation separately checks generated navigation and
+internal structure. Hashes of the canonical feature, import, management,
+normalization, server-info, Docker, and Helm sources force a documentation review
+when any of those sources change. The workflow can also be started manually from
+GitHub Actions.</p>
 <p>If the code and this site disagree, open a
 <a href="https://github.com/adorsys/keycloak-config-cli/issues/new">documentation issue</a>
 with the CLI version, Keycloak version, and a link to the conflicting page.</p>
