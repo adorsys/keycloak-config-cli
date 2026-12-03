@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- Fix `NullPointerException` in SnakeYAML when a substitution in a YAML file returns a list or object (for example `"$(env:URIS)"` with a JSON array), and the `expected '<document start>'` parse error when a substituted value starts with `[` but is plain text (for example `[Test] Portal`). Regression in 6.6.0 [#1796](https://github.com/adorsys/keycloak-config-cli/issues/1796)
+
 ## [6.6.0] - 2026-11-24
 
 ### Changed
