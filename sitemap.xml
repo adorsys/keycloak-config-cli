@@ -29,6 +29,10 @@
          <lastmod>2026-12-03</lastmod>
     </url>
     <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/troubleshooting/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
          <loc>https://adorsys.github.io/keycloak-config-cli/blog/</loc>
          <lastmod>2026-12-03</lastmod>
     </url>
@@ -245,6 +249,26 @@
          <lastmod>2026-12-03</lastmod>
     </url>
     <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/guides/authentication/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/guides/import-files/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/guides/multi-environment/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/guides/normalize-export/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/guides/operations/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
          <loc>https://adorsys.github.io/keycloak-config-cli/organizations/configuration/</loc>
          <lastmod>2026-12-03</lastmod>
     </url>
@@ -262,6 +286,22 @@
     </url>
     <url>
          <loc>https://adorsys.github.io/keycloak-config-cli/organizations/overview/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/reference/configuration/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/reference/documentation-coverage/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/use-cases/ci-cd/</loc>
+         <lastmod>2026-12-03</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/use-cases/migrate-existing-realm/</loc>
          <lastmod>2026-12-03</lastmod>
     </url>
     <url>
