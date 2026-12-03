@@ -1,0 +1,10 @@
+enabled: true
+realm: realmWithWorkflows
+workflows:
+  - name: Notify inactive users
+    enabled: true
+    # Unquoted on: YAML 1.1 reads this key as the boolean true
+    on: user-authenticated
+    steps:
+      - uses: notify-user
+        after: 30d
