@@ -1,0 +1,30 @@
+{
+  "enabled": true,
+  "realm": "realmWithSameNamedGroups",
+  "groups": [
+    {
+      "name": "Parent",
+      "subGroups": [
+        {
+          "name": "Shared",
+          "attributes": {
+            "level": [
+              "sub-updated"
+            ]
+          }
+        },
+        {
+          "name": "Shared Extra"
+        }
+      ]
+    },
+    {
+      "name": "Shared",
+      "attributes": {
+        "level": [
+          "top-updated"
+        ]
+      }
+    }
+  ]
+}
