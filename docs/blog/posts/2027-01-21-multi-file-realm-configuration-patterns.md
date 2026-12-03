@@ -87,7 +87,7 @@ together or prove the split with the exact release and Keycloak version in a
 disposable realm.
 
 Keycloak remains authoritative for realm representation semantics. Use its
-[Admin REST API representations](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_definitions)
+[Admin REST `RealmRepresentation`](https://www.keycloak.org/docs-api/latest/rest-api/index.html#RealmRepresentation)
 to confirm field meaning, then test the relationship through keycloak-config-cli.
 
 ## Protect shared resource families
@@ -121,7 +121,7 @@ Do not let two jobs fully manage the same resource family in the same realm.
 
 - [v6.6.0 import patterns](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/IMPORT.md#L1-L30)
 - [v6.6.0 managed-resource boundary](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L65-L74)
-- [Keycloak Admin REST representations](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_definitions)
+- [Keycloak Admin REST `RealmRepresentation`](https://www.keycloak.org/docs-api/latest/rest-api/index.html#RealmRepresentation)
 
 ## Related reading
 
