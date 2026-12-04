@@ -1,7 +1,47 @@
 // Extra JavaScript for keycloak-config-cli documentation
 
-// Bind explicit article calls to action, including after instant navigation.
+let lastTrackedArticlePath = null;
+
+function emitAnalytics(eventName, parameters) {
+  if (typeof window.gtag !== 'function') {
+    return;
+  }
+  window.gtag('event', eventName, parameters);
+}
+
+function isArticlePath(pathname) {
+  return pathname.startsWith('/keycloak-config-cli/blog/') &&
+    !pathname.match(/\/blog\/(archive|category|tag)\//) &&
+    pathname !== '/keycloak-config-cli/blog/';
+}
+
+function classifyArticleDestination(url) {
+  if (url.pathname === '/keycloak-config-cli/quick-start/' ||
+      url.pathname.startsWith('/keycloak-config-cli/quick-start/')) {
+    return 'quick_start';
+  }
+  if (url.hostname === 'github.com') {
+    return 'github';
+  }
+  if (url.origin === window.location.origin &&
+      url.pathname.startsWith('/keycloak-config-cli/') &&
+      !url.pathname.startsWith('/keycloak-config-cli/blog/')) {
+    return 'documentation';
+  }
+  return 'external';
+}
+
+// Bind explicit and inferred article actions, including after instant navigation.
 function bindArticleAnalytics() {
+  if (isArticlePath(window.location.pathname) &&
+      lastTrackedArticlePath !== window.location.pathname) {
+    lastTrackedArticlePath = window.location.pathname;
+    emitAnalytics('article_view', {
+      page_path: window.location.pathname,
+      page_title: document.title
+    });
+  }
+
   document.querySelectorAll('[data-analytics-event]').forEach(link => {
     if (link.dataset.analyticsBound === 'true') {
       return;
@@ -9,15 +49,70 @@ function bindArticleAnalytics() {
     link.dataset.analyticsBound = 'true';
 
     link.addEventListener('click', function() {
-      if (typeof window.gtag !== 'function') {
-        return;
-      }
-
-      window.gtag('event', this.dataset.analyticsEvent, {
+      emitAnalytics(this.dataset.analyticsEvent, {
         event_label: this.dataset.analyticsLabel || this.textContent.trim(),
         link_url: this.href,
         page_path: window.location.pathname
       });
+    });
+  });
+
+  if (isArticlePath(window.location.pathname)) {
+    document.querySelectorAll('.md-content a[href]').forEach(link => {
+      if (link.dataset.navigationAnalyticsBound === 'true') {
+        return;
+      }
+      link.dataset.navigationAnalyticsBound = 'true';
+      link.addEventListener('click', function() {
+        const url = new URL(this.href, window.location.href);
+        const destinationType = classifyArticleDestination(url);
+        emitAnalytics('blog_navigation', {
+          destination_type: destinationType,
+          link_url: url.href,
+          link_text: this.textContent.trim(),
+          page_path: window.location.pathname
+        });
+        if (destinationType === 'quick_start') {
+          emitAnalytics('quick_start_conversion', {
+            source_path: window.location.pathname,
+            link_url: url.href
+          });
+        }
+      });
+    });
+  }
+
+  document.querySelectorAll('video[data-analytics-label]').forEach(video => {
+    if (video.dataset.analyticsBound === 'true') {
+      return;
+    }
+    video.dataset.analyticsBound = 'true';
+    const milestones = new Set();
+    const base = () => ({
+      video_label: video.dataset.analyticsLabel,
+      page_path: window.location.pathname
+    });
+    video.addEventListener('play', () => {
+      if (!milestones.has('start')) {
+        milestones.add('start');
+        emitAnalytics('video_start', base());
+      }
+    });
+    video.addEventListener('timeupdate', () => {
+      if (!video.duration) return;
+      [25, 50, 75].forEach(percent => {
+        if (video.currentTime / video.duration * 100 >= percent &&
+            !milestones.has(percent)) {
+          milestones.add(percent);
+          emitAnalytics('video_progress', {
+            ...base(),
+            video_percent: percent
+          });
+        }
+      });
+    });
+    video.addEventListener('ended', () => {
+      emitAnalytics('video_complete', base());
     });
   });
 }

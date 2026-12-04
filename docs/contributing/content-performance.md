@@ -33,6 +33,26 @@ Review these by canonical landing page and, where available, by query:
 | Do readers inspect primary evidence? | `source_open` events grouped by `event_label` | Preserve or strengthen source-level references. |
 | Which distribution channel sends useful visits? | Session source, medium, and campaign | Continue, revise, or stop a distribution format. |
 
+## Event contract
+
+Events are consent-gated and emit only when the production analytics function
+is available:
+
+| Event | Required parameters | Purpose |
+| --- | --- | --- |
+| `article_view` | `page_path`, `page_title` | Article readership by canonical path |
+| `blog_navigation` | `destination_type`, `link_url`, `link_text`, `page_path` | Blog-to-doc, GitHub, Quick Start, and external navigation |
+| `quick_start_conversion` | `source_path`, `link_url` | Article-to-Quick-Start conversion |
+| `article_cta` | `event_label`, `link_url`, `page_path` | Explicit CTA performance |
+| `source_open` | `event_label`, `link_url`, `page_path` | Primary-source inspection |
+| `video_start` | `video_label`, `page_path` | Video starts |
+| `video_progress` | `video_label`, `video_percent`, `page_path` | 25/50/75 percent progress |
+| `video_complete` | `video_label`, `page_path` | Completed videos |
+
+`destination_type` is one of `documentation`, `github`, `quick_start`, or
+`external`. Do not derive private or user-identifying values into event names
+or parameters.
+
 Google Search Console defines clicks, impressions, click-through rate, and
 average position in its
 [official performance documentation](https://support.google.com/webmasters/answer/7042828).
@@ -109,3 +129,6 @@ pages and lowered the CI ceiling to zero, so no indexable page can use the gener
 description count. Continue lowering the ceiling as accurate page-specific
 descriptions are added. The site also publishes RSS and an automatically
 generated sitemap.
+
+The first monthly baseline is published in
+[December 2026 content performance](reports/2026-12-content-performance.md).

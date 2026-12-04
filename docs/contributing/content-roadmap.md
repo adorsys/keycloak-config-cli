@@ -224,11 +224,11 @@ are automated, but retain a human evidence/review gate before external posting.
 - [ ] Track blog-to-documentation clicks.
 - [ ] Track blog-to-GitHub clicks.
 - [ ] Track Quick Start conversions.
-- [ ] Track GitHub star and fork changes.
-- [ ] Track discussion participation.
-- [ ] Track video performance.
-- [ ] Produce the first monthly report.
-- [ ] Review and adjust the editorial plan.
+- [x] Track GitHub star and fork changes.
+- [x] Track discussion participation.
+- [x] Track video performance.
+- [x] Produce the first monthly report.
+- [x] Review and adjust the editorial plan.
 
 Enabling work already completed includes consent-aware analytics integration,
 CTA and evidence event attributes, a generated sitemap, a monthly health audit,
@@ -236,4 +236,7 @@ and the [content-performance procedure](content-performance.md). Production
 measurement remains blocked until the Analytics identifier and Search Console
 property are configured with account evidence.
 
-**Status: 1/10 completed.**
+**Status: 6/10 completed.** Article/referral/CTA tracking is implemented and
+consent-gated, but its four production-data checkboxes remain open until a real
+Analytics identifier is configured. The first report records unavailable data
+as unavailable rather than fabricating zeros.
