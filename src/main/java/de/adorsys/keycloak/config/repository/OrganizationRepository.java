@@ -31,6 +31,7 @@ import de.adorsys.keycloak.config.resource.OrganizationIdentityProviderLinkResou
 import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.admin.client.resource.OrganizationIdentityProviderResource;
 import org.keycloak.admin.client.resource.OrganizationMemberResource;
+import org.keycloak.admin.client.resource.OrganizationMembersResource;
 import org.keycloak.admin.client.resource.OrganizationResource;
 import org.keycloak.admin.client.resource.OrganizationsResource;
 import org.keycloak.representations.idm.IdentityProviderRepresentation;
@@ -180,9 +181,7 @@ public class OrganizationRepository {
     }
 
     public List<MemberRepresentation> getMembers(String realmName, String organizationId) {
-        return getResourceById(realmName, organizationId)
-                .members()
-                .getAll();
+        return findAllMembers(realmName, organizationId, 100);
     }
 
     public void addMember(String realmName, String organizationId, String userId) {
@@ -213,6 +212,24 @@ public class OrganizationRepository {
         allOrganizations.addAll(onePage);
 
         return allOrganizations;
+    }
+
+    // Keycloak returns only the first 10 members without first/max. search(null, null, first, max) is used because
+    // list(first, max) does not exist in the 26.0.2 admin client.
+    private List<MemberRepresentation> findAllMembers(String realmName, String organizationId, int pageSize) {
+        OrganizationMembersResource membersResource = getResourceById(realmName, organizationId).members();
+        List<MemberRepresentation> allMembers = new ArrayList<>(pageSize);
+
+        int loop = 0;
+        var onePage = membersResource.search(null, null, 0, pageSize);
+        while (onePage.size() == pageSize) {
+            loop++;
+            allMembers.addAll(onePage);
+            onePage = membersResource.search(null, null, pageSize * loop, pageSize);
+        }
+        allMembers.addAll(onePage);
+
+        return allMembers;
     }
 
     private OrganizationsResource getOrganizationsResource(String realmName) {
