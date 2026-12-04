@@ -39,6 +39,22 @@ Keycloak Upgrading Guide, and the limitation that the project matrix is not
 certification for every extension, realm, database, or topology. Do not claim
 compatibility beyond the tested version pair and reproduced application paths.
 
+## LinkedIn
+
+“Supports Keycloak 26” is too broad for a production upgrade decision.
+
+This prepared playbook starts with the immutable keycloak-config-cli 6.6.0 CI
+matrix, selects an exact Keycloak target, pins both versions, and then rehearses
+the real realm, extensions, repeated import, application authentication paths,
+backup, and rollback. The project matrix is a baseline—not certification for
+every extension, database, topology, or realm.
+
+It also links directly to the official Keycloak Upgrading Guide. Publish only
+after the compatibility review and canonical article are complete:
+`https://adorsys.github.io/keycloak-config-cli/blog/compatibility-testing-before-keycloak-upgrade/`
+
+#Keycloak #Upgrade #ConfigurationAsCode
+
 ## GitHub publication checklist
 
 - [ ] Maintainer compatibility review is complete.

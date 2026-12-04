@@ -257,6 +257,22 @@ def validate_distribution_coverage(errors: list[str]) -> int:
                 f"{relative}: distribution package must contain explicit Medium syndication instructions "
                 f"(checked {package_names})"
             )
+        if not re.search(
+            r"^#{1,3}\s+.*\bLinkedIn\b", package_text, flags=re.MULTILINE | re.IGNORECASE
+        ):
+            package_names = ", ".join(str(path.relative_to(ROOT)) for path in packages)
+            errors.append(
+                f"{relative}: distribution package must contain explicit LinkedIn copy "
+                f"(checked {package_names})"
+            )
+        if not re.search(
+            r"^#{1,3}\s+.*GitHub Discussion", package_text, flags=re.MULTILINE | re.IGNORECASE
+        ):
+            package_names = ", ".join(str(path.relative_to(ROOT)) for path in packages)
+            errors.append(
+                f"{relative}: distribution package must contain explicit GitHub Discussion copy "
+                f"(checked {package_names})"
+            )
 
     return len(articles)
 
@@ -341,7 +357,8 @@ def main() -> int:
         f"{len(tested_versions)} tested Keycloak versions, "
         f"{canonical_sources} canonical source snapshots, "
         f"{article_evidence} evidence-backed articles, "
-        f"{distribution_packages} distribution- and Medium-covered articles."
+        f"{distribution_packages} fully distributed articles "
+        f"(canonical package, Medium, LinkedIn, and GitHub Discussion)."
     )
     return 0
 

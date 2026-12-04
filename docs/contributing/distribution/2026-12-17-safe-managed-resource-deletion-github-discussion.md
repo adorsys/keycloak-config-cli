@@ -52,6 +52,24 @@ remote-state source links, and Keycloak's official export limitations. Do not
 turn the executed group transition into a guarantee for another resource
 family, topology, or version.
 
+## LinkedIn
+
+Removing a resource from declarative Keycloak configuration can become a real
+Admin API deletion. The safe question is not only “did the process exit
+successfully?” but “which resource family was eligible, which object was
+tracked, and what depended on it?”
+
+This guide separates keycloak-config-cli 6.6.0 `no-delete` modes from the
+remote-state boundary, records an executed group transition against Keycloak
+26.8.1, and links to Keycloak's official export limitations. The observed group
+sequence is deliberately scoped to those versions and is not generalized to
+other resource families or deployments.
+
+Publish only after the canonical guide and maintainer review are live:
+`https://adorsys.github.io/keycloak-config-cli/blog/safe-managed-resource-deletion/`
+
+#Keycloak #GitOps #ConfigurationAsCode
+
 ## GitHub publication checklist
 
 - [ ] Maintainer technical review is complete.

@@ -36,6 +36,22 @@ statement that discovery patterns do not prove arbitrary merge order, and the
 single-owner guidance. Do not add ordering or merge guarantees that the pinned
 contract does not provide.
 
+## LinkedIn
+
+Splitting a Keycloak realm into several files can improve ownership and review,
+but file discovery patterns do not prove arbitrary merge order or safe shared
+ownership.
+
+This prepared guide pins the keycloak-config-cli 6.6.0 import-pattern contract,
+keeps one owner for each managed resource family, and requires cross-file
+relationships to be exercised against a disposable Keycloak matching the
+target environment. It makes no ordering guarantee beyond the cited contract.
+
+Publish only after the canonical article and maintainer review are live:
+`https://adorsys.github.io/keycloak-config-cli/blog/multi-file-realm-configuration-patterns/`
+
+#Keycloak #GitOps #ConfigurationAsCode
+
 ## GitHub publication checklist
 
 - [ ] Maintainer review is complete.

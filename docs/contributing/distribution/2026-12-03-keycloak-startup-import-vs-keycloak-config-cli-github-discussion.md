@@ -39,6 +39,26 @@ https://adorsys.github.io/keycloak-config-cli/blog/keycloak-startup-import-vs-ke
 How are you handling realm configuration today: initial seeding, offline
 replacement, or continuous reconciliation?
 
+## LinkedIn
+
+Keycloak startup import, offline import, and keycloak-config-cli are not three
+names for the same workflow.
+
+- `--import-realm` seeds a missing realm when Keycloak starts and skips an
+  existing realm.
+- `kc.sh import` is an offline replacement or migration path.
+- keycloak-config-cli reconciles version-controlled YAML or JSON against a
+  running server through the Admin API.
+
+The comparison links directly to Keycloak's official import/export sections
+and the immutable keycloak-config-cli 6.6.0 contract. It also explains why a
+realm export is not a complete database backup and why deletion behavior must
+be tested before production.
+
+https://adorsys.github.io/keycloak-config-cli/blog/keycloak-startup-import-vs-keycloak-config-cli/
+
+#Keycloak #GitOps #ConfigurationAsCode
+
 ## GitHub publication checklist
 
 - [x] Website article is live.
