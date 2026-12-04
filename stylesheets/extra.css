@@ -97,14 +97,14 @@
 .md-typeset h1 {
   color: #1e293b;
   font-weight: 700;
-  font-size: 2.5rem;
+  font-size: 2.5em;
   letter-spacing: -0.025em;
 }
 
 .md-typeset h2 {
   color: #1e293b;
   font-weight: 600;
-  font-size: 1.75rem;
+  font-size: 1.75em;
   letter-spacing: -0.025em;
   margin-top: 2.5rem;
 }
@@ -112,7 +112,7 @@
 .md-typeset h3 {
   color: #334155;
   font-weight: 600;
-  font-size: 1.25rem;
+  font-size: 1.25em;
 }
 
 .md-typeset p {
@@ -177,7 +177,7 @@
 }
 
 .hero-section h1 {
-  font-size: 3rem;
+  font-size: 3em;
   font-weight: 800;
   color: #1e293b;
   margin-bottom: 1rem;
@@ -185,9 +185,9 @@
 }
 
 .hero-section p {
-  font-size: 1.25rem;
+  font-size: 1.125em;
   color: #64748b;
-  max-width: 600px;
+  max-width: 720px;
   margin: 0 auto 2rem;
 }
 
@@ -245,7 +245,7 @@
 
 .feature-card h3 {
   color: #1e293b;
-  font-size: 1.125rem;
+  font-size: 1.125em;
   font-weight: 600;
   margin-bottom: 0.5rem;
   margin-top: 0;
@@ -253,7 +253,7 @@
 
 .feature-card p {
   color: #64748b;
-  font-size: 0.95rem;
+  font-size: 0.95em;
   margin: 0;
 }
 
@@ -296,7 +296,7 @@
 
 .guide-card h3 {
   color: #1e293b;
-  font-size: 1.125rem;
+  font-size: 1.125em;
   font-weight: 600;
   margin-bottom: 0.5rem;
   margin-top: 0;
@@ -304,7 +304,7 @@
 
 .guide-card p {
   color: #64748b;
-  font-size: 0.95rem;
+  font-size: 0.95em;
   margin: 0;
 }
 
@@ -348,7 +348,7 @@
 
 .community-card h3 {
   color: #1e293b;
-  font-size: 1.125rem;
+  font-size: 1.125em;
   font-weight: 600;
   margin-bottom: 0.5rem;
   margin-top: 0;
@@ -356,7 +356,7 @@
 
 .community-card p {
   color: #64748b;
-  font-size: 0.9rem;
+  font-size: 0.9em;
   margin: 0;
 }
 
@@ -444,7 +444,7 @@
 
 .download-card h3 {
   color: #1e293b;
-  font-size: 1rem;
+  font-size: 1em;
   font-weight: 600;
   margin-bottom: 0.5rem;
   margin-top: 0;
@@ -452,13 +452,13 @@
 
 .download-card p {
   color: #64748b;
-  font-size: 0.85rem;
+  font-size: 0.85em;
   margin: 0 0 1rem 0;
 }
 
 .download-card .link {
   color: #3b82f6;
-  font-size: 0.9rem;
+  font-size: 0.9em;
   font-weight: 500;
 }
 
@@ -498,7 +498,7 @@
 
 .blog-card h3 {
   color: #1e293b;
-  font-size: 1.125rem;
+  font-size: 1.125em;
   font-weight: 600;
   margin-bottom: 0.75rem;
   margin-top: 0;
@@ -506,7 +506,7 @@
 
 .blog-card p {
   color: #64748b;
-  font-size: 0.95rem;
+  font-size: 0.95em;
   margin: 0;
 }
 
@@ -599,19 +599,23 @@
 .two-column {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3rem;
+  gap: 2rem;
   align-items: center;
   margin: 3rem 0;
 }
 
+.two-column > * {
+  min-width: 0;
+}
+
 @media (max-width: 768px) {
   .two-column {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
   
   .hero-section h1 {
-    font-size: 2rem;
+    font-size: 2em;
   }
   
   .feature-grid,
@@ -631,14 +635,34 @@
 
 .section-header h2 {
   color: #1e293b;
-  font-size: 2rem;
+  font-size: 2em;
   font-weight: 700;
   margin-bottom: 0.5rem;
 }
 
 .section-header p {
   color: #64748b;
-  font-size: 1.125rem;
+  font-size: 1.125em;
+}
+
+/* Give documentation content enough room on desktop for two-column examples. */
+@media screen and (min-width: 76.25em) {
+  .md-grid {
+    max-width: 1500px;
+  }
+
+  .hero-section {
+    padding: 2.5rem 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .hero-section h1 {
+    font-size: 2.5em;
+  }
+
+  .two-column {
+    margin: 2rem 0;
+  }
 }
 
 /* Open source badge */
