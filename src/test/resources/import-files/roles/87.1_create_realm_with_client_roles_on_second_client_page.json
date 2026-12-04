@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "realm": "realmWithManyClients",
+  "clients": [
+    {
+      "clientId": "zz-last-client",
+      "enabled": true
+    }
+  ],
+  "roles": {
+    "client": {
+      "zz-last-client": [
+        {
+          "name": "kept_role"
+        },
+        {
+          "name": "removed_role"
+        }
+      ]
+    }
+  }
+}
