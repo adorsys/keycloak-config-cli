@@ -19,8 +19,8 @@ never as zero.
 | GitHub forks | 216 | GitHub REST API, December 4, 2026 |
 | GitHub watchers | 11 | GitHub REST API, December 4, 2026 |
 | Open issues and pull requests | 27 | GitHub REST API aggregate field |
-| GitHub Discussions | 2 | GitHub Discussions REST API |
-| Discussion comments | 0 | GitHub Discussions REST API |
+| GitHub Discussions | 2 | GitHub Discussions API |
+| Discussion comments | 0 | GitHub Discussions API |
 | First demo duration | 45 seconds | Local `ffprobe` |
 | First demo size | 315,902 bytes | Committed MP4 asset |
 
@@ -70,6 +70,6 @@ unconfigured.
 ## Primary references
 
 - [GitHub repository REST endpoint](https://docs.github.com/en/rest/repos/repos#get-a-repository)
-- [GitHub Discussions REST API](https://docs.github.com/en/rest/discussions/discussions)
+- [GitHub Discussions GraphQL API](https://docs.github.com/en/graphql/guides/using-the-graphql-api-for-discussions)
 - [Google Analytics event guidance](https://developers.google.com/analytics/devguides/collection/ga4/events)
 - [Search Console performance report](https://support.google.com/webmasters/answer/7576553)
