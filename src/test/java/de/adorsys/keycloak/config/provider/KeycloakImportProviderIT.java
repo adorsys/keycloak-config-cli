@@ -135,6 +135,39 @@ class KeycloakImportProviderIT extends AbstractImportTest {
     }
 
     @Test
+    void shouldIncludeYamlListItemsFromFileSubstitution() throws IOException {
+        Path fragmentFile = Files.createTempFile("keycloak-config-cli-flows-fragment", ".yml");
+        Files.writeString(fragmentFile, """
+                # fragment for dev
+                  - alias: dev-only-flow
+                    providerId: basic-flow
+                    topLevel: true
+                    builtIn: false
+                    authenticationExecutions: []
+                """);
+
+        Path importFile = Files.createTempFile("keycloak-config-cli-flows-shared", ".yml");
+        Files.writeString(importFile, """
+                realm: yaml-file-fragment-1797
+                authenticationFlows:
+                  $(file:UTF-8:%s)
+                  - alias: shared-flow
+                    providerId: basic-flow
+                    topLevel: true
+                    builtIn: false
+                    authenticationExecutions: []
+                """.formatted(fragmentFile));
+
+        String location = "file:" + importFile.toAbsolutePath();
+        KeycloakImport keycloakImport = keycloakImportProvider.readFromLocations(location);
+        var realmImport = keycloakImport.getRealmImports().get(location).values().iterator().next().get(0);
+
+        assertThat(realmImport.getAuthenticationFlows(), hasSize(2));
+        assertThat(realmImport.getAuthenticationFlows().get(0).getAlias(), is("dev-only-flow"));
+        assertThat(realmImport.getAuthenticationFlows().get(1).getAlias(), is("shared-flow"));
+    }
+
+    @Test
     void shouldReadLocalFile() {
         String location = "classpath:import-files/import/single/0_create_realm.json";
         KeycloakImport keycloakImport = keycloakImportProvider.readFromLocations(location);
