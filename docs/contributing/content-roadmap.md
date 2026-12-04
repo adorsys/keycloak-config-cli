@@ -177,6 +177,11 @@ live and verified.
 
 **Status: 0/12 completed.**
 
+**Preparation status: 12/12 article and distribution packages prepared.** Each
+article is version-scoped, links to the exact official Keycloak or immutable
+kccli contract it relies on, and remains a draft until its human review and
+scheduled publication gate pass.
+
 ## Phase 8 — trust and authority
 
 - [ ] Publish kccli versus kcadm.

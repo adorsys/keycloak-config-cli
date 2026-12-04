@@ -28,6 +28,18 @@ website article.
 | 2027-04-15 | keycloak-config-cli Helm integration | Maintainer reviewer | Website + package | Prepared and scheduled |
 | 2027-05-06 | Large-realm performance | Performance reviewer | Website + package | Prepared and scheduled |
 | 2027-05-20 | Import troubleshooting methodology | Maintainer reviewer | Website + package | Prepared and scheduled |
+| 2027-06-03 | Keycloak organizations as code | Maintainer reviewer | Website + package | Prepared; review required |
+| 2027-06-17 | Fine-grained admin permissions V2 | Security reviewer | Website + package | Prepared; review required |
+| 2027-07-01 | Authentication flows as code | Security reviewer | Website + package | Prepared; review required |
+| 2027-07-15 | Identity providers as code | Security reviewer | Website + package | Prepared; review required |
+| 2027-08-05 | Client policies as code | Security reviewer | Website + package | Prepared; review required |
+| 2027-08-19 | Composite roles as code | Maintainer reviewer | Website + package | Prepared; review required |
+| 2027-09-02 | Users, roles, and groups as code | Maintainer reviewer | Website + package | Prepared; review required |
+| 2027-09-16 | User profiles as code | Maintainer reviewer | Website + package | Prepared; review required |
+| 2027-10-07 | Token exchange as code | Security reviewer | Website + package | Prepared; review required |
+| 2027-10-21 | JavaScript substitution safely | Security reviewer | Website + package | Prepared; review required |
+| 2027-11-04 | Partial realm imports | Maintainer reviewer | Website + package | Prepared; review required |
+| 2027-11-18 | Minimal Keycloak configurations | Maintainer reviewer | Website + package | Prepared; review required |
 
 ## Recurring cadence
 

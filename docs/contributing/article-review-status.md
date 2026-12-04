@@ -80,6 +80,33 @@ Review reminders run before each publication date. The publication automation
 must leave `draft: true` in place and notify the owner if human approval or any
 evidence check is missing.
 
+## Keycloak feature series prepared on December 4, 2026
+
+The twelve feature articles received an editorial source-scope check. That
+check confirms that each factual behavior claim points to an official Keycloak
+page, immutable kccli v6.6.0 source, or an executed project record. It is not a
+substitute for the required human maintainer or security approval.
+
+| Article | Source-scope review | Human gate | Publication |
+| --- | --- | --- | --- |
+| Keycloak organizations as code | Passed | Maintainer required | 2027-06-03 |
+| Fine-grained admin permissions V2 | Passed | Security required | 2027-06-17 |
+| Authentication flows as code | Passed | Security required | 2027-07-01 |
+| Identity providers as code | Passed | Security required | 2027-07-15 |
+| Client policies as code | Passed | Security required | 2027-08-05 |
+| Composite roles as code | Passed | Maintainer required | 2027-08-19 |
+| Users, roles, and groups as code | Passed | Maintainer required | 2027-09-02 |
+| User profiles as code | Passed | Maintainer required | 2027-09-16 |
+| Token exchange as code | Passed | Security required | 2027-10-07 |
+| JavaScript substitution safely | Passed | Security required | 2027-10-21 |
+| Partial realm imports | Passed | Maintainer required | 2027-11-04 |
+| Minimal Keycloak configurations | Passed | Maintainer required | 2027-11-18 |
+
+Publication must remain guarded: rerun strict build, metadata, and full link
+validation; record the human decision; remove only the selected draft flag;
+deploy; verify the canonical HTTP URL; and only then release the distribution
+package.
+
 ## Primary references
 
 - [Keycloak importing and exporting realms](https://www.keycloak.org/server/importExport)
