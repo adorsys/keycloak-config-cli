@@ -115,6 +115,7 @@ Use it for post-import assertions instead of relying only on the process exit.
 
 - [Keycloak: Managing organizations](https://www.keycloak.org/docs/latest/server_admin/#_managing_organizations)
 - [Keycloak Admin REST API: Organizations](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_organizations)
+- [kccli v6.6.0 organization import contract, exact lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/main/java/de/adorsys/keycloak/config/service/OrganizationImportService.java#L58-L115)
 - [Project organization overview](../../organizations/overview.md)
 - [Organization configuration guide](../../organizations/configuration.md)
 

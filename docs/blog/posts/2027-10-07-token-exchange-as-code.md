@@ -92,6 +92,7 @@ token exchange.
 - [Keycloak Token Exchange guide](https://www.keycloak.org/securing-apps/token-exchange)
 - [Keycloak standard exchange enablement](https://www.keycloak.org/securing-apps/token-exchange#_standard-token-exchange-enable)
 - [Keycloak legacy token exchange](https://www.keycloak.org/securing-apps/token-exchange#_legacy-token-exchange)
+- [kccli v6.6.0 standard token-exchange fixture, exact lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/test/resources/import-files/clients/27_update_realm__enable_standard_token_exchange.json#L1-L13)
 - [Project token-exchange guide](../../config/client-token-exchange.md)
 
 ## Related reading

@@ -163,6 +163,44 @@ def validate_examples(errors: list[str]) -> None:
                 errors.append(f"{path.relative_to(ROOT)} example {index}: invalid {language}: {exc}")
 
 
+def validate_article_evidence(errors: list[str]) -> int:
+    """Require every article to cite upstream Keycloak and immutable kccli evidence."""
+    articles = sorted((ROOT / "docs/blog/posts").glob("*.md"))
+    evidence_section = re.compile(
+        r"^## Evidence\s*$\n(.*?)(?=^## |\Z)", flags=re.MULTILINE | re.DOTALL
+    )
+    keycloak_docs = re.compile(
+        r"https://www\.keycloak\.org/(?:docs/|docs-api/|server/|securing-apps/|observability/)"
+    )
+    immutable_kccli = re.compile(
+        r"https://github\.com/adorsys/keycloak-config-cli/"
+        r"(?:"
+        r"(?:blob|tree)/(?:v\d+\.\d+\.\d+(?:[-.][A-Za-z0-9.-]+)?|[0-9a-f]{40})/"
+        r"|releases/tag/v\d+\.\d+\.\d+(?:[-.][A-Za-z0-9.-]+)?"
+        r")"
+    )
+
+    for path in articles:
+        content = path.read_text(encoding="utf-8")
+        match = evidence_section.search(content)
+        relative = path.relative_to(ROOT)
+        if not match:
+            errors.append(f"{relative}: missing `## Evidence` section")
+            continue
+
+        evidence = match.group(1)
+        if not keycloak_docs.search(evidence):
+            errors.append(
+                f"{relative}: evidence must link to exact official Keycloak documentation"
+            )
+        if not immutable_kccli.search(evidence):
+            errors.append(
+                f"{relative}: evidence must link to a tagged release/source or full commit in keycloak-config-cli"
+            )
+
+    return len(articles)
+
+
 def validate_canonical_sources(source_ref: str, errors: list[str]) -> int:
     manifest = ROOT / "scripts/source-docs.sha256"
     entries = 0
@@ -212,6 +250,7 @@ def main() -> int:
             errors.append(f"compatibility matrix: missing tested Keycloak {version}")
 
     validate_examples(errors)
+    article_evidence = validate_article_evidence(errors)
     canonical_sources = validate_canonical_sources(args.source_ref, errors)
 
     authoritative = "\n".join(
@@ -239,7 +278,8 @@ def main() -> int:
         f"Documentation matches {args.source_ref} ({source_sha[:8]}): "
         f"{len(properties)} properties, {len(source_defaults)} defaults, "
         f"{len(tested_versions)} tested Keycloak versions, "
-        f"{canonical_sources} canonical source snapshots."
+        f"{canonical_sources} canonical source snapshots, "
+        f"{article_evidence} evidence-backed articles."
     )
     return 0
 

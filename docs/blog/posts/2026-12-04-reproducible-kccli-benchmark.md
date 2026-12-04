@@ -81,6 +81,13 @@ Keycloak documents health and metrics endpoints in
 [Metrics](https://www.keycloak.org/observability/configuration-metrics).
 Production-oriented tests should collect those signals and database telemetry.
 
+## Evidence
+
+- [Pinned benchmark fixture at the executed commit](https://github.com/adorsys/keycloak-config-cli/tree/b3a331e1b583a752f226966392a008a175e1b877/examples/benchmark)
+- [Raw benchmark results at the executed commit](https://github.com/adorsys/keycloak-config-cli/blob/b3a331e1b583a752f226966392a008a175e1b877/examples/benchmark/results/2026-12-04-local.csv)
+- [Keycloak health checks](https://www.keycloak.org/observability/health)
+- [Keycloak metrics](https://www.keycloak.org/observability/configuration-metrics)
+
 ## Related reading
 
 - [Client export performance guidance](../../config/client-export-performance.md)

@@ -104,6 +104,7 @@ application owners have verified compatibility.
 
 - [Keycloak client policies](https://www.keycloak.org/docs/latest/server_admin/#_client_policies)
 - [Keycloak Admin REST API: Realms Admin](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_realms_admin)
+- [kccli v6.6.0 client-policy fixture, exact lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/test/resources/import-files/client-policies/01_create_realm_with_client_policies.json#L1-L44)
 - [Project client-policy behavior guide](../../config/client-policies-behavior.md)
 - [Compatibility policy](../../compatibility/overview.md)
 

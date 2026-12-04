@@ -100,6 +100,7 @@ alternatives, not merely shorter.
 
 - [v6.6.0 JavaScript substitution guide](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/javascript-substitution.md#L1-L138)
 - [v6.6.0 substitution defaults](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/main/resources/application.properties#L35-L39)
+- [Keycloak Admin REST API: RealmRepresentation](https://www.keycloak.org/docs-api/latest/rest-api/index.html#RealmRepresentation)
 - [Project JavaScript guide](../../variable-substitution/javascript-substitution.md)
 - [Variable substitution overview](../../variable-substitution/overview.md)
 

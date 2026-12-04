@@ -110,6 +110,7 @@ and verify both intended access and intended denial before production rollout.
 
 - [Keycloak fine-grained permissions](https://www.keycloak.org/docs/latest/server_admin/#_fine_grained_permissions)
 - [Keycloak Admin REST API: Clients](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_clients)
+- [kccli v6.6.0 FGAP V2 fixture, exact lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/test/resources/import-files/fgap-v2-compatibility/00_create_realm_with_authorization_fgap_v2.json#L1-L95)
 - [Project FGAP V2 guide](../../config/fine-grained-admin-permissions-v2.md)
 - [Compatibility guide](../../compatibility/overview.md)
 
