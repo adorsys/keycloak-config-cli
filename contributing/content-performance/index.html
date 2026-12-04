@@ -18,7 +18,7 @@
         <link rel="prev" href="../article-review-status/">
       
       
-        <link rel="next" href="../validation/2026-12-03-managed-resource-deletion/">
+        <link rel="next" href="../reports/2026-12-content-performance/">
       
       
         
@@ -4054,6 +4054,8 @@
       
         
       
+        
+      
     
     
     
@@ -4779,6 +4781,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#event-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Event contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#campaign-url-convention" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4854,6 +4867,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../reports/2026-12-content-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    December 2026 Performance Report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
       
@@ -4879,10 +4920,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_23" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_24" >
         
           
-          <label class="md-nav__link" for="__nav_6_23" id="__nav_6_23_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6_24" id="__nav_6_24_label" tabindex="">
             
   
   
@@ -4900,8 +4941,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_23_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_23">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_24_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_24">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5527,6 +5568,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#event-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Event contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#campaign-url-convention" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5657,6 +5709,63 @@ after ownership is verified.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="event-contract">Event contract</h2>
+<p>Events are consent-gated and emit only when the production analytics function
+is available:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Required parameters</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>article_view</code></td>
+<td><code>page_path</code>, <code>page_title</code></td>
+<td>Article readership by canonical path</td>
+</tr>
+<tr>
+<td><code>blog_navigation</code></td>
+<td><code>destination_type</code>, <code>link_url</code>, <code>link_text</code>, <code>page_path</code></td>
+<td>Blog-to-doc, GitHub, Quick Start, and external navigation</td>
+</tr>
+<tr>
+<td><code>quick_start_conversion</code></td>
+<td><code>source_path</code>, <code>link_url</code></td>
+<td>Article-to-Quick-Start conversion</td>
+</tr>
+<tr>
+<td><code>article_cta</code></td>
+<td><code>event_label</code>, <code>link_url</code>, <code>page_path</code></td>
+<td>Explicit CTA performance</td>
+</tr>
+<tr>
+<td><code>source_open</code></td>
+<td><code>event_label</code>, <code>link_url</code>, <code>page_path</code></td>
+<td>Primary-source inspection</td>
+</tr>
+<tr>
+<td><code>video_start</code></td>
+<td><code>video_label</code>, <code>page_path</code></td>
+<td>Video starts</td>
+</tr>
+<tr>
+<td><code>video_progress</code></td>
+<td><code>video_label</code>, <code>video_percent</code>, <code>page_path</code></td>
+<td>25/50/75 percent progress</td>
+</tr>
+<tr>
+<td><code>video_complete</code></td>
+<td><code>video_label</code>, <code>page_path</code></td>
+<td>Completed videos</td>
+</tr>
+</tbody>
+</table>
+<p><code>destination_type</code> is one of <code>documentation</code>, <code>github</code>, <code>quick_start</code>, or
+<code>external</code>. Do not derive private or user-identifying values into event names
+or parameters.</p>
 <p>Google Search Console defines clicks, impressions, click-through rate, and
 average position in its
 <a href="https://support.google.com/webmasters/answer/7042828">official performance documentation</a>.
@@ -5719,6 +5828,8 @@ pages and lowered the CI ceiling to zero, so no indexable page can use the gener
 description count. Continue lowering the ceiling as accurate page-specific
 descriptions are added. The site also publishes RSS and an automatically
 generated sitemap.</p>
+<p>The first monthly baseline is published in
+<a href="../reports/2026-12-content-performance/">December 2026 content performance</a>.</p>
 
 
 
