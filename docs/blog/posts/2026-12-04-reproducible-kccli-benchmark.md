@@ -23,7 +23,7 @@ latency or compare kccli with another tool.
 
 ## Fixture and environment
 
-The committed [benchmark fixture](https://github.com/adorsys/keycloak-config-cli/tree/feat/documentation/examples/benchmark)
+The committed [benchmark fixture](https://github.com/adorsys/keycloak-config-cli/tree/b3a331e1b583a752f226966392a008a175e1b877/examples/benchmark)
 contains one realm, two realm roles, two groups, and one public client. The run
 used:
 
@@ -51,7 +51,7 @@ No CPU or memory limits were imposed. Other workloads were not controlled.
 
 The repeat median was 12,672 ms. Container startup for kccli is included in
 every measurement; Keycloak startup is excluded. The raw committed CSV is
-[`2026-12-04-local.csv`](https://github.com/adorsys/keycloak-config-cli/blob/feat/documentation/examples/benchmark/results/2026-12-04-local.csv).
+[`2026-12-04-local.csv`](https://github.com/adorsys/keycloak-config-cli/blob/b3a331e1b583a752f226966392a008a175e1b877/examples/benchmark/results/2026-12-04-local.csv).
 
 After the runs, the script authenticated with Keycloak's `kcadm.sh` and read
 the enabled `benchmark` realm. Every import exited zero. The trap then removed
@@ -85,7 +85,7 @@ Production-oriented tests should collect those signals and database telemetry.
 
 - [Client export performance guidance](../../config/client-export-performance.md)
 - [Operations guide](../../guides/operations.md)
-- [Benchmark fixture](https://github.com/adorsys/keycloak-config-cli/tree/feat/documentation/examples/benchmark)
+- [Benchmark fixture](https://github.com/adorsys/keycloak-config-cli/tree/b3a331e1b583a752f226966392a008a175e1b877/examples/benchmark)
 
-[Run the benchmark fixture](https://github.com/adorsys/keycloak-config-cli/tree/feat/documentation/examples/benchmark){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="benchmark_fixture" }
+[Run the benchmark fixture](https://github.com/adorsys/keycloak-config-cli/tree/b3a331e1b583a752f226966392a008a175e1b877/examples/benchmark){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="benchmark_fixture" }
 [Read Keycloak metrics guidance](https://www.keycloak.org/observability/configuration-metrics){ .md-button data-analytics-event="source_open" data-analytics-label="benchmark_keycloak_metrics" }
