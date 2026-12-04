@@ -18,8 +18,8 @@ never as zero.
 | GitHub stars | 1,233 | GitHub REST API, December 4, 2026 |
 | GitHub forks | 216 | GitHub REST API, December 4, 2026 |
 | GitHub watchers | 11 | GitHub REST API, December 4, 2026 |
-| Open issues and pull requests | 27 | GitHub REST API aggregate field |
-| GitHub Discussions | 2 | GitHub Discussions API |
+| Open issues and pull requests | 29 | GitHub REST API aggregate field |
+| GitHub Discussions | 6 | GitHub Discussions API |
 | Discussion comments | 0 | GitHub Discussions API |
 | First demo duration | 45 seconds | Local `ffprobe` |
 | First demo size | 315,902 bytes | Committed MP4 asset |
@@ -55,7 +55,7 @@ is configured. Until then, no client event is sent.
 - Use GitHub stars, forks, and Discussion replies as context, not proof that an
   article helped a reader complete a task.
 - Recruit discussion participation with specific technical questions; the
-  baseline has two Discussions and no comments.
+  baseline has six Discussions and no comments.
 - Add a transcript and publish the demo to YouTube only after review, then add
   YouTube retention and referral evidence to the monthly report.
 
