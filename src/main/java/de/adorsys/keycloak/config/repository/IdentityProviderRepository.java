@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.repository;
 
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
+import de.adorsys.keycloak.config.resource.IdentityProviderInstancesResource;
 import de.adorsys.keycloak.config.resource.ManagementPermissions;
 import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.admin.client.resource.IdentityProviderResource;
@@ -31,8 +32,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;
@@ -40,6 +45,8 @@ import jakarta.ws.rs.core.Response;
 @Service
 @ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "IMPORT", matchIfMissing = true)
 public class IdentityProviderRepository {
+
+    static final int PAGE_SIZE = 100;
 
     private final RealmRepository realmRepository;
     private final KeycloakProvider keycloakProvider;
@@ -72,8 +79,35 @@ public class IdentityProviderRepository {
         return identityProviderResource.toRepresentation();
     }
 
+    /**
+     * Returns every identity provider of the realm. Recent Keycloak versions page the identity provider list and
+     * return only the first 100 entries when no {@code max} is given, so the list is read page by page (#1800).
+     * A server that ignores the paging parameters returns the same entries again; reading stops once a page adds
+     * no identity provider that was not seen before.
+     */
     public List<IdentityProviderRepresentation> getAll(String realmName) {
-        return realmRepository.getResource(realmName).identityProviders().findAll();
+        IdentityProviderInstancesResource instances = keycloakProvider
+                .getCustomApiProxy(IdentityProviderInstancesResource.class);
+
+        List<IdentityProviderRepresentation> all = new ArrayList<>();
+        Set<String> seenAliases = new HashSet<>();
+        int first = 0;
+        while (true) {
+            List<IdentityProviderRepresentation> page = instances.getPage(realmName, first, PAGE_SIZE);
+            if (page == null || page.isEmpty()) break;
+
+            boolean addedNew = false;
+            for (IdentityProviderRepresentation identityProvider : page) {
+                if (seenAliases.add(Objects.toString(identityProvider.getAlias(), identityProvider.getInternalId()))) {
+                    all.add(identityProvider);
+                    addedNew = true;
+                }
+            }
+
+            if (!addedNew || page.size() < PAGE_SIZE) break;
+            first += PAGE_SIZE;
+        }
+        return all;
     }
 
     public void create(String realmName, IdentityProviderRepresentation identityProvider) {
