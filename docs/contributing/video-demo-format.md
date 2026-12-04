@@ -46,7 +46,7 @@ It was rendered from the committed
 source so text, timing, and versions are reviewable. It points viewers to the
 verified Quick Start rather than claiming the animation itself executed kccli.
 
-<video controls preload="metadata" width="100%">
+<video controls preload="metadata" width="100%" data-analytics-label="kccli_quick_start_demo">
   <source src="../static/videos/kccli-quick-start-demo.mp4" type="video/mp4">
   Your browser does not support embedded MP4 video.
 </video>
