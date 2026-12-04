@@ -159,6 +159,7 @@ nav:
           - Multiple Environments: guides/multi-environment.md
           - Normalize an Export: guides/normalize-export.md
           - Operations: guides/operations.md
+          - Keycloak Upgrade Playbook: guides/keycloak-upgrade-playbook.md
           - Troubleshooting: troubleshooting.md
       - Docker & Helm:
           - Overview: docker-helm/overview.md
@@ -216,6 +217,8 @@ nav:
       - Community: community.md
       - Writing Articles: contributing/writing-articles.md
       - Content Roadmap: contributing/content-roadmap.md
+      - Security Publication Policy: contributing/security-publication-policy.md
+      - User Case Study Program: contributing/case-study-program.md
       - Article Backlog: contributing/article-backlog.md
       - Article Status Board: contributing/article-status-board.md
       - Article Brief Template: contributing/article-brief-template.md

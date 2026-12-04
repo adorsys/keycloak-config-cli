@@ -33,8 +33,9 @@ description: Current state, owner, evidence gate, and next action for every plan
 | JavaScript substitution safely | Prepared | Immutable v6.6.0 evaluator contract linked | Security review; publish 2027-10-21 |
 | Partial realm imports | Prepared | Omission and per-family modes corrected | Human review; publish 2027-11-04 |
 | Minimal Keycloak configurations | Prepared | Executed normalization limitation disclosed | Human review; publish 2027-11-18 |
-| Authority comparisons | Research | Neutral comparison evidence needed | Research official sources |
-| Reproducible benchmark | Research | Operations measurement protocol prepared | Build fixture and run benchmark |
-| User case study | Blocked externally | Consenting user missing | Recruit participant |
+| kccli versus kcadm | Published | Official Admin CLI and immutable kccli sources | Monitor and maintain |
+| kccli versus Terraform | Published | Official provider and immutable kccli sources | Monitor provider compatibility |
+| Reproducible benchmark | Published | Raw CSV, digests, fixture, verification, limits | Add representative dimensions |
+| User case study | Blocked externally | Program and consent gate ready; participant missing | Recruit a real participant |
 
 Update this board in the same change that moves an article between states.

@@ -115,3 +115,14 @@ package.
 - [Docker Compose secrets](https://docs.docker.com/compose/how-tos/use-secrets/)
 - [Kubernetes Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)
 - [keycloak-config-cli v6.6.0 source](https://github.com/adorsys/keycloak-config-cli/tree/v6.6.0)
+
+## Trust and authority material published on December 4, 2026
+
+| Item | Evidence review | Editorial review |
+| --- | --- | --- |
+| kccli versus kcadm | Official Keycloak Admin CLI and immutable kccli 6.6.0 sources checked | Passed; neutral decision criteria retained |
+| kccli versus Terraform | Official provider Registry/repository and immutable kccli sources checked | Passed; no universal winner claimed |
+| Reproducible kccli benchmark | Fixture executed; six zero-exit runs; realm independently read; raw CSV and digests recorded | Passed; limitations retained |
+| Keycloak upgrade playbook | Official upgrading, release-note, import/export, health, and kccli managed-resource sources checked | Passed |
+| Security publication policy | Private reporting and public advisory destinations verified | Passed; no inapplicable advisory invented |
+| User case-study program | Consent and evidence gates defined | Preparation only; real participant still required |
