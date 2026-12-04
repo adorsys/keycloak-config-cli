@@ -108,6 +108,7 @@ who can edit a value separately from who can view it.
 
 - [Keycloak user profiles](https://www.keycloak.org/docs/latest/server_admin/#user-profile)
 - [Keycloak Admin REST API: Users](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_users)
+- [kccli v6.6.0 unmanaged-attributes fixture, exact lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/test/resources/import-files/user-profile/05_create_realm_with_unmanaged_attributes.json#L1-L80)
 - [Project user-profile defaults guide](../../config/user-profile-default-values.md)
 - [Project unmanaged-attributes guide](../../config/user-profile-unmanaged-attributes.md)
 

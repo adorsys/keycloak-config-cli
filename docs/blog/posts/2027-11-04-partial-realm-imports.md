@@ -93,6 +93,7 @@ does not prove the current realm state still matches the desired state.
 
 - [v6.6.0 managed-family semantics](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L27-L74)
 - [v6.6.0 import file contract](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/IMPORT.md#L7-L30)
+- [Keycloak importing and exporting realms](https://www.keycloak.org/server/importExport)
 - [Project partial-import guide](../../config/partial-imports.md)
 - [Multi-file configuration article](2027-01-21-multi-file-realm-configuration-patterns.md)
 

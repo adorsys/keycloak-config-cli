@@ -35,6 +35,7 @@ version because those items are not present in the tagged 6.4.0 changelog.
 - [Tagged 6.4.0 changelog, exact release lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.4.0/CHANGELOG.md#L9-L11)
 - [Implementation issue #810](https://github.com/adorsys/keycloak-config-cli/issues/810)
 - [GitHub release v6.4.0](https://github.com/adorsys/keycloak-config-cli/releases/tag/v6.4.0)
+- [Keycloak Admin REST API: Users](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_users)
 
 ## Upgrade safely
 

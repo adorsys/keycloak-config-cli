@@ -20,6 +20,8 @@ Last updated: December 4, 2026.
 - [x] Prepare Medium and GitHub Discussions adaptations.
 - [x] Establish a rolling publishing calendar.
 - [x] Audit existing release posts against tagged changelogs.
+- [x] Enforce an exact official Keycloak documentation link and immutable
+  tagged or commit-pinned kccli evidence in every article.
 
 ## Documentation coverage
 

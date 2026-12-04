@@ -61,5 +61,11 @@ published customer story.
 - propose a sanitized real-world case study; or
 - review a scheduled feature article against its exact Keycloak version.
 
+## Evidence
+
+- [v6.6.0 tested Keycloak matrix, exact workflow lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/.github/workflows/ci.yaml#L34-L61)
+- [Keycloak Upgrading Guide](https://www.keycloak.org/docs/latest/upgrading/index.html)
+- [Flagship validation record](../../contributing/validation/2026-12-04-flagship-series.md)
+
 [Open the contribution guide](../../contributing/writing-articles.md){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="dispatch_contribute" }
 [Try the Quick Start](../../quick-start.md){ .md-button data-analytics-event="article_cta" data-analytics-label="dispatch_quick_start" }

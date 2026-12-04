@@ -73,6 +73,7 @@ Every item above comes from the immutable release source:
 - [Fixes, exact tagged lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.0/CHANGELOG.md#L26-L40)
 - [JavaScript syntax and opt-in setting, exact tagged lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.5.0/README.md#L103-L119)
 - [GitHub release v6.5.0](https://github.com/adorsys/keycloak-config-cli/releases/tag/v6.5.0)
+- [Keycloak Server Administration Guide: Client Policies](https://www.keycloak.org/docs/latest/server_admin/#_client_policies)
 
 ## Upgrade safely
 
