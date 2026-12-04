@@ -42,6 +42,16 @@ after the website article is live.
 Which resource families do you keep on `no-delete`, and what evidence do you
 require before enabling full management?
 
+## Medium adaptation
+
+After the canonical website article is live and its maintainer review passes,
+import the complete article into Medium and configure the clean canonical URL
+above. Preserve the keycloak-config-cli 6.6.0 and Keycloak 26.8.1 scope, the
+non-retroactive group-transition observation, the exact managed and
+remote-state source links, and Keycloak's official export limitations. Do not
+turn the executed group transition into a guarantee for another resource
+family, topology, or version.
+
 ## GitHub publication checklist
 
 - [ ] Maintainer technical review is complete.
