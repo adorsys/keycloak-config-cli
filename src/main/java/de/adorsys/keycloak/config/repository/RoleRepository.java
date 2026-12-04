@@ -130,12 +130,16 @@ public class RoleRepository {
                 .orElse(null);
     }
 
+    /**
+     * Reads the clients page by page: listing every client of the realm in one request can run past the Keycloak
+     * transaction timeout in realms with many clients.
+     */
     public Map<String, List<RoleRepresentation>> getClientRoles(String realmName) {
-        return realmRepository.getResource(realmName).clients().findAll().stream()
+        ClientsResource clientsResource = realmRepository.getResource(realmName).clients();
+        return clientRepository.getAll(realmName).stream()
                 .collect(Collectors.toMap(
                         ClientRepresentation::getClientId,
-                        client -> realmRepository.getResource(realmName).clients()
-                                .get(client.getId()).roles().list()
+                        client -> clientsResource.get(client.getId()).roles().list()
                 ));
     }
 
