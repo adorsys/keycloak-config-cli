@@ -56,8 +56,9 @@ is configured. Until then, no client event is sent.
   article helped a reader complete a task.
 - Recruit discussion participation with specific technical questions; the
   baseline has six Discussions and no comments.
-- Add a transcript and publish the demo to YouTube only after review, then add
-  YouTube retention and referral evidence to the monthly report.
+- Complete maintainer review of the prepared transcript, captions, and
+  distribution package; publish the demo to YouTube only after that review,
+  then add YouTube retention and referral evidence to the monthly report.
 
 ## Editorial adjustment
 

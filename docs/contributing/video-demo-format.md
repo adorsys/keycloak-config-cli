@@ -47,9 +47,46 @@ source so text, timing, and versions are reviewable. It points viewers to the
 verified Quick Start rather than claiming the animation itself executed kccli.
 
 <video controls preload="metadata" width="100%" data-analytics-label="kccli_quick_start_demo">
-  <source src="../static/videos/kccli-quick-start-demo.mp4" type="video/mp4">
+  <source src="../../static/videos/kccli-quick-start-demo.mp4" type="video/mp4">
+  <track
+    kind="captions"
+    src="../../static/videos/kccli-quick-start-demo.vtt"
+    srclang="en"
+    label="English"
+    default>
   Your browser does not support embedded MP4 video.
 </video>
+
+### Transcript
+
+**0:00–0:05 — Outcome.** keycloak-config-cli: Keycloak configuration as code
+in 45 seconds. A small, repeatable workflow—with verification.
+
+**0:05–0:13 — Review.** Review `realm.yaml` in Git. The example declares the
+`customer-portal` realm, `customer-web` client, and `customer-support` role.
+
+**0:13–0:27 — Apply.** Run the pinned
+`adorsys/keycloak-config-cli:6.6.0-26.8.1` image with `realm.yaml` mounted
+read-only.
+
+**0:27–0:39 — Verify.** Re-run the import and verify independently: the second
+import succeeds, the Admin API confirms the realm, client, and role, and a
+failed import stops the pipeline.
+
+**0:39–0:45 — Next step.** Copy the verified example from the
+[Quick Start](../quick-start.md). Exact versions, reviewable state, and
+independent checks.
+
+The captions are stored in the committed
+[`kccli-quick-start-demo.vtt`](../static/videos/kccli-quick-start-demo.vtt)
+file. The animation summarizes the separately verified Quick Start; it is not
+recorded evidence that the commands executed inside the video.
+
+The review-ready YouTube title, description, limitations, links, and social
+copy are maintained in
+`docs/contributing/distribution/kccli-quick-start-demo.md`. Distribution drafts
+are intentionally excluded from the public site until their external channel
+gate passes.
 
 ## YouTube description template
 

@@ -37,7 +37,7 @@ description: Current state, owner, evidence gate, and next action for every plan
 | kccli versus Terraform | Published | Official provider and immutable kccli sources | Monitor provider compatibility |
 | Reproducible benchmark | Published | Raw CSV, digests, fixture, verification, limits | Add representative dimensions |
 | kccli Dispatch — December 2026 | Published | Claims linked to merged evidence | Prepare January edition |
-| Quick Start technical demo | Published on website | Reviewable render source and pinned versions | Add transcript before YouTube upload |
+| Quick Start technical demo | Published on website; YouTube package prepared | Captions, transcript, render source, pinned versions, and scoped description | Maintainer review; upload and verify on YouTube |
 | User case study | Evidence intake | Real participant volunteered; publication consent not granted | Collect sanitized version, deployment, verification, and limitation evidence |
 
 Update this board in the same change that moves an article between states.

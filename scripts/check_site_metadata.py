@@ -7,6 +7,7 @@ import argparse
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 
 class MetadataParser(HTMLParser):
@@ -16,9 +17,12 @@ class MetadataParser(HTMLParser):
         self.description: str | None = None
         self.og_title: str | None = None
         self.og_description: str | None = None
+        self.media_sources: list[tuple[str, str]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
+        if tag in {"source", "track"} and values.get("src"):
+            self.media_sources.append((tag, values["src"]))
         if tag == "link" and values.get("rel") == "canonical":
             self.canonical = values.get("href")
         if tag != "meta":
@@ -44,7 +48,9 @@ def main() -> int:
     errors: list[str] = []
     canonicals: list[str] = []
     fallback_pages: list[Path] = []
+    checked_media_sources = 0
     pages = sorted(args.site_dir.rglob("*.html"))
+    site_root = args.site_dir.resolve()
 
     for page in pages:
         if page.name == "404.html":
@@ -64,6 +70,19 @@ def main() -> int:
             canonicals.append(parser.canonical)
         if parser.description == args.site_description:
             fallback_pages.append(page)
+        for tag, source in parser.media_sources:
+            parsed = urlsplit(source)
+            if parsed.scheme or parsed.netloc or parsed.path.startswith("/"):
+                continue
+            checked_media_sources += 1
+            target = (page.parent / unquote(parsed.path)).resolve()
+            try:
+                target.relative_to(site_root)
+            except ValueError:
+                errors.append(f"{page}: {tag} source escapes site directory: {source}")
+                continue
+            if not target.is_file():
+                errors.append(f"{page}: missing local {tag} source: {source}")
 
     duplicates = [url for url, count in Counter(canonicals).items() if count > 1]
     for url in duplicates:
@@ -84,7 +103,8 @@ def main() -> int:
 
     print(
         f"Site metadata valid: {len(pages) - 1} indexable pages, "
-        f"{len(fallback_pages)} using the tracked fallback description ceiling."
+        f"{len(fallback_pages)} using the tracked fallback description ceiling, "
+        f"{checked_media_sources} local media sources resolved."
     )
     return 0
 
