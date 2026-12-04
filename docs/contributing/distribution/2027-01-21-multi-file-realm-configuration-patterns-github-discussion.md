@@ -27,6 +27,15 @@ is live.
 How do you divide realm configuration without hiding dependencies between
 clients, roles, groups, scopes, and flows?
 
+## Medium adaptation
+
+After the canonical website article is live and its maintainer review passes,
+import the complete article into Medium and configure the clean canonical URL
+above. Preserve the v6.6.0 import-pattern and managed-resource links, the
+statement that discovery patterns do not prove arbitrary merge order, and the
+single-owner guidance. Do not add ordering or merge guarantees that the pinned
+contract does not provide.
+
 ## GitHub publication checklist
 
 - [ ] Maintainer review is complete.

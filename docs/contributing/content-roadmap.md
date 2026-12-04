@@ -24,6 +24,8 @@ Last updated: December 4, 2026.
   tagged or commit-pinned kccli evidence in every article.
 - [x] Enforce a distribution package with the exact canonical site URL for
   every article.
+- [x] Enforce explicit Medium syndication instructions in every article's
+  distribution package.
 
 ## Documentation coverage
 

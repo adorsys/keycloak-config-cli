@@ -30,6 +30,15 @@ is live.
 What evidence does your team require before approving a Keycloak and
 keycloak-config-cli version pair?
 
+## Medium adaptation
+
+After the canonical website article is live and its maintainer review passes,
+import the complete article into Medium and configure the clean canonical URL
+above. Preserve the exact v6.6.0 CI-matrix and image-tag links, the official
+Keycloak Upgrading Guide, and the limitation that the project matrix is not
+certification for every extension, realm, database, or topology. Do not claim
+compatibility beyond the tested version pair and reproduced application paths.
+
 ## GitHub publication checklist
 
 - [ ] Maintainer compatibility review is complete.
