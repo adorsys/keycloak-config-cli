@@ -72,6 +72,8 @@ class UserImportServiceClientRolesTest {
     private final GroupRepository groupRepository = mock(GroupRepository.class);
     private final ClientRepository clientRepository = mock(ClientRepository.class);
     private final ImportConfigProperties importConfigProperties = mock(ImportConfigProperties.class);
+    private final ImportConfigProperties.ImportBehaviorsProperties behaviors =
+            mock(ImportConfigProperties.ImportBehaviorsProperties.class);
 
     private UserImportService service;
 
@@ -79,6 +81,8 @@ class UserImportServiceClientRolesTest {
     void setUp() {
         service = new UserImportService(
                 realmRepository, userRepository, roleRepository, groupRepository, clientRepository, importConfigProperties);
+
+        when(importConfigProperties.getBehaviors()).thenReturn(behaviors);
 
         RealmRepresentation realm = new RealmRepresentation();
         realm.setRegistrationEmailAsUsername(false);
