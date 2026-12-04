@@ -1,3 +1,7 @@
+---
+description: Exact Keycloak versions exercised by keycloak-config-cli CI and the scope of those compatibility claims.
+---
+
 # Tested Keycloak versions
 
 Compatibility claims on this site follow the versions exercised by the current

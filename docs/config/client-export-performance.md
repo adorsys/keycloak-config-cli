@@ -1,3 +1,7 @@
+---
+description: Diagnose and reduce keycloak-config-cli import delays in realms containing thousands of clients.
+---
+
 # Client Export Performance with Many Clients
 
 When running `keycloak-config-cli` against a Keycloak realm containing thousands of clients (e.g., dynamically generated or self-registered clients), the configuration update process can become extremely slow (taking 5+ minutes) or fail entirely due to timeouts. Understanding why this happens and how to structure your imports is essential for maintaining fast and reliable deployments.

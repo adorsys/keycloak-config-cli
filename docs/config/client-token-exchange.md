@@ -1,3 +1,7 @@
+---
+description: Configure Keycloak OAuth 2.0 token exchange permissions and clients with keycloak-config-cli.
+---
+
 # Client Token Exchange Configuration
 
 Keycloak supports OAuth 2.0 Token Exchange (RFC 8693), which allows clients to exchange one token for another. This is essential for microservices architectures, delegation scenarios, and service-to-service authentication. Understanding how to configure token exchange on clients through keycloak-config-cli is crucial for implementing secure token-based communication patterns.

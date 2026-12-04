@@ -1,3 +1,7 @@
+---
+description: Control whether user updates preserve, replace, or remove existing Keycloak group memberships.
+---
+
 # User Group Update Behavior
 
 When updating user configurations in keycloak-config-cli, omitting the `groups` field can unexpectedly remove the user's existing group memberships. Understanding how keycloak-config-cli handles user updates and group assignments is essential for maintaining user group memberships across configuration imports.

@@ -1,3 +1,7 @@
+---
+description: Skip Keycloak server metadata lookup when authenticating through a non-master realm.
+---
+
 # Skip Server Info
 
 This section covers the `--keycloak.skip-server-info` configuration option for keycloak-config-cli.

@@ -64,6 +64,8 @@ actually happened. Prepared drafts are not marked as externally published.
   December 17, 2026.
 - [x] Execute and record the pinned `full`/`no-delete` group transition against
   Keycloak 26.8.1.
+- [x] Complete the independent technical and security evidence review recorded
+  in [Scheduled Article Review Status](article-review-status.md).
 - [ ] Complete maintainer technical review and remove `draft: true`.
 - [ ] Publish the canonical website article on December 17, 2026.
 - [ ] Verify the production URL and then publish the GitHub Discussion.
@@ -74,6 +76,7 @@ actually happened. Prepared drafts are not marked as externally published.
   pinned kccli evidence and exact Keycloak, Docker, and Kubernetes references.
 - [x] Prepare its conventionally named Medium adaptation.
 - [x] Schedule its guarded website and Medium launch for January 7, 2027.
+- [x] Complete the independent technical and security evidence review.
 - [ ] Complete maintainer and security review for the secrets article.
 - [ ] Publish “Supplying secrets without committing them” on January 7, 2027.
 - [x] Schedule the guarded January 21, February 4, and February 18 launches.
@@ -99,7 +102,7 @@ actually happened. Prepared drafts are not marked as externally published.
 - [x] Schedule the monthly documentation and article health audit.
 - [x] Respond to the first detected upstream drift by documenting the explicit
   organization-invitation operation and extending property coverage checks.
-- [ ] Replace the remaining 62 generic page descriptions with accurate,
+- [x] Replace the remaining 62 generic page descriptions with accurate,
   page-specific summaries and lower the CI ceiling to zero.
 - [ ] Configure the production Google Analytics measurement ID without
   committing it to the repository.

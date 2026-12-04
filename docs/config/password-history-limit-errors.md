@@ -1,3 +1,7 @@
+---
+description: Prevent repeat imports from failing against Keycloak password-history policies.
+---
+
 # Password History Limit Errors
 
 When repeatedly importing user configurations with password credentials, Keycloak's password history policy can cause imports to fail once the history limit is reached. Understanding how password history works and how to configure credentials properly in keycloak-config-cli is essential for reliable, repeatable imports.

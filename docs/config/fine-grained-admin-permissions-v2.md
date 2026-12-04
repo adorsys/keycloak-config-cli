@@ -1,3 +1,7 @@
+---
+description: Configure Keycloak Fine-Grained Admin Permissions V2 resources, policies, and permissions.
+---
+
 # Fine-Grained Admin Permissions (FGAP) V2
 
 Keycloak 26.2 introduced Fine-Grained Admin Permissions V2 (FGAP V2). It

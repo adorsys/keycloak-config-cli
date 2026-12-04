@@ -1,3 +1,7 @@
+---
+description: Import Keycloak authenticator configuration and authentication-flow settings with keycloak-config-cli.
+---
+
 ## AuthenticatorConfig
 ### Introduction
 AuthenticatorConfig is a powerful feature in Keycloak that allows you to customize authentication flows by configuring specific authenticators. This documentation will guide you through using AuthenticatorConfig with the Keycloak Config CLI tool.

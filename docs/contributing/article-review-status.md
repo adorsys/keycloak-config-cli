@@ -1,0 +1,62 @@
+---
+title: Scheduled Article Review Status
+description: Technical, security, and maintainer review status for scheduled keycloak-config-cli articles.
+---
+
+# Scheduled article review status
+
+This record separates evidence checks that can be reproduced from the human
+maintainer approval required to publish. A future publication is not marked as
+complete before its scheduled date.
+
+## Review completed on December 4, 2026
+
+The five scheduled drafts were checked for:
+
+- immutable keycloak-config-cli v6.6.0 links and version-scoped claims;
+- direct official Keycloak documentation links for server and Admin REST API
+  behavior;
+- exact image tags and locally available image digests where an article names
+  them;
+- explicit warnings around deletion, credentials, untrusted pull requests,
+  backups, and unsupported dry-run assumptions;
+- valid internal links, front matter, and strict MkDocs rendering; and
+- separation between tested project compatibility and environment-specific
+  production guarantees.
+
+The locally available images matched the digests recorded by the managed
+deletion validation:
+
+- `adorsys/keycloak-config-cli:6.6.0-26.8.1` —
+  `sha256:1fafe0823820981c5d33d0e7682a27a817f4a178ab6933387a5c2fca366f92f2`
+- `quay.io/keycloak/keycloak:26.8.1` —
+  `sha256:3f3c5f8e03c614774b4bd9173b88391fefa4153bfc010d8012d59ad825377332`
+
+The current official Keycloak import/export guide still documents that realm
+exports omit events, persisted sessions, workflow state, and revoked tokens,
+and that a consistent export requires stopped nodes. The current official
+Docker Compose and Kubernetes documentation still supports the secrets
+security statements used in the secrets article.
+
+## Gate status
+
+| Article | Independent technical review | Independent security review | Human maintainer approval | Publication |
+| --- | --- | --- | --- | --- |
+| Safe managed-resource deletion | Passed | Passed | Required | Scheduled for 2026-12-17 |
+| Supplying secrets without committing them | Passed | Passed | Required | Scheduled for 2027-01-07 |
+| Multi-file realm configuration patterns | Passed | Not security-specific | Required | Scheduled for 2027-01-21 |
+| CI validation for realm configuration | Passed | Passed | Required | Scheduled for 2027-02-04 |
+| Compatibility testing before a Keycloak upgrade | Passed | Not security-specific | Required | Scheduled for 2027-02-18 |
+
+Review reminders run before each publication date. The publication automation
+must leave `draft: true` in place and notify the owner if human approval or any
+evidence check is missing.
+
+## Primary references
+
+- [Keycloak importing and exporting realms](https://www.keycloak.org/server/importExport)
+- [Keycloak Admin REST API](https://www.keycloak.org/docs-api/latest/rest-api/)
+- [Keycloak Upgrading Guide](https://www.keycloak.org/docs/latest/upgrading/index.html)
+- [Docker Compose secrets](https://docs.docker.com/compose/how-tos/use-secrets/)
+- [Kubernetes Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)
+- [keycloak-config-cli v6.6.0 source](https://github.com/adorsys/keycloak-config-cli/tree/v6.6.0)

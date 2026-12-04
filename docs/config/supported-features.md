@@ -1,3 +1,7 @@
+---
+description: Inventory Keycloak realm resources and behaviors supported by keycloak-config-cli imports.
+---
+
 # Supported Features
 
 This section provides a comprehensive overview of all features supported by keycloak-config-cli.

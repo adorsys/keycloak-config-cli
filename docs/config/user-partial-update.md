@@ -1,3 +1,7 @@
+---
+description: Selectively update Keycloak user roles and groups while leaving federated attributes unchanged.
+---
+
 # User Partial Update
 
 When using User Federation (LDAP), user attributes like username and email are typically managed by the external system. However, you may still want to manage realm roles, client roles, and groups via keycloak-config-cli. The user partial update feature allows you to specify which user properties should be ignored during updates, enabling you to selectively manage only the aspects of users that you control.

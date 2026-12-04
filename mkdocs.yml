@@ -8,6 +8,9 @@ repo_url: https://github.com/adorsys/keycloak-config-cli
 repo_name: adorsys/keycloak-config-cli
 edit_uri: ""
 
+hooks:
+  - scripts/mkdocs_hooks.py
+
 
 docs_dir: docs
 exclude_docs: |
@@ -210,6 +213,7 @@ nav:
       - Writing Articles: contributing/writing-articles.md
       - Content Roadmap: contributing/content-roadmap.md
       - Publishing Calendar: contributing/publishing-calendar.md
+      - Article Review Status: contributing/article-review-status.md
       - Content Performance: contributing/content-performance.md
       - Validation Records:
           - Managed-resource deletion (2026-12-03): contributing/validation/2026-12-03-managed-resource-deletion.md

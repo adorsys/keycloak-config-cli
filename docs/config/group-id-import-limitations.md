@@ -1,3 +1,7 @@
+---
+description: Understand Keycloak API limitations when importing groups with predefined identifiers.
+---
+
 # Group ID Import Limitations
 
 When importing realm configurations that contain groups with predefined IDs, keycloak-config-cli may encounter API limitations that prevent successful imports.

@@ -1,3 +1,7 @@
+---
+description: End-to-end Keycloak organization configuration examples for multi-tenant realms.
+---
+
 # Organization Examples
 
 This section provides complete scenarios with examples and screenshots demonstrating organization setup and management.

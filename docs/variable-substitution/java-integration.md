@@ -1,3 +1,7 @@
+---
+description: Resolve Java constants and runtime version values during keycloak-config-cli variable substitution.
+---
+
 # Java Integration
 
 Java integration in variable substitution allows you to access Java constants and version information, enabling dynamic configuration based on Java runtime environment and standard library values.

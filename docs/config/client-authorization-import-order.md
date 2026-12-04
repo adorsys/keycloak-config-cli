@@ -1,3 +1,7 @@
+---
+description: Order client authorization resources, scopes, groups, and policies to avoid failed Keycloak imports.
+---
+
 # Client Authorization Import Order
 
 When importing Keycloak client authorization settings, the order in which resources, scopes, and policies are created matters. Prior to version 6.4.1, scopes needed to be created before resources could bind to them, and groups needed to exist before group policies could reference them. Understanding the correct import order prevents HTTP 403 errors and ensures proper authorization configuration.

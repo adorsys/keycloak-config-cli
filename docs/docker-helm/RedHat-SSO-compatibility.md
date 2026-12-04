@@ -1,3 +1,7 @@
+---
+description: Compatibility considerations for running keycloak-config-cli against Red Hat Single Sign-On deployments.
+---
+
 # Red Hat SSO Compatibility
 
 This section covers compatibility considerations when using keycloak-config-cli with Red Hat Single Sign-On (SSO) systems.

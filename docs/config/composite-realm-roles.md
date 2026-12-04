@@ -1,3 +1,7 @@
+---
+description: Add, update, and clear realm and client roles within Keycloak composite roles.
+---
+
 # Composite Realm Roles Configuration
 
 When managing composite roles in Keycloak, they allow a role to contain other realm or client-level roles. A common requirement is dynamically adding and removing roles from a composition. 

@@ -1,3 +1,7 @@
+---
+description: Substitute environment-provided values into JSON arrays in keycloak-config-cli realm files.
+---
+
 ## Environment Variable Substitution for JSON Arrays
 This document provides a step-by-step guide on importing environment variables into JSON arrays using the Keycloak Config CLI.
 

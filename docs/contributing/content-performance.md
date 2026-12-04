@@ -105,7 +105,7 @@ and
 The December 3 baseline contained 91 indexable HTML pages: every page had a
 canonical URL, description, and social metadata, while 73 used the generic
 site description. Phase 5 replaced that fallback on 11 high-value landing
-pages and added a CI ceiling of 62, so new content cannot increase the generic
+pages and lowered the CI ceiling to zero, so no indexable page can use the generic
 description count. Continue lowering the ceiling as accurate page-specific
 descriptions are added. The site also publishes RSS and an automatically
 generated sitemap.

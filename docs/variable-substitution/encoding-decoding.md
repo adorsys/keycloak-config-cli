@@ -1,3 +1,7 @@
+---
+description: Encode and decode Base64 and URL values during keycloak-config-cli variable substitution.
+---
+
 # Encoding & Decoding
 
 Encoding and decoding operations in variable substitution allow you to transform data between different formats, including Base64 encoding/decoding and URL encoding/decoding.

@@ -1,3 +1,7 @@
+---
+description: Avoid duplicate or failed Keycloak group imports caused by case-sensitive group names.
+---
+
 # Group Case Sensitivity Issues
 
 Keycloak treats group names as case-sensitive, which can lead to unexpected behavior when managing groups through keycloak-config-cli. Understanding how case sensitivity affects group operations is essential for avoiding duplicate groups, failed imports, and inconsistent group hierarchies.

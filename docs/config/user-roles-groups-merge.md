@@ -1,3 +1,7 @@
+---
+description: Merge new Keycloak user roles and groups without removing existing assignments.
+---
+
 # User Roles and Groups Merge Behavior
 
 By default, keycloak-config-cli replaces user roles and groups entirely when updating users. However, with the merge configuration option, you can add new roles and groups without removing existing ones. Understanding the merge behavior is essential for managing user permissions incrementally across multiple configuration imports.

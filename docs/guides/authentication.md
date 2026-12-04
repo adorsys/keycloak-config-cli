@@ -1,3 +1,7 @@
+---
+description: Authenticate keycloak-config-cli to the Admin REST API with least-privilege service credentials.
+---
+
 # Authenticate to Keycloak
 
 keycloak-config-cli needs an access token that can perform every Admin REST

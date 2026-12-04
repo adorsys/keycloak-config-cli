@@ -1,3 +1,7 @@
+---
+description: Use remote state to track managed configuration and limit unintended Keycloak changes.
+---
+
 # Remote State Management
 
 Remote state management ensures that configurations are tracked and only modified when necessary, enabling safe and controlled updates to Keycloak configurations without altering unmanaged resources.

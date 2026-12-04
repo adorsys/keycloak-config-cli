@@ -1,3 +1,7 @@
+---
+description: Migrate an existing Keycloak realm to configuration as code without exposing secrets or deleting resources.
+---
+
 # Migrate an existing realm to configuration as code
 
 This workflow minimizes the risk of accidentally deleting or exposing existing

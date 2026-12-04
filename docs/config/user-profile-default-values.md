@@ -1,3 +1,7 @@
+---
+description: Define default values for Keycloak user-profile attributes through realm configuration.
+---
+
 # User Profile Default Values
 
 Keycloak's User Profile feature allows you to define default values for user attributes. This is essential for ensuring consistent data, simplifying user registration, and providing fallback values for optional fields. Understanding how to configure default values through keycloak-config-cli helps maintain data integrity across your user base.

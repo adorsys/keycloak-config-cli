@@ -1,3 +1,7 @@
+---
+description: Reduce a Keycloak realm export to a smaller configuration by removing generated identifiers and fields.
+---
+
 ## Getting Minimal Import After Realm Export
 
 This script is designed to clean up a Keycloak realm configuration file (in JSON format) by removing unnecessary fields, including all `id` fields, from the configuration. It is useful for simplifying the export of Keycloak realm data, especially when certain details like IDs are not needed for sharing or backup purposes.

@@ -1,3 +1,7 @@
+---
+description: Review the keycloak-config-cli runtime defaults that documentation CI compares with the application source.
+---
+
 # Executable runtime defaults
 
 This is a reviewable snapshot of the defaults shipped in the current

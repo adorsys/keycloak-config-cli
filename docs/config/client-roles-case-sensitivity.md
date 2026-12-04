@@ -1,3 +1,7 @@
+---
+description: Manage case-sensitive Keycloak client role names consistently with keycloak-config-cli.
+---
+
 # Understanding Client Roles Case Sensitivity
 
 Keycloak treats client role names as case-sensitive, which is expected behavior in Keycloak's design. Understanding how case sensitivity works with client roles is essential for effective role management with keycloak-config-cli. This guide explains the behavior and provides best practices for consistent role management.

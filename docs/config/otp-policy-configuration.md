@@ -1,3 +1,7 @@
+---
+description: Configure Keycloak one-time-password policy fields reliably with keycloak-config-cli.
+---
+
 # OTP Policy Configuration
 
 When configuring One-Time Password (OTP) policies in Keycloak realms, users often encounter issues where certain OTP policy settings appear to be ignored during import. Understanding how to properly configure OTP policies in keycloak-config-cli is essential for ensuring multi-factor authentication works as expected.

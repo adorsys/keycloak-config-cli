@@ -1,3 +1,7 @@
+---
+description: Associate realm identity providers with Keycloak organizations and configure membership behavior.
+---
+
 # Organization identity-provider links
 
 keycloak-config-cli can associate an existing realm identity provider with an

@@ -1,3 +1,7 @@
+---
+description: Run keycloak-config-cli as a Docker container with mounted realm configuration and credentials.
+---
+
 # Docker Usage
 
 The `keycloak-config-cli` is published as a Docker container, making it easy to run securely and repeatably without requiring Java to be installed locally.

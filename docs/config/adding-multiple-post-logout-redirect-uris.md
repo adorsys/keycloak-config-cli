@@ -1,3 +1,7 @@
+---
+description: Configure multiple post-logout redirect URIs in a Keycloak client with the required separator syntax.
+---
+
 ## Adding Multiple `post.logout.redirect.uris` in Keycloak Configuration.
 
 To correctly import multiple `post.logout.redirect.uris`, you should use the `##` separators to concatenate URIs into a single string. Here's a step-by-step guide on how to do this:

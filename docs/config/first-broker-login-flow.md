@@ -1,3 +1,7 @@
+---
+description: Configure a realm-level custom first broker login flow for external identity providers.
+---
+
 # First Broker Login Flow Configuration
 
 Starting with Keycloak 24, you can configure a custom first broker login flow at the realm level. This allows you to define custom authentication behavior for users logging in through an external identity provider for the first time, before their accounts are linked to any existing Keycloak account.

@@ -1,3 +1,7 @@
+---
+description: Understand how managed imports preserve or delete Keycloak built-in client roles.
+---
+
 # Deleting Built-in Client Roles
 
 When working with Keycloak clients, certain built-in roles are automatically created by Keycloak for specific client types. Understanding how keycloak-config-cli handles these built-in roles is important to avoid unexpected behavior during configuration imports.

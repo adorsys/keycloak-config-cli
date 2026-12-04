@@ -1,3 +1,7 @@
+---
+description: Reference supported Keycloak organization fields, domains, attributes, members, and identity-provider links.
+---
+
 # Organization Configuration
 
 This section covers all available configuration fields and options for organizations in keycloak-config-cli.

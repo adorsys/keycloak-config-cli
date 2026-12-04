@@ -1,3 +1,7 @@
+---
+description: Reuse stable realm configuration across development, staging, and production with injected values.
+---
+
 # Manage multiple environments
 
 Keep stable realm structure in version control and inject only the values that

@@ -1,3 +1,7 @@
+---
+description: Reference import controls for file discovery, conflict handling, validation, and reconciliation behavior.
+---
+
 # Import Settings
 
 This section covers the various import settings and configuration options available in keycloak-config-cli.

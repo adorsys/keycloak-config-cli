@@ -1,3 +1,7 @@
+---
+description: Operate the finite keycloak-config-cli reconciliation process with safe retries and observable outcomes.
+---
+
 # Operate keycloak-config-cli safely
 
 keycloak-config-cli is a finite reconciliation process. A successful run exits;

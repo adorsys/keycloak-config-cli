@@ -1,3 +1,7 @@
+---
+description: Control which managed Keycloak resources may be reconciled or deleted during an import.
+---
+
 # Managed resources and deletion behavior
 
 keycloak-config-cli reconciles selected Keycloak resource families. For those

@@ -1,4 +1,6 @@
-
+---
+description: Configure IntelliJ IDEA to validate keycloak-config-cli JSON files against the project schema.
+---
 
 # Adding a JSON Schema Validator in IntelliJ
 

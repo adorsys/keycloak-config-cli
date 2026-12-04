@@ -1,3 +1,7 @@
+---
+description: Assign and reconcile users within Keycloak organizations across the membership lifecycle.
+---
+
 # Member Management
 
 This section covers managing users within organizations, including member assignment, roles, and membership lifecycle.

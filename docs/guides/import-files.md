@@ -1,3 +1,7 @@
+---
+description: Discover, order, and import JSON or YAML Keycloak realm configuration files.
+---
+
 # Discover and import configuration files
 
 keycloak-config-cli accepts JSON and YAML realm representations derived from the

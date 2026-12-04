@@ -1,3 +1,7 @@
+---
+description: Preserve Keycloak client profiles and policies correctly across multi-file configuration imports.
+---
+
 # Client Profiles and Client Policies Behavior
 
 When working with client profiles and client policies in keycloak-config-cli, it's important to understand how they behave during multi-file imports. This documentation explains the current behavior and how to avoid unintended erasure of client policies.

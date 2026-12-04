@@ -1,3 +1,7 @@
+---
+description: Diagnose Keycloak HTTP 400 errors caused by incompatible password-policy combinations.
+---
+
 # Password Policy Configuration Issues
 
 When configuring password policies in keycloak-config-cli, certain policy combinations can cause HTTP 400 Bad Request errors during import. This documentation explains the issue and provides workarounds.

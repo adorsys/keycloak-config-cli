@@ -1,3 +1,7 @@
+---
+description: Run keycloak-config-cli on Kubernetes as a finite Job, Helm hook, or controlled init step.
+---
+
 # Run keycloak-config-cli on Kubernetes
 
 Run keycloak-config-cli as a finite `Job`, Helm hook, or controlled init step.

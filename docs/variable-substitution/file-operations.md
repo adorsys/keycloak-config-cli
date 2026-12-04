@@ -1,3 +1,7 @@
+---
+description: Read files, properties, resource bundles, and XML values into Keycloak configuration variables.
+---
+
 # File Operations
 
 File operations in variable substitution allow you to read content from files, properties files, resource bundles, and XML documents to dynamically populate your Keycloak configuration.

@@ -1,3 +1,7 @@
+---
+description: Understand when and how keycloak-config-cli can update an existing Keycloak username.
+---
+
 # User Username Cannot Be Updated via Configuration
 
 Related issue: [#810](https://github.com/adorsys/keycloak-config-cli/issues/810)

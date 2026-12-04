@@ -1,3 +1,7 @@
+---
+description: Normalize a Keycloak realm export into a smaller configuration-as-code file based on version defaults.
+---
+
 # Normalize a Keycloak realm export
 
 Normalization helps convert a full Keycloak export into a smaller file suitable

@@ -1,3 +1,7 @@
+---
+description: Update selected parts of a Keycloak realm without changing unrelated configuration.
+---
+
 # Partial Imports
 
 When managing Keycloak configurations, you often need to update only specific parts of a realm without affecting other components. Understanding how to perform partial imports allows you to maintain modular, focused configuration files and avoid unintended changes to unrelated realm settings.

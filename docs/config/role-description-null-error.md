@@ -1,3 +1,7 @@
+---
+description: Diagnose role synchronization failures when Keycloak role descriptions are absent or null.
+---
+
 # Role Description Null Error on Import
 
 When importing realm configurations containing roles without descriptions, keycloak-config-cli may fail with a `NullPointerException` during the role synchronization process.

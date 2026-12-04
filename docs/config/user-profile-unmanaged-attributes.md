@@ -1,3 +1,7 @@
+---
+description: Manage custom Keycloak user attributes with the user-profile unmanaged-attribute policy.
+---
+
 # User Profile Unmanaged Attribute Policy
 
 When configuring Keycloak user profiles, the `unmanagedAttributePolicy` setting controls how the system handles user attributes that aren't explicitly defined in the user profile configuration. Understanding how to properly configure this policy is essential for managing custom user attributes and controlling attribute permissions.

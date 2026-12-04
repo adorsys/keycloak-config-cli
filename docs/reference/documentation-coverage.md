@@ -1,3 +1,7 @@
+---
+description: Map the supported keycloak-config-cli product surface to maintained guides and primary evidence.
+---
+
 # Documentation coverage
 
 This index maps the supported product surface to maintained site documentation

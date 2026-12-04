@@ -1,3 +1,7 @@
+---
+description: Diagnose local-user creation failures in Keycloak realms backed by LDAP federation.
+---
+
 # LDAP User Creation Conflicts
 
 When a Keycloak realm is configured with LDAP user federation, attempting to create local users directly through keycloak-config-cli or the Admin API often results in 400 Bad Request errors. Understanding the relationship between LDAP federation and local user management is essential for avoiding conflicts and properly managing users in LDAP-enabled realms.

@@ -1,3 +1,7 @@
+---
+description: Diagnose Keycloak user credential update failures, policy conflicts, and unsupported credential types.
+---
+
 # User Credential Update Errors
 
 When updating existing users with new credentials through keycloak-config-cli, various errors can occur depending on password policies, credential types, and update strategies. Understanding how credential updates work and common failure scenarios is essential for reliable user management.

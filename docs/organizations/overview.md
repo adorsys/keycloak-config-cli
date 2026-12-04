@@ -1,3 +1,7 @@
+---
+description: Understand Keycloak organization support, version requirements, and multi-tenant use cases.
+---
+
 # Organizations Overview
 
 Organizations provide multi-tenant capabilities for Keycloak, allowing you to group and manage users, clients, and identity providers within organizational boundaries.

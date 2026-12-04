@@ -1,3 +1,7 @@
+---
+description: Reproducible Docker evidence for managed-resource full and no-delete behavior against Keycloak 26.8.1.
+---
+
 # Managed-resource deletion validation — December 3, 2026
 
 This record supports the scheduled article
