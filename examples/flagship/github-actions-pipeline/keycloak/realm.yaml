@@ -1,0 +1,11 @@
+realm: pipeline-example
+enabled: true
+clients:
+  - clientId: pipeline-web
+    enabled: true
+    publicClient: true
+    redirectUris:
+      - https://pipeline.example.com/callback
+roles:
+  realm:
+    - name: pipeline-reader

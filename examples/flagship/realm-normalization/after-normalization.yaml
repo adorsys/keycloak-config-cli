@@ -1,0 +1,24 @@
+---
+id: "generated-id-do-not-keep"
+realm: "normalization-example"
+displayName: "Normalization Example"
+enabled: true
+requiredCredentials: []
+otpSupportedApplications: []
+webAuthnPolicySignatureAlgorithms: []
+webAuthnPolicyPasswordlessSignatureAlgorithms: []
+clients:
+  - clientId: "normalized-web"
+    redirectUris:
+      - "https://normalized.example.com/callback"
+    webOrigins: []
+    publicClient: true
+    attributes: {}
+    defaultClientScopes: []
+    optionalClientScopes: []
+    access: {}
+defaultDefaultClientScopes: []
+defaultOptionalClientScopes: []
+browserSecurityHeaders: {}
+eventsListeners: []
+attributes: {}

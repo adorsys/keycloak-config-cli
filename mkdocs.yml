@@ -64,7 +64,11 @@ plugins:
         - Compatibility
         - Configuration as Code
         - GitOps
+        - CI/CD
+        - GitHub Actions
         - Keycloak 26
+        - Migration
+        - Normalization
         - Release
         - Security
   - blog:
@@ -226,6 +230,7 @@ nav:
       - Content Performance: contributing/content-performance.md
       - Validation Records:
           - Managed-resource deletion (2026-12-03): contributing/validation/2026-12-03-managed-resource-deletion.md
+          - Flagship series (2026-12-04): contributing/validation/2026-12-04-flagship-series.md
   - Blog:
       - Blog: blog/index.md
       - Topics: blog/topics.md

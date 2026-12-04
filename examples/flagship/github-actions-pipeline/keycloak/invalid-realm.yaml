@@ -1,0 +1,4 @@
+realm: pipeline-example
+clients:
+  - clientId: invalid-client
+    protocol: deliberately-unsupported-protocol

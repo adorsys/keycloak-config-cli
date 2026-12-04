@@ -1,0 +1,20 @@
+realm: customer-portal
+enabled: true
+displayName: Customer Portal
+registrationAllowed: false
+loginWithEmailAllowed: true
+roles:
+  realm:
+    - name: customer-support
+      description: Support access managed through Git
+groups:
+  - name: customers
+clients:
+  - clientId: customer-web
+    enabled: true
+    publicClient: true
+    standardFlowEnabled: true
+    redirectUris:
+      - https://customer.example.com/callback
+    webOrigins:
+      - https://customer.example.com
