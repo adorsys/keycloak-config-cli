@@ -227,7 +227,10 @@ open, so preparation is not misreported as a customer story.
 **Status: 10/10 completed.** The recurring Dispatch preparation run remains
 active. The Slack format and workflow are established, but its posting
 automation is paused at the owner's direction as of December 4, 2026. Any
-future external posting still requires the human evidence/review gate.
+future external posting still requires the human evidence/review gate. The
+first demo also has source-controlled captions, a transcript, and a prepared
+YouTube/social distribution package; the YouTube upload remains subject to its
+maintainer review gate.
 
 ## Phase 10 — measurement
 

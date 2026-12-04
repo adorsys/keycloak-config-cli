@@ -13,6 +13,7 @@ extensions = ["md"]
 exclude_all_private = true
 exclude_loopback = true
 exclude = [
+  "^file://.*/static/videos/kccli-quick-start-demo\\.(mp4|vtt)$",
   "^https://github\\.com/adorsys/keycloak-config-cli/issues/new$",
   "^https://cloud-native\\.slack\\.com/",
   "^https://docs\\.redhat\\.com/",
