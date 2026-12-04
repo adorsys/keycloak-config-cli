@@ -22,6 +22,12 @@ website article.
 | 2027-01-21 | Multi-file realm configuration patterns | Maintainer reviewer | Website + Discussion | Prepared and scheduled |
 | 2027-02-04 | CI validation for realm configuration | Maintainer reviewer | Website + Medium | Prepared and scheduled |
 | 2027-02-18 | Compatibility testing before a Keycloak upgrade | Maintainer reviewer | Website + Discussion | Prepared and scheduled |
+| 2027-03-04 | Managed resources versus remote state | Maintainer reviewer | Website + package | Prepared and scheduled |
+| 2027-03-18 | Safe HTTP and realm logging | Security reviewer | Website + package | Prepared and scheduled |
+| 2027-04-01 | keycloak-config-cli Kubernetes Job | Maintainer reviewer | Website + package | Prepared and scheduled |
+| 2027-04-15 | keycloak-config-cli Helm integration | Maintainer reviewer | Website + package | Prepared and scheduled |
+| 2027-05-06 | Large-realm performance | Performance reviewer | Website + package | Prepared and scheduled |
+| 2027-05-20 | Import troubleshooting methodology | Maintainer reviewer | Website + package | Prepared and scheduled |
 
 ## Recurring cadence
 

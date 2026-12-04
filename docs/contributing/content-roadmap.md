@@ -156,6 +156,10 @@ actually happened. Prepared drafts are not marked as externally published.
 
 **Status: 0/8 completed.**
 
+**Preparation status: 8/8 article and distribution packages prepared.** The
+publication checkboxes remain open until each scheduled website deployment is
+live and verified.
+
 ## Phase 7 — Keycloak feature series
 
 - [ ] Publish Organizations.

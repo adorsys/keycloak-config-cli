@@ -60,6 +60,22 @@ The strict site build and metadata gate passed with all three articles. The
 shared [flagship validation record](validation/2026-12-04-flagship-series.md)
 contains the version scope, observations, and normalization baseline mapping.
 
+## Production operations series prepared on December 4, 2026
+
+| Article | Technical review | Security review | Publication |
+| --- | --- | --- | --- |
+| Managed resources versus remote state | Passed against v6.6.0 contract and deletion evidence | Passed | Scheduled for 2027-03-04 |
+| Safe HTTP and realm logging | Passed against executable log groups | Passed | Scheduled for 2027-03-18 |
+| Kubernetes Job deployment | Passed against v6.6.0 template and Kubernetes docs | Passed | Scheduled for 2027-04-01 |
+| Helm integration | Passed against v6.6.0 chart templates and Helm hook docs | Passed | Scheduled for 2027-04-15 |
+| Large-realm performance | Passed; no universal benchmark claim made | Not security-specific | Scheduled for 2027-05-06 |
+| Import troubleshooting methodology | Passed against pinned import and logging contracts | Passed | Scheduled for 2027-05-20 |
+
+These are documentation and claim-scope reviews. They do not claim that every
+example was executed in the reader's cluster or topology. Publication
+automations must retain `draft: true` and notify the owner if the scheduled
+review reminder has not recorded approval.
+
 Review reminders run before each publication date. The publication automation
 must leave `draft: true` in place and notify the owner if human approval or any
 evidence check is missing.
