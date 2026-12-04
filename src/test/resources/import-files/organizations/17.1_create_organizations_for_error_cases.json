@@ -1,0 +1,37 @@
+{
+  "realm": "org-errors-test",
+  "enabled": true,
+  "organizationsEnabled": true,
+  "users": [
+    {
+      "username": "member",
+      "email": "member@first.example",
+      "enabled": true
+    }
+  ],
+  "organizations": [
+    {
+      "alias": "first",
+      "name": "First",
+      "domains": [
+        {
+          "name": "first.example"
+        }
+      ],
+      "members": [
+        {
+          "username": "member"
+        }
+      ]
+    },
+    {
+      "alias": "other",
+      "name": "Other",
+      "domains": [
+        {
+          "name": "other.example"
+        }
+      ]
+    }
+  ]
+}

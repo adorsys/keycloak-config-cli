@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.service;
 
 import de.adorsys.keycloak.config.condition.ConditionalOnKeycloakVersion26OrNewer;
+import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
@@ -42,6 +43,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,9 +51,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import jakarta.ws.rs.BadRequestException;
-import jakarta.ws.rs.NotFoundException;
 
 import static de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportManagedProperties.ImportManagedPropertiesValues;
 
@@ -91,14 +90,24 @@ public class OrganizationImportService {
 
         String realmName = realmImport.getRealm();
 
-        try {
-            createOrUpdateOrDeleteOrganizations(realmName, organizations);
-        } catch (RuntimeException e) {
-            logger.warn(
-                    "Failed to import organizations for realm '{}'. Error: {}",
-                    realmName,
-                    e.getMessage()
-            );
+        validateAliases(realmName, organizations);
+        createOrUpdateOrDeleteOrganizations(realmName, organizations);
+    }
+
+    // Organizations are matched by alias, so an import without a unique alias for each organization cannot be applied
+    private static void validateAliases(String realmName, List<OrganizationImport> organizations) {
+        Set<String> aliases = new HashSet<>();
+        for (OrganizationImport organizationImport : organizations) {
+            String alias = organizationImport.organization().getAlias();
+            if (alias == null || alias.isBlank()) {
+                throw new ImportProcessingException(
+                        "Cannot import organization '%s' in realm '%s': alias is missing",
+                        organizationImport.organization().getName(), realmName);
+            }
+            if (!aliases.add(alias)) {
+                throw new ImportProcessingException(
+                        "Cannot import organizations in realm '%s': alias '%s' is declared more than once", realmName, alias);
+            }
         }
     }
 
@@ -347,12 +356,7 @@ public class OrganizationImportService {
         Set<String> existingAliases = getExistingIdentityProviderAliases(realmName, orgId);
         for (String idpAlias : configuredAliases) {
             if (!existingAliases.contains(idpAlias)) {
-                try {
-                    organizationRepository.addIdentityProvider(realmName, orgId, idpAlias);
-                } catch (NotFoundException | BadRequestException e) {
-                    logger.warn("Failed to associate identity provider '{}' with organization '{}': {}",
-                            idpAlias, organization.getAlias(), e.getMessage());
-                }
+                organizationRepository.addIdentityProvider(realmName, orgId, idpAlias);
             }
         }
     }
@@ -367,12 +371,7 @@ public class OrganizationImportService {
         Set<String> configuredAliases = getConfiguredIdentityProviderAliases(organization);
         for (String existingAlias : getExistingIdentityProviderAliases(realmName, orgId)) {
             if (!configuredAliases.contains(existingAlias)) {
-                try {
-                    organizationRepository.removeIdentityProvider(realmName, orgId, existingAlias);
-                } catch (NotFoundException | BadRequestException e) {
-                    logger.warn("Failed to remove identity provider '{}' from organization '{}': {}",
-                            existingAlias, organization.getAlias(), e.getMessage());
-                }
+                organizationRepository.removeIdentityProvider(realmName, orgId, existingAlias);
             }
         }
     }
@@ -474,14 +473,9 @@ public class OrganizationImportService {
                 for (MemberRepresentation existing : existingMembers) {
                     if (existing == null || existing.getUsername() == null) continue;
 
-                    try {
-                        Optional<UserRepresentation> maybeUser = userRepository.search(realmName, existing.getUsername());
-                        if (maybeUser.isPresent() && maybeUser.get().getId() != null) {
-                            organizationRepository.removeMember(realmName, orgId, maybeUser.get().getId());
-                        }
-                    } catch (NotFoundException | BadRequestException e) {
-                        logger.warn("Failed to remove user '{}' from organization '{}': {}",
-                                existing.getUsername(), organization.getAlias(), e.getMessage());
+                    Optional<UserRepresentation> maybeUser = userRepository.search(realmName, existing.getUsername());
+                    if (maybeUser.isPresent() && maybeUser.get().getId() != null) {
+                        organizationRepository.removeMember(realmName, orgId, maybeUser.get().getId());
                     }
                 }
             }
@@ -493,21 +487,13 @@ public class OrganizationImportService {
 
             String username = member.getUsername();
 
-            try {
-                Optional<UserRepresentation> maybeUser = userRepository.search(realmName, username);
-                if (maybeUser.isEmpty()) {
-                    logger.warn("Cannot add user '{}' to organization '{}': user not found in realm '{}'",
-                            username, organization.getAlias(), realmName);
-                    continue;
-                }
+            if (existingUsernames.contains(username)) continue;
 
-                if (!existingUsernames.contains(username)) {
-                    organizationRepository.addMember(realmName, orgId, maybeUser.get().getId());
-                }
-            } catch (NotFoundException | BadRequestException e) {
-                logger.warn("Failed to add user '{}' to organization '{}': {}",
-                        username, organization.getAlias(), e.getMessage());
-            }
+            UserRepresentation user = userRepository.search(realmName, username)
+                    .orElseThrow(() -> new ImportProcessingException(
+                            "Cannot add user '%s' to organization '%s' in realm '%s': user not found",
+                            username, organization.getAlias(), realmName));
+            organizationRepository.addMember(realmName, orgId, user.getId());
         }
 
         if (importConfigProperties.getManaged().getOrganization() == ImportManagedPropertiesValues.FULL) {
@@ -520,14 +506,9 @@ public class OrganizationImportService {
                 if (existing == null || existing.getUsername() == null) continue;
 
                 if (!configuredUsernames.contains(existing.getUsername())) {
-                    try {
-                        Optional<UserRepresentation> maybeUser = userRepository.search(realmName, existing.getUsername());
-                        if (maybeUser.isPresent() && maybeUser.get().getId() != null) {
-                            organizationRepository.removeMember(realmName, orgId, maybeUser.get().getId());
-                        }
-                    } catch (NotFoundException | BadRequestException e) {
-                        logger.warn("Failed to remove user '{}' from organization '{}': {}",
-                                existing.getUsername(), organization.getAlias(), e.getMessage());
+                    Optional<UserRepresentation> maybeUser = userRepository.search(realmName, existing.getUsername());
+                    if (maybeUser.isPresent() && maybeUser.get().getId() != null) {
+                        organizationRepository.removeMember(realmName, orgId, maybeUser.get().getId());
                     }
                 }
             }

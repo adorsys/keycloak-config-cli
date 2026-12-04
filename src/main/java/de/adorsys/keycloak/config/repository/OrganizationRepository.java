@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.repository;
 
 import de.adorsys.keycloak.config.condition.ConditionalOnKeycloakVersion26OrNewer;
+import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.exception.KeycloakRepositoryException;
 import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
 import de.adorsys.keycloak.config.model.OrganizationIdentityProviderRepresentation;
@@ -28,6 +29,7 @@ import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.resource.OrganizationDomainsResource;
 import de.adorsys.keycloak.config.resource.OrganizationIdentityProviderLinkResource;
+import de.adorsys.keycloak.config.util.ResponseUtil;
 import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.admin.client.resource.OrganizationIdentityProviderResource;
 import org.keycloak.admin.client.resource.OrganizationMemberResource;
@@ -48,6 +50,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
 @Service
@@ -56,6 +59,7 @@ import jakarta.ws.rs.core.Response;
 public class OrganizationRepository {
 
     private static final Logger logger = LoggerFactory.getLogger(OrganizationRepository.class);
+    private static final int HTTP_CONFLICT = 409;
 
     private final RealmRepository realmRepository;
     private final KeycloakProvider keycloakProvider;
@@ -101,19 +105,27 @@ public class OrganizationRepository {
         try (Response response = organizationsResource.create(organization)) {
             String createdId = CreatedResponseUtil.getCreatedId(response);
             logger.debug("Created organization '{}' with id '{}'", organization.getAlias(), createdId);
+        } catch (WebApplicationException error) {
+            throw new ImportProcessingException(
+                    String.format("Cannot create organization '%s' in realm '%s': %s",
+                            organization.getAlias(), realmName, ResponseUtil.getErrorMessage(error)),
+                    error
+            );
         }
     }
 
     public void update(String realmName, OrganizationRepresentation organization) {
         OrganizationResource resource = getResourceById(realmName, organization.getId());
-        try (Response ignored = resource.update(organization)) {
+        try (Response response = resource.update(organization)) {
+            requireSuccess(response, "update organization '%s' in realm '%s'", organization.getAlias(), realmName);
             logger.debug("Updated organization '{}'", organization.getAlias());
         }
     }
 
     public void delete(String realmName, OrganizationRepresentation organization) {
         OrganizationResource resource = getResourceById(realmName, organization.getId());
-        try (Response ignored = resource.delete()) {
+        try (Response response = resource.delete()) {
+            requireSuccess(response, "delete organization '%s' in realm '%s'", organization.getAlias(), realmName);
             logger.debug("Deleted organization '{}'", organization.getAlias());
         }
     }
@@ -127,6 +139,11 @@ public class OrganizationRepository {
     public void addIdentityProvider(String realmName, String organizationId, String idpAlias) {
         OrganizationResource resource = getResourceById(realmName, organizationId);
         try (Response response = resource.identityProviders().addIdentityProvider(idpAlias)) {
+            // 409: the identity provider is already linked, which is the desired state
+            if (response.getStatus() != HTTP_CONFLICT) {
+                requireSuccess(response, "link identity provider '%s' to organization '%s' in realm '%s'",
+                        idpAlias, organizationId, realmName);
+            }
             logger.debug("Added identity provider '{}' to organization '{}' (status={})", idpAlias, organizationId, response.getStatus());
         }
     }
@@ -176,6 +193,8 @@ public class OrganizationRepository {
         OrganizationResource resource = getResourceById(realmName, organizationId);
         OrganizationIdentityProviderResource idpResource = resource.identityProviders().get(idpAlias);
         try (Response response = idpResource.delete()) {
+            requireSuccess(response, "unlink identity provider '%s' from organization '%s' in realm '%s'",
+                    idpAlias, organizationId, realmName);
             logger.debug("Removed identity provider '{}' from organization '{}' (status={})", idpAlias, organizationId, response.getStatus());
         }
     }
@@ -187,6 +206,10 @@ public class OrganizationRepository {
     public void addMember(String realmName, String organizationId, String userId) {
         OrganizationResource resource = getResourceById(realmName, organizationId);
         try (Response response = resource.members().addMember(userId)) {
+            // 409: the user is already a member, which is the desired state
+            if (response.getStatus() != HTTP_CONFLICT) {
+                requireSuccess(response, "add user '%s' to organization '%s' in realm '%s'", userId, organizationId, realmName);
+            }
             logger.debug("Added member '{}' to organization '{}' (status={})", userId, organizationId, response.getStatus());
         }
     }
@@ -195,6 +218,7 @@ public class OrganizationRepository {
         OrganizationResource resource = getResourceById(realmName, organizationId);
         OrganizationMemberResource memberResource = resource.members().member(userId);
         try (Response response = memberResource.delete()) {
+            requireSuccess(response, "remove user '%s' from organization '%s' in realm '%s'", userId, organizationId, realmName);
             logger.debug("Removed member '{}' from organization '{}' (status={})", userId, organizationId, response.getStatus());
         }
     }
@@ -230,6 +254,19 @@ public class OrganizationRepository {
         allMembers.addAll(onePage);
 
         return allMembers;
+    }
+
+    // The admin client does not throw for methods that return a Response, so Keycloak's error answers are checked here
+    private static void requireSuccess(Response response, String action, Object... args) {
+        if (response.getStatusInfo().getFamily() == Response.Status.Family.SUCCESSFUL) return;
+
+        String body;
+        try {
+            body = response.readEntity(String.class).trim();
+        } catch (RuntimeException ignored) {
+            body = "";
+        }
+        throw new ImportProcessingException("Cannot %s: HTTP %d %s", String.format(action, args), response.getStatus(), body);
     }
 
     private OrganizationsResource getOrganizationsResource(String realmName) {
