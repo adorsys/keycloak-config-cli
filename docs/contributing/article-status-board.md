@@ -36,6 +36,8 @@ description: Current state, owner, evidence gate, and next action for every plan
 | kccli versus kcadm | Published | Official Admin CLI and immutable kccli sources | Monitor and maintain |
 | kccli versus Terraform | Published | Official provider and immutable kccli sources | Monitor provider compatibility |
 | Reproducible benchmark | Published | Raw CSV, digests, fixture, verification, limits | Add representative dimensions |
+| kccli Dispatch — December 2026 | Published | Claims linked to merged evidence | Prepare January edition |
+| Quick Start technical demo | Published on website | Reviewable render source and pinned versions | Add transcript before YouTube upload |
 | User case study | Blocked externally | Program and consent gate ready; participant missing | Recruit a real participant |
 
 Update this board in the same change that moves an article between states.

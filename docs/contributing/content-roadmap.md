@@ -206,14 +206,15 @@ preparation is not misreported as a customer story.
 - [x] Define contributor amplification guidance.
 - [x] Create the Medium publishing structure.
 - [x] Import selected website articles into Medium correctly.
-- [ ] Create the YouTube demo format.
-- [ ] Record the first short technical demo.
-- [ ] Create the monthly **kccli Dispatch**.
-- [ ] Establish the monthly Slack update.
-- [ ] Create the conference CFP calendar.
-- [ ] Create a guest-author invitation process.
+- [x] Create the YouTube demo format.
+- [x] Record the first short technical demo.
+- [x] Create the monthly **kccli Dispatch**.
+- [x] Establish the monthly Slack update.
+- [x] Create the conference CFP calendar.
+- [x] Create a guest-author invitation process.
 
-**Status: 4/10 completed.**
+**Status: 10/10 completed.** The recurring Dispatch and Slack preparation runs
+are automated, but retain a human evidence/review gate before external posting.
 
 ## Phase 10 — measurement
 

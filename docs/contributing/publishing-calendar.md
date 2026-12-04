@@ -20,6 +20,7 @@ website article.
 | 2026-12-04 | kccli versus kcadm | Editorial owner | Website + package | Published |
 | 2026-12-04 | kccli versus Terraform | Editorial owner | Website + package | Published |
 | 2026-12-04 | Reproducible kccli benchmark | Performance reviewer | Website + package | Published |
+| 2026-12-04 | kccli Dispatch — December 2026 | Editorial owner | Website + package | Published |
 | 2026-12-17 | Safe managed-resource deletion | Maintainer reviewer | Website + Discussion | Prepared and scheduled |
 | 2027-01-07 | Supplying secrets without committing them | Security reviewer | Website + Medium | Prepared and scheduled |
 | 2027-01-21 | Multi-file realm configuration patterns | Maintainer reviewer | Website + Discussion | Prepared and scheduled |
