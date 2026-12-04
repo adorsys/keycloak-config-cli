@@ -228,6 +228,11 @@ nav:
       - Article Maintenance Policy: contributing/article-maintenance-policy.md
       - Terminology and Style: contributing/terminology-style-guide.md
       - Distribution Guide: contributing/distribution-guide.md
+      - Technical Video Demo Format: contributing/video-demo-format.md
+      - kccli Dispatch: contributing/kccli-dispatch.md
+      - Monthly Slack Update: contributing/monthly-slack-update.md
+      - Conference CFP Calendar: contributing/conference-cfp-calendar.md
+      - Guest Author Process: contributing/guest-author-process.md
       - Publishing Calendar: contributing/publishing-calendar.md
       - Article Review Status: contributing/article-review-status.md
       - Content Performance: contributing/content-performance.md
