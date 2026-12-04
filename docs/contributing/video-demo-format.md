@@ -42,7 +42,7 @@ website embed, LinkedIn copy, Slack copy, and a GitHub Discussion question.
 The first 45-second silent-caption demo is
 [kccli Quick Start](/keycloak-config-cli/static/videos/kccli-quick-start-demo.mp4).
 It was rendered from the committed
-[`render_first_demo.sh`](https://github.com/adorsys/keycloak-config-cli/blob/feat/documentation/scripts/render_first_demo.sh)
+[`render_first_demo.sh`](https://github.com/adorsys/keycloak-config-cli/blob/b8783c7d3101e63cc5326620078fa6851757d30c/scripts/render_first_demo.sh)
 source so text, timing, and versions are reviewable. It points viewers to the
 verified Quick Start rather than claiming the animation itself executed kccli.
 
