@@ -21,7 +21,18 @@ description: Current state, owner, evidence gate, and next action for every plan
 | Helm integration | Scheduled | Chart lifecycle reviewed | Publish 2027-04-15 |
 | Large-realm performance | Scheduled | Claim-scope review complete | Publish 2027-05-06 |
 | Import troubleshooting methodology | Scheduled | Source review complete | Publish 2027-05-20 |
-| Keycloak feature series | Backlog | Feature guides available | Produce in ranked order |
+| Keycloak organizations as code | Prepared | Exact Keycloak organization references linked | Human review; publish 2027-06-03 |
+| Fine-grained admin permissions V2 | Prepared | V2 model and deny paths scoped | Security review; publish 2027-06-17 |
+| Authentication flows as code | Prepared | Flow ordering and bindings scoped | Security review; publish 2027-07-01 |
+| Identity providers as code | Prepared | Broker path and secret boundary scoped | Security review; publish 2027-07-15 |
+| Client policies as code | Prepared | Profiles, policies, and enforcement separated | Security review; publish 2027-08-05 |
+| Composite roles as code | Prepared | Effective-role and removal checks defined | Human review; publish 2027-08-19 |
+| Users, roles, and groups as code | Prepared | Runtime and Git writers separated | Human review; publish 2027-09-02 |
+| User profiles as code | Prepared | Data-contract migration checks defined | Human review; publish 2027-09-16 |
+| Token exchange as code | Prepared | Standard and legacy models separated | Security review; publish 2027-10-07 |
+| JavaScript substitution safely | Prepared | Immutable v6.6.0 evaluator contract linked | Security review; publish 2027-10-21 |
+| Partial realm imports | Prepared | Omission and per-family modes corrected | Human review; publish 2027-11-04 |
+| Minimal Keycloak configurations | Prepared | Executed normalization limitation disclosed | Human review; publish 2027-11-18 |
 | Authority comparisons | Research | Neutral comparison evidence needed | Research official sources |
 | Reproducible benchmark | Research | Operations measurement protocol prepared | Build fixture and run benchmark |
 | User case study | Blocked externally | Consenting user missing | Recruit participant |
