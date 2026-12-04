@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">Realm export normalization and review flow</title>
+  <desc id="desc">A noisy JSON export is normalized by keycloak-config-cli, then reviewed by a person before the minimal YAML configuration is committed.</desc>
+  <rect width="1200" height="360" rx="24" fill="#071a35"/>
+  <g fill="#102a4c" stroke="#38bdf8" stroke-width="3"><rect x="45" y="95" width="250" height="160" rx="18"/><rect x="475" y="95" width="250" height="160" rx="18"/><rect x="905" y="95" width="250" height="160" rx="18"/></g>
+  <g fill="#f8fafc" font-family="system-ui, sans-serif" text-anchor="middle"><text x="170" y="155" font-size="24" font-weight="600">Realm export</text><text x="170" y="195" font-size="18">generated IDs + defaults</text><text x="600" y="155" font-size="24" font-weight="600">NORMALIZE</text><text x="600" y="195" font-size="18">version-scoped transform</text><text x="1030" y="155" font-size="24" font-weight="600">Reviewed YAML</text><text x="1030" y="195" font-size="18">intentional fields only</text></g>
+  <g stroke="#38bdf8" stroke-width="5"><path d="M300 175H465"/><path d="M730 175H895"/></g>
+  <circle cx="815" cy="175" r="54" fill="#713f12" stroke="#fbbf24" stroke-width="3"/><text x="815" y="167" fill="#fff" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">human</text><text x="815" y="191" fill="#fff" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">review</text>
+  <text x="600" y="320" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">Normalization reduces noise; it does not decide what production intent should be.</text>
+</svg>

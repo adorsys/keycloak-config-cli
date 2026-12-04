@@ -53,6 +53,18 @@
          <lastmod>2026-12-04</lastmod>
     </url>
     <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/blog/from-clickops-to-gitops/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/blog/migrating-realms-with-normalization/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/blog/production-ready-github-actions-pipeline/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
          <loc>https://adorsys.github.io/keycloak-config-cli/compatibility/keycloak-versions/</loc>
          <lastmod>2026-12-04</lastmod>
     </url>
@@ -217,7 +229,23 @@
          <lastmod>2026-12-04</lastmod>
     </url>
     <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/article-backlog/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/article-brief-template/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/article-maintenance-policy/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
          <loc>https://adorsys.github.io/keycloak-config-cli/contributing/article-review-status/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/article-status-board/</loc>
          <lastmod>2026-12-04</lastmod>
     </url>
     <url>
@@ -229,7 +257,27 @@
          <lastmod>2026-12-04</lastmod>
     </url>
     <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/distribution-guide/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/editorial-review-checklist/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/publication-workflow/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
          <loc>https://adorsys.github.io/keycloak-config-cli/contributing/publishing-calendar/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/technical-review-checklist/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/terminology-style-guide/</loc>
          <lastmod>2026-12-04</lastmod>
     </url>
     <url>
@@ -238,6 +286,10 @@
     </url>
     <url>
          <loc>https://adorsys.github.io/keycloak-config-cli/contributing/validation/2026-12-03-managed-resource-deletion/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://adorsys.github.io/keycloak-config-cli/contributing/validation/2026-12-04-flagship-series/</loc>
          <lastmod>2026-12-04</lastmod>
     </url>
     <url>

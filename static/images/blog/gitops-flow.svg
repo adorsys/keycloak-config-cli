@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">Reviewed GitOps flow for Keycloak configuration</title>
+  <desc id="desc">A realm YAML change moves through pull request review, a pinned keycloak-config-cli import, verification, and Keycloak.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#38bdf8"/></marker></defs>
+  <rect width="1200" height="360" rx="24" fill="#071a35"/>
+  <g fill="#102a4c" stroke="#38bdf8" stroke-width="3">
+    <rect x="35" y="105" width="190" height="145" rx="18"/><rect x="275" y="105" width="190" height="145" rx="18"/>
+    <rect x="515" y="105" width="190" height="145" rx="18"/><rect x="755" y="105" width="190" height="145" rx="18"/>
+    <rect x="995" y="105" width="170" height="145" rx="18"/>
+  </g>
+  <g fill="#f8fafc" font-family="system-ui, sans-serif" font-size="24" font-weight="600" text-anchor="middle">
+    <text x="130" y="165">Realm YAML</text><text x="130" y="200" font-size="18" font-weight="400">version controlled</text>
+    <text x="370" y="165">Pull request</text><text x="370" y="200" font-size="18" font-weight="400">review + checks</text>
+    <text x="610" y="165">kccli</text><text x="610" y="200" font-size="18" font-weight="400">pinned image</text>
+    <text x="850" y="165">Verification</text><text x="850" y="200" font-size="18" font-weight="400">assert exact state</text>
+    <text x="1080" y="165">Keycloak</text><text x="1080" y="200" font-size="18" font-weight="400">running realm</text>
+  </g>
+  <g stroke="#38bdf8" stroke-width="5" marker-end="url(#arrow)"><path d="M230 178H265"/><path d="M470 178H505"/><path d="M710 178H745"/><path d="M950 178H985"/></g>
+  <text x="600" y="320" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="19" text-anchor="middle">A successful exit is followed by resource-level verification.</text>
+</svg>
