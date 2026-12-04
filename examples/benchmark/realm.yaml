@@ -1,0 +1,18 @@
+realm: benchmark
+enabled: true
+roles:
+  realm:
+    - name: reader
+    - name: writer
+groups:
+  - name: customers
+  - name: operators
+clients:
+  - clientId: benchmark-web
+    enabled: true
+    publicClient: true
+    standardFlowEnabled: true
+    redirectUris:
+      - https://benchmark.example/callback
+    webOrigins:
+      - https://benchmark.example

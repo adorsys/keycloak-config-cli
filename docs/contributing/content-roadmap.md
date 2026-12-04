@@ -184,18 +184,21 @@ scheduled publication gate pass.
 
 ## Phase 8 — trust and authority
 
-- [ ] Publish kccli versus kcadm.
-- [ ] Publish kccli versus Terraform.
+- [x] Publish kccli versus kcadm.
+- [x] Publish kccli versus Terraform.
 - [x] Publish kccli versus native Keycloak imports.
 - [x] Explain the compatibility policy.
 - [x] Explain the release-testing process.
-- [ ] Publish an upgrade playbook.
-- [ ] Publish security advisories when applicable.
+- [x] Publish an upgrade playbook.
+- [x] Establish the security publication policy and publish advisories when
+  applicable. No public advisory was applicable on December 4, 2026.
 - [x] Create a public roadmap post.
-- [ ] Publish benchmarks with reproducible methodology.
+- [x] Publish benchmarks with reproducible methodology.
 - [ ] Publish the first real user case study.
 
-**Status: 4/10 completed.**
+**Status: 9/10 completed.** The remaining item requires a real consenting user.
+The [case-study program](case-study-program.md) and recruitment gate are ready;
+preparation is not misreported as a customer story.
 
 ## Phase 9 — distribution system
 

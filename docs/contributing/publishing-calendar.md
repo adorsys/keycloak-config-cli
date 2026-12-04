@@ -17,6 +17,9 @@ website article.
 | 2026-12-04 | From ClickOps to GitOps | Editorial owner | Website + package | Published |
 | 2026-12-04 | Production-ready GitHub Actions pipeline | Editorial owner | Website + package | Published |
 | 2026-12-04 | Migrating realms with normalization | Editorial owner | Website + package | Published |
+| 2026-12-04 | kccli versus kcadm | Editorial owner | Website + package | Published |
+| 2026-12-04 | kccli versus Terraform | Editorial owner | Website + package | Published |
+| 2026-12-04 | Reproducible kccli benchmark | Performance reviewer | Website + package | Published |
 | 2026-12-17 | Safe managed-resource deletion | Maintainer reviewer | Website + Discussion | Prepared and scheduled |
 | 2027-01-07 | Supplying secrets without committing them | Security reviewer | Website + Medium | Prepared and scheduled |
 | 2027-01-21 | Multi-file realm configuration patterns | Maintainer reviewer | Website + Discussion | Prepared and scheduled |
