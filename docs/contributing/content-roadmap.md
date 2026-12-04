@@ -5,7 +5,7 @@ description: Automatically maintained implementation roadmap for the keycloak-co
 
 # Content roadmap
 
-Last updated: December 3, 2026.
+Last updated: December 4, 2026.
 
 ## Publishing foundation
 
@@ -89,24 +89,138 @@ actually happened. Prepared drafts are not marked as externally published.
 - [ ] Publish “Compatibility testing before a Keycloak upgrade” on
   February 18, 2027.
 
-## Phase 5 — discoverability, measurement, and continuous maintenance
+## Phase 4 — editorial system
 
-- [x] Audit 91 indexable pages for canonical URLs, descriptions, social cards,
-  RSS, and sitemap output.
-- [x] Replace the generic description on 11 high-value landing pages and add a
-  CI ceiling that prevents metadata regression.
-- [x] Define decision-focused search, CTA, evidence, and referral metrics.
-- [x] Adopt a lowercase UTM convention for GitHub Discussions and Medium.
-- [x] Document the GitHub Pages limits for host-root `robots.txt` and
-  subdirectory site-name structured data.
-- [x] Schedule the monthly documentation and article health audit.
-- [x] Respond to the first detected upstream drift by documenting the explicit
-  organization-invitation operation and extending property coverage checks.
-- [x] Replace the remaining 62 generic page descriptions with accurate,
-  page-specific summaries and lower the CI ceiling to zero.
-- [ ] Configure the production Google Analytics measurement ID without
-  committing it to the repository.
-- [ ] Verify a Search Console URL-prefix property and submit the generated
-  sitemap.
-- [ ] Run the first complete 30-day performance review after January 2, 2027.
-- [ ] Use the first evidence review to revise the next publishing quarter.
+- [x] Create and rank the [article backlog](article-backlog.md) by user value
+  and urgency.
+- [x] Create the [article brief template](article-brief-template.md).
+- [x] Create the [technical-review checklist](technical-review-checklist.md).
+- [x] Create the [editorial-review checklist](editorial-review-checklist.md).
+- [x] Define the [publication workflow](publication-workflow.md).
+- [x] Define the article update and
+  [outdated-content policy](article-maintenance-policy.md).
+- [x] Define [terminology and writing standards](terminology-style-guide.md).
+- [x] Define the canonical and Medium syndication process.
+- [x] Define the [social distribution package](distribution-guide.md).
+- [x] Create a GitHub issue template for new articles.
+- [x] Create the [article-status board](article-status-board.md).
+
+**Status: 13/13 completed.**
+
+## Phase 5 — first flagship series
+
+### Article 1: From ClickOps to GitOps
+
+- [ ] Research competing approaches.
+- [ ] Build and verify the example.
+- [ ] Write the first draft.
+- [ ] Complete technical review.
+- [ ] Complete editorial review.
+- [ ] Create diagrams and cover image.
+- [ ] Publish on the kccli website.
+- [ ] Publish the distribution package.
+
+### Article 2: Production-ready GitHub Actions pipeline
+
+- [ ] Design the example repository.
+- [ ] Implement the workflow.
+- [ ] Test successful deployment.
+- [ ] Test failure behavior.
+- [ ] Document secret handling.
+- [ ] Write and review the article.
+- [ ] Publish on the kccli website.
+- [ ] Publish the distribution package.
+
+### Article 3: Migrating with realm normalization
+
+- [ ] Update the existing Medium material.
+- [ ] Test against currently supported Keycloak versions.
+- [ ] Document limitations.
+- [ ] Produce before-and-after examples.
+- [ ] Write and review the article.
+- [ ] Publish on the kccli website.
+- [ ] Publish the distribution package.
+
+**Status: 0/23 completed.**
+
+## Phase 6 — production operations series
+
+- [ ] Publish managed resources versus remote state.
+- [ ] Publish safe deletion behavior.
+- [ ] Publish secret-safe variable substitution.
+- [ ] Publish safe HTTP and realm logging.
+- [ ] Publish Kubernetes Job deployment.
+- [ ] Publish Helm integration.
+- [ ] Publish large-realm performance guidance.
+- [ ] Publish import troubleshooting methodology.
+
+**Status: 0/8 completed.**
+
+## Phase 7 — Keycloak feature series
+
+- [ ] Publish Organizations.
+- [ ] Publish fine-grained admin permissions V2.
+- [ ] Publish authentication flows.
+- [ ] Publish identity providers.
+- [ ] Publish client policies.
+- [ ] Publish composite roles.
+- [ ] Publish users, roles, and groups.
+- [ ] Publish user profiles.
+- [ ] Publish token exchange.
+- [ ] Publish JavaScript substitution.
+- [ ] Publish partial imports.
+- [ ] Publish minimal configurations.
+
+**Status: 0/12 completed.**
+
+## Phase 8 — trust and authority
+
+- [ ] Publish kccli versus kcadm.
+- [ ] Publish kccli versus Terraform.
+- [x] Publish kccli versus native Keycloak imports.
+- [x] Explain the compatibility policy.
+- [x] Explain the release-testing process.
+- [ ] Publish an upgrade playbook.
+- [ ] Publish security advisories when applicable.
+- [x] Create a public roadmap post.
+- [ ] Publish benchmarks with reproducible methodology.
+- [ ] Publish the first real user case study.
+
+**Status: 4/10 completed.**
+
+## Phase 9 — distribution system
+
+- [x] Define the LinkedIn publishing format.
+- [x] Define contributor amplification guidance.
+- [x] Create the Medium publishing structure.
+- [x] Import selected website articles into Medium correctly.
+- [ ] Create the YouTube demo format.
+- [ ] Record the first short technical demo.
+- [ ] Create the monthly **kccli Dispatch**.
+- [ ] Establish the monthly Slack update.
+- [ ] Create the conference CFP calendar.
+- [ ] Create a guest-author invitation process.
+
+**Status: 4/10 completed.**
+
+## Phase 10 — measurement
+
+- [x] Establish the current website baseline and enforce zero generic metadata
+  descriptions across 93 indexable pages.
+- [ ] Track article views and traffic sources.
+- [ ] Track blog-to-documentation clicks.
+- [ ] Track blog-to-GitHub clicks.
+- [ ] Track Quick Start conversions.
+- [ ] Track GitHub star and fork changes.
+- [ ] Track discussion participation.
+- [ ] Track video performance.
+- [ ] Produce the first monthly report.
+- [ ] Review and adjust the editorial plan.
+
+Enabling work already completed includes consent-aware analytics integration,
+CTA and evidence event attributes, a generated sitemap, a monthly health audit,
+and the [content-performance procedure](content-performance.md). Production
+measurement remains blocked until the Analytics identifier and Search Console
+property are configured with account evidence.
+
+**Status: 1/10 completed.**

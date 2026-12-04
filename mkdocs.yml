@@ -212,6 +212,15 @@ nav:
       - Community: community.md
       - Writing Articles: contributing/writing-articles.md
       - Content Roadmap: contributing/content-roadmap.md
+      - Article Backlog: contributing/article-backlog.md
+      - Article Status Board: contributing/article-status-board.md
+      - Article Brief Template: contributing/article-brief-template.md
+      - Publication Workflow: contributing/publication-workflow.md
+      - Technical Review Checklist: contributing/technical-review-checklist.md
+      - Editorial Review Checklist: contributing/editorial-review-checklist.md
+      - Article Maintenance Policy: contributing/article-maintenance-policy.md
+      - Terminology and Style: contributing/terminology-style-guide.md
+      - Distribution Guide: contributing/distribution-guide.md
       - Publishing Calendar: contributing/publishing-calendar.md
       - Article Review Status: contributing/article-review-status.md
       - Content Performance: contributing/content-performance.md
