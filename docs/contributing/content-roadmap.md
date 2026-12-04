@@ -41,6 +41,9 @@ Last updated: December 4, 2026.
 
 - [ ] Obtain the production Google Analytics measurement ID and configure
   `KC_CONFIG_CLI_GOOGLE_ANALYTICS_ID` in the deployment environment.
+  The account-connection follow-up is paused at the owner's direction as of
+  December 4, 2026; consent-aware instrumentation remains available if the
+  owner later chooses to configure it.
 - [x] Maintainer technical review of the first article.
 - [x] Publish the website article.
 - [x] Publish the GitHub Discussion after the website article is live.
@@ -213,13 +216,15 @@ preparation is not misreported as a customer story.
 - [x] Create the conference CFP calendar.
 - [x] Create a guest-author invitation process.
 
-**Status: 10/10 completed.** The recurring Dispatch and Slack preparation runs
-are automated, but retain a human evidence/review gate before external posting.
+**Status: 10/10 completed.** The recurring Dispatch preparation run remains
+active. The Slack format and workflow are established, but its posting
+automation is paused at the owner's direction as of December 4, 2026. Any
+future external posting still requires the human evidence/review gate.
 
 ## Phase 10 — measurement
 
 - [x] Establish the current website baseline and enforce zero generic metadata
-  descriptions across 93 indexable pages.
+  descriptions across 119 indexable pages.
 - [ ] Track article views and traffic sources.
 - [ ] Track blog-to-documentation clicks.
 - [ ] Track blog-to-GitHub clicks.
@@ -238,5 +243,6 @@ property are configured with account evidence.
 
 **Status: 6/10 completed.** Article/referral/CTA tracking is implemented and
 consent-gated, but its four production-data checkboxes remain open until a real
-Analytics identifier is configured. The first report records unavailable data
-as unavailable rather than fabricating zeros.
+Analytics identifier is configured. The account-connection automation is
+paused at the owner's direction. The first report records unavailable data as
+unavailable rather than fabricating zeros.
