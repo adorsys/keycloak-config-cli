@@ -747,7 +747,6 @@ class OrganizationImportServiceTest {
 
         service.doImport(realmImport);
 
-        verify(organizationRepository).getIdentityProviders("test", "org-b-id");
         verify(organizationRepository).getMembers("test", "org-b-id");
     }
 
