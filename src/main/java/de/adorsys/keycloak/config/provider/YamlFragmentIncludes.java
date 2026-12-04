@@ -99,12 +99,12 @@ final class YamlFragmentIncludes {
     }
 
     static boolean isYamlSequence(String fragment) {
-        for (String line : fragment.split("\\R")) {
-            String stripped = line.strip();
-            if (stripped.isEmpty() || stripped.startsWith("#")) continue;
-            return stripped.startsWith("- ") || stripped.equals("-");
-        }
-        return false;
+        return fragment.lines()
+                .map(String::strip)
+                .filter(line -> !line.isEmpty() && !line.startsWith("#"))
+                .findFirst()
+                .map(line -> line.startsWith("- ") || line.equals("-"))
+                .orElse(false);
     }
 
     /**
