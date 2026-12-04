@@ -111,37 +111,37 @@ actually happened. Prepared drafts are not marked as externally published.
 
 ### Article 1: From ClickOps to GitOps
 
-- [ ] Research competing approaches.
-- [ ] Build and verify the example.
-- [ ] Write the first draft.
-- [ ] Complete technical review.
-- [ ] Complete editorial review.
-- [ ] Create diagrams and cover image.
-- [ ] Publish on the kccli website.
-- [ ] Publish the distribution package.
+- [x] Research competing approaches.
+- [x] Build and verify the example.
+- [x] Write the first draft.
+- [x] Complete technical review.
+- [x] Complete editorial review.
+- [x] Create diagrams and cover image.
+- [x] Publish on the kccli website.
+- [x] Publish the distribution package.
 
 ### Article 2: Production-ready GitHub Actions pipeline
 
-- [ ] Design the example repository.
-- [ ] Implement the workflow.
-- [ ] Test successful deployment.
-- [ ] Test failure behavior.
-- [ ] Document secret handling.
-- [ ] Write and review the article.
-- [ ] Publish on the kccli website.
-- [ ] Publish the distribution package.
+- [x] Design the example repository.
+- [x] Implement the workflow.
+- [x] Test successful deployment.
+- [x] Test failure behavior.
+- [x] Document secret handling.
+- [x] Write and review the article.
+- [x] Publish on the kccli website.
+- [x] Publish the distribution package.
 
 ### Article 3: Migrating with realm normalization
 
-- [ ] Update the existing Medium material.
-- [ ] Test against currently supported Keycloak versions.
-- [ ] Document limitations.
-- [ ] Produce before-and-after examples.
-- [ ] Write and review the article.
-- [ ] Publish on the kccli website.
-- [ ] Publish the distribution package.
+- [x] Update the existing Medium material.
+- [x] Test against currently supported Keycloak versions.
+- [x] Document limitations.
+- [x] Produce before-and-after examples.
+- [x] Write and review the article.
+- [x] Publish on the kccli website.
+- [x] Publish the distribution package.
 
-**Status: 0/23 completed.**
+**Status: 23/23 completed.**
 
 ## Phase 6 — production operations series
 

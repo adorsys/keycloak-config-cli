@@ -51,6 +51,33 @@ retained the top-level realm `id`. The human-reviewed `after-review.yaml`
 therefore removes that realm ID and empty generated collections. The example
 does not claim that normalization eliminates every environment-specific value.
 
+The companion `run-supported-matrix.sh` then executed the fixture with all 11
+keycloak-config-cli 6.6.0 image variants in the project's current Keycloak CI
+matrix. Each image produced the expected realm and client and removed the
+generated client ID.
+
+Not every image version has an exact embedded normalization baseline. The
+following explicit mapping was required:
+
+| Image | Baseline |
+| --- | --- |
+| `21.1.2` | `21.1.2` |
+| `22.0.4` | `22.0.5` |
+| `23.0.7` | `22.0.5` |
+| `24.0.5` | `22.0.5` |
+| `25.0.1` | `25.0.5` |
+| `26.0.5` | `26.0.5` |
+| `26.1.0` | `26.1.0` |
+| `26.5.5` | `26.5.5` |
+| `26.6.2` | `26.5.7` |
+| `26.7.4` | `26.7.4` |
+| `26.8.1` | `26.8.1` |
+
+kccli emitted a model-version mismatch warning where image and baseline did
+not match. Passing this small fixture is not proof that every field introduced
+between those model versions normalizes correctly. Prefer an exact baseline;
+when none exists, inspect the warning and compare every changed field.
+
 ## Primary references
 
 - [Keycloak Admin Console realm configuration](https://www.keycloak.org/docs/latest/server_admin/#configuring-realms)

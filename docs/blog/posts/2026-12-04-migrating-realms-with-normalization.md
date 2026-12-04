@@ -147,10 +147,20 @@ file imports cleanly or preserves application behavior.
 5. Run the import a second time and verify the same state.
 6. Record every field intentionally removed after normalization.
 
-The current project tests multiple supported Keycloak versions in CI, but this
-fixture was executed only against the 26.8.1 model. Repeat it for every target
-version in your own migration. The project's compatibility policy is explained
-in [Compatibility](../../compatibility/overview.md).
+The companion matrix executed this fixture with every keycloak-config-cli
+6.6.0 image in the project's current Keycloak CI matrix, from 21.1.2 through
+26.8.1. That test uncovered a separate limitation: the release does not embed
+an exact normalization baseline for every compatible server image. Versions
+22.0.4, 23.0.7, 24.0.5, 25.0.1, and 26.6.2 used an explicit nearby baseline
+and emitted a model-version mismatch warning. The exact mapping and results are
+in the [validation record](../../contributing/validation/2026-12-04-flagship-series.md).
+
+Passing the deliberately small fixture does not prove that fields introduced
+between mismatched model versions normalize identically. Prefer an exact
+embedded baseline. When none exists, preserve the warning, compare every
+changed field, and import-test the result against the real target version. The
+project's broader compatibility policy is explained in
+[Compatibility](../../compatibility/overview.md).
 
 ## Evidence
 

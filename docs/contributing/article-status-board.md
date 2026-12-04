@@ -7,9 +7,9 @@ description: Current state, owner, evidence gate, and next action for every plan
 
 | Article | State | Evidence gate | Next action |
 | --- | --- | --- | --- |
-| From ClickOps to GitOps | In production | Example not yet verified | Build example |
-| Production-ready GitHub Actions | In production | Workflow not yet executed | Create example repository |
-| Migrating with realm normalization | In production | Version matrix not yet executed | Build before/after fixtures |
+| From ClickOps to GitOps | Published | Two imports and resource assertions passed | Monitor and maintain |
+| Production-ready GitHub Actions | Published | Success, repeat, and HTTP 400 failure passed | Monitor and maintain |
+| Migrating with realm normalization | Published | Eleven-image matrix passed with baseline gaps documented | Monitor and maintain |
 | Safe managed-resource deletion | Scheduled | Independent review passed | Maintainer approval |
 | Secret-safe variable substitution | Scheduled | Independent review passed | Security approval |
 | Multi-file realm configuration | Scheduled | Independent review passed | Maintainer approval |

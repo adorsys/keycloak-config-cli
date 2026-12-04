@@ -48,6 +48,18 @@ security statements used in the secrets article.
 | CI validation for realm configuration | Passed | Passed | Required | Scheduled for 2027-02-04 |
 | Compatibility testing before a Keycloak upgrade | Passed | Not security-specific | Required | Scheduled for 2027-02-18 |
 
+## Flagship series published on December 4, 2026
+
+| Article | Executed evidence | Technical review | Editorial review |
+| --- | --- | --- | --- |
+| From ClickOps to GitOps | Two imports; realm, client, role, and group assertions | Passed | Passed |
+| Production-ready GitHub Actions pipeline | Success, repeat, and HTTP 400 failure paths | Passed | Passed |
+| Migrating realms with normalization | Exact output comparison plus 11-image matrix | Passed with baseline limitation disclosed | Passed |
+
+The strict site build and metadata gate passed with all three articles. The
+shared [flagship validation record](validation/2026-12-04-flagship-series.md)
+contains the version scope, observations, and normalization baseline mapping.
+
 Review reminders run before each publication date. The publication automation
 must leave `draft: true` in place and notify the owner if human approval or any
 evidence check is missing.
