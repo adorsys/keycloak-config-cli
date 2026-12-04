@@ -26,6 +26,9 @@ Last updated: December 4, 2026.
   every article.
 - [x] Enforce explicit Medium syndication instructions in every article's
   distribution package.
+- [x] Enforce factual LinkedIn copy in every article's distribution package.
+- [x] Enforce factual GitHub Discussion copy in every article's distribution
+  package.
 
 ## Documentation coverage
 

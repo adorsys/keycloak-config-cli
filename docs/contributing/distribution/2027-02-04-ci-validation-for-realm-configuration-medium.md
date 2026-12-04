@@ -49,6 +49,46 @@ production credentials.
 The canonical article will provide the complete GitHub Actions shape and the
 verification gate.
 
+## GitHub Discussion
+
+What does your CI pipeline prove before a Keycloak realm change reaches
+production?
+
+Parsing YAML catches syntax errors, but it does not prove that Keycloak accepts
+the relationships or that the resulting realm matches application
+expectations. The prepared workflow starts a disposable target-version
+Keycloak, applies the configuration with the pinned
+`adorsys/keycloak-config-cli:6.6.0-26.8.1` image, verifies selected Admin API
+state, and repeats the import.
+
+`IMPORT_VALIDATE=true` remains enabled, but the guide does not mislabel it as a
+no-write dry run. Untrusted pull requests also receive no production
+credentials.
+
+Publish this discussion only after the executable workflow and canonical guide
+pass maintainer review:
+`https://adorsys.github.io/keycloak-config-cli/blog/ci-validation-for-realm-configuration/`
+
+Which state assertions have caught configuration problems that parsing or a
+successful process exit missed?
+
+## LinkedIn
+
+Valid YAML is not proof that a Keycloak configuration change is safe.
+
+The prepared CI guide parses every file, starts a disposable target-version
+Keycloak, runs the pinned
+`adorsys/keycloak-config-cli:6.6.0-26.8.1` image, verifies exact Admin API
+state, and repeats the import. It explicitly does not call
+`IMPORT_VALIDATE=true` a dry run, and it never gives production credentials to
+untrusted pull requests.
+
+Publish only after executable validation, maintainer review, and the canonical
+article are complete:
+`https://adorsys.github.io/keycloak-config-cli/blog/ci-validation-for-realm-configuration/`
+
+#Keycloak #CICD #ConfigurationAsCode
+
 ## Medium publication checklist
 
 - [ ] Maintainer review and executable validation are complete.

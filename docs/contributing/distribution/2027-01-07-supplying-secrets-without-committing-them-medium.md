@@ -71,6 +71,47 @@ without printing the secret, and rotation works through the platform.
 The canonical guide will contain complete Compose and Kubernetes examples,
 evidence links, and the verification checklist.
 
+## GitHub Discussion
+
+How do you keep Keycloak secret values out of the realm configuration without
+hiding the configuration itself?
+
+The keycloak-config-cli 6.6.0 contract supports explicitly enabled variable
+substitution and file-backed expressions, including a YAML form that preserves
+multiline private-key content. The prepared guide combines that contract with
+official Docker Compose and Kubernetes secret-file guidance.
+
+The boundary matters: a mounted file is still readable by principals with
+sufficient container, Pod, node, or secret-store access. Kubernetes also warns
+that Secrets are stored unencrypted in etcd by default unless encryption at
+rest is configured. The guide therefore verifies missing-secret failure,
+rotation, least privilege, and log safety rather than calling a file mount a
+complete security control.
+
+Publish this discussion only after the security-reviewed canonical guide is
+live:
+`https://adorsys.github.io/keycloak-config-cli/blog/supplying-secrets-without-committing-them/`
+
+Which secret-delivery boundary do you use for kccli, and how do you test
+rotation without exposing the resolved value?
+
+## LinkedIn
+
+Secret substitution is useful only when the secret boundary is explicit.
+
+The prepared keycloak-config-cli guide uses the v6.6.0 file-expression
+contract, mounts secret material outside the committed realm configuration,
+and verifies failure when the required secret is absent. It also links to the
+official Docker Compose and Kubernetes secret-file guidance and preserves
+Kubernetes' warning about encryption at rest.
+
+Mounted files do not replace least privilege, rotation, log review, or a
+protected secret store. Publish this copy only after the canonical guide passes
+maintainer and security review:
+`https://adorsys.github.io/keycloak-config-cli/blog/supplying-secrets-without-committing-them/`
+
+#Keycloak #Security #ConfigurationAsCode
+
 ## Medium publication checklist
 
 - [ ] Maintainer and security review are complete.
