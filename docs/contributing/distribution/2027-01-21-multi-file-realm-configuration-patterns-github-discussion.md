@@ -2,6 +2,8 @@
 
 Publication state: prepared for January 21, 2027 after the website article.
 
+Canonical URL: `https://adorsys.github.io/keycloak-config-cli/blog/multi-file-realm-configuration-patterns/`
+
 Category: General.
 
 ## Draft
@@ -19,7 +21,8 @@ For shared or manually managed families, begin with `no-delete` and remote
 state enabled. The exact deletion boundary is pinned in
 [v6.6.0 `MANAGED.md` lines 65–74](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L65-L74).
 
-The canonical guide will be linked here after publication.
+The clean canonical URL above will be published only after the website article
+is live.
 
 How do you divide realm configuration without hiding dependencies between
 clients, roles, groups, scopes, and flows?

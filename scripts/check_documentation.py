@@ -201,6 +201,58 @@ def validate_article_evidence(errors: list[str]) -> int:
     return len(articles)
 
 
+def validate_distribution_coverage(errors: list[str]) -> int:
+    """Require a package and the exact canonical site URL for every article."""
+    articles = sorted((ROOT / "docs/blog/posts").glob("*.md"))
+    distribution = ROOT / "docs/contributing/distribution"
+
+    dated_route = re.compile(
+        r"https://adorsys\.github\.io/keycloak-config-cli/blog/\d{4}/\d{2}/\d{2}/"
+    )
+    for package in sorted(distribution.glob("*.md")):
+        package_content = package.read_text(encoding="utf-8")
+        if dated_route.search(package_content):
+            errors.append(
+                f"{package.relative_to(ROOT)}: contains obsolete dated blog URL"
+            )
+        if "add after website publication" in package_content.lower():
+            errors.append(
+                f"{package.relative_to(ROOT)}: replace canonical URL placeholder with the slug-derived URL"
+            )
+
+    for article in articles:
+        content = article.read_text(encoding="utf-8")
+        front_matter = re.match(r"^---\n(.*?)\n---\n", content, flags=re.DOTALL)
+        relative = article.relative_to(ROOT)
+        if not front_matter:
+            errors.append(f"{relative}: missing YAML front matter")
+            continue
+
+        metadata = yaml.safe_load(front_matter.group(1)) or {}
+        slug = metadata.get("slug")
+        if not isinstance(slug, str) or not slug:
+            errors.append(f"{relative}: missing front-matter `slug`")
+            continue
+
+        packages = sorted(distribution.glob(f"{article.stem}*.md"))
+        if not packages:
+            errors.append(f"{relative}: missing distribution package")
+            continue
+
+        package_text = "\n".join(
+            package.read_text(encoding="utf-8") for package in packages
+        )
+        canonical = f"https://adorsys.github.io/keycloak-config-cli/blog/{slug}/"
+        if canonical not in package_text:
+            package_names = ", ".join(str(path.relative_to(ROOT)) for path in packages)
+            errors.append(
+                f"{relative}: distribution package must contain canonical URL "
+                f"{canonical} (checked {package_names})"
+            )
+
+    return len(articles)
+
+
 def validate_canonical_sources(source_ref: str, errors: list[str]) -> int:
     manifest = ROOT / "scripts/source-docs.sha256"
     entries = 0
@@ -251,6 +303,7 @@ def main() -> int:
 
     validate_examples(errors)
     article_evidence = validate_article_evidence(errors)
+    distribution_packages = validate_distribution_coverage(errors)
     canonical_sources = validate_canonical_sources(args.source_ref, errors)
 
     authoritative = "\n".join(
@@ -279,7 +332,8 @@ def main() -> int:
         f"{len(properties)} properties, {len(source_defaults)} defaults, "
         f"{len(tested_versions)} tested Keycloak versions, "
         f"{canonical_sources} canonical source snapshots, "
-        f"{article_evidence} evidence-backed articles."
+        f"{article_evidence} evidence-backed articles, "
+        f"{distribution_packages} distribution-covered articles."
     )
     return 0
 

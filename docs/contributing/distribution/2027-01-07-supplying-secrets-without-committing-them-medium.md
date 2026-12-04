@@ -3,7 +3,7 @@
 Publication state: prepared; publish after the canonical website article is
 live on January 7, 2027.
 
-Canonical website URL: add after website publication.
+Canonical website URL: `https://adorsys.github.io/keycloak-config-cli/blog/supplying-secrets-without-committing-them/`
 
 Suggested Medium title: Keep Keycloak Secrets Out of Git with config-cli
 
