@@ -3,6 +3,8 @@
 Publication state: prepared; publish after the canonical website article is
 live on December 17, 2026.
 
+Canonical URL: `https://adorsys.github.io/keycloak-config-cli/blog/safe-managed-resource-deletion/`
+
 Category: General.
 
 ## Draft
@@ -34,8 +36,8 @@ verified only after the group was re-established under `full` and then removed
 from the next `full` import. Test the exact transition you intend to use; do not
 infer retroactive cleanup from the mode name.
 
-The full guide and production gate will be linked here after the canonical
-website article is live.
+The full guide and production gate will use the clean canonical URL above only
+after the website article is live.
 
 Which resource families do you keep on `no-delete`, and what evidence do you
 require before enabling full management?

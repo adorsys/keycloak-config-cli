@@ -2,6 +2,8 @@
 
 Publication state: prepared for February 18, 2027 after the website article.
 
+Canonical URL: `https://adorsys.github.io/keycloak-config-cli/blog/compatibility-testing-before-keycloak-upgrade/`
+
 Category: General.
 
 ## Draft
@@ -22,7 +24,8 @@ applications use, and proves backup and rollback.
 Read the server-side changes in the official
 [Keycloak Upgrading Guide](https://www.keycloak.org/docs/latest/upgrading/index.html).
 
-The canonical checklist will be linked here after publication.
+The clean canonical URL above will be published only after the website article
+is live.
 
 What evidence does your team require before approving a Keycloak and
 keycloak-config-cli version pair?

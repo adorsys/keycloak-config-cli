@@ -4,7 +4,7 @@ description: Channel-ready distribution copy for From ClickOps to GitOps for Key
 
 # Distribution package: From ClickOps to GitOps
 
-Canonical URL: `https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/from-clickops-to-gitops/`
+Canonical URL: `https://adorsys.github.io/keycloak-config-cli/blog/from-clickops-to-gitops/`
 
 ## GitHub Discussion
 
@@ -18,7 +18,7 @@ The difficult part was not YAML. It was deciding which resources Git owns, how
 emergency console changes return to Git, and which deletion modes are safe.
 
 Which Keycloak resources does your team deliberately leave outside Git—and
-why? Read the canonical article: `https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/from-clickops-to-gitops/?utm_source=github&utm_medium=discussion&utm_campaign=flagship_gitops`
+why? Read the canonical article: `https://adorsys.github.io/keycloak-config-cli/blog/from-clickops-to-gitops/?utm_source=github&utm_medium=discussion&utm_campaign=flagship_gitops`
 
 ## Medium adaptation
 
@@ -46,7 +46,7 @@ We tested a small migration from ClickOps to GitOps with keycloak-config-cli
 The Admin Console still matters for investigation. The change is which path is
 authoritative. How does your team handle emergency console edits?
 
-`https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/from-clickops-to-gitops/?utm_source=linkedin&utm_medium=social&utm_campaign=flagship_gitops`
+`https://adorsys.github.io/keycloak-config-cli/blog/from-clickops-to-gitops/?utm_source=linkedin&utm_medium=social&utm_campaign=flagship_gitops`
 
 ## Slack
 
@@ -54,7 +54,7 @@ New tested guide: move a Keycloak realm from console-only changes to reviewed
 YAML with keycloak-config-cli. The 6.6.0/26.8.1 example verifies a realm,
 client, role, and group across two imports and documents the deletion boundary.
 What resource does your team intentionally keep outside Git?
-`https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/from-clickops-to-gitops/?utm_source=slack&utm_medium=community&utm_campaign=flagship_gitops`
+`https://adorsys.github.io/keycloak-config-cli/blog/from-clickops-to-gitops/?utm_source=slack&utm_medium=community&utm_campaign=flagship_gitops`
 
 ## Contributor variants
 

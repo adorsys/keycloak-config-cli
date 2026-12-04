@@ -22,6 +22,8 @@ Last updated: December 4, 2026.
 - [x] Audit existing release posts against tagged changelogs.
 - [x] Enforce an exact official Keycloak documentation link and immutable
   tagged or commit-pinned kccli evidence in every article.
+- [x] Enforce a distribution package with the exact canonical site URL for
+  every article.
 
 ## Documentation coverage
 
