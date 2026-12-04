@@ -87,7 +87,7 @@ organizations:
 Never commit the upstream client secret. The alias is the stable relationship;
 generated IDs from another environment should not be the source of intent.
 Keycloak's organization-specific identity-provider behavior is covered in
-[Identity providers and organizations](https://www.keycloak.org/docs/latest/server_admin/#_managing_organizations_identity_provider).
+[Identity providers and organizations](https://www.keycloak.org/docs/latest/server_admin/#_managing_identity_provider_).
 
 ## Separate declarative membership from invitation side effects
 

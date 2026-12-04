@@ -27,7 +27,7 @@ succeeds.
 
 Keycloak documents attribute metadata, permissions, validations, annotations,
 groups, and unmanaged attributes in
-[Managing user profiles](https://www.keycloak.org/docs/latest/server_admin/#_user-profile).
+[Managing user profiles](https://www.keycloak.org/docs/latest/server_admin/#user-profile).
 Use that version-matched section as the semantic authority.
 
 ## Make permissions and validation visible
@@ -73,7 +73,7 @@ migration and verify counts before and after it.
 Keycloak can permit, restrict, or reject attributes not declared in the user
 profile. This affects older clients, federated providers, Admin API callers, and
 custom extensions. Review the upstream unmanaged-attribute policy in the
-[user-profile section](https://www.keycloak.org/docs/latest/server_admin/#_user-profile)
+[user-profile section](https://www.keycloak.org/docs/latest/server_admin/#user-profile)
 and the project's
 [unmanaged attributes guide](../../config/user-profile-unmanaged-attributes.md).
 
@@ -106,7 +106,7 @@ who can edit a value separately from who can view it.
 
 ## Evidence
 
-- [Keycloak user profiles](https://www.keycloak.org/docs/latest/server_admin/#_user-profile)
+- [Keycloak user profiles](https://www.keycloak.org/docs/latest/server_admin/#user-profile)
 - [Keycloak Admin REST API: Users](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_users)
 - [Project user-profile defaults guide](../../config/user-profile-default-values.md)
 - [Project unmanaged-attributes guide](../../config/user-profile-unmanaged-attributes.md)
@@ -118,4 +118,4 @@ who can edit a value separately from who can view it.
 - [Compatibility testing](2027-02-18-compatibility-testing-before-keycloak-upgrade.md)
 
 [Review user-profile guidance](../../config/user-profile-default-values.md){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="user_profiles_guide" }
-[Open Keycloak profile docs](https://www.keycloak.org/docs/latest/server_admin/#_user-profile){ .md-button data-analytics-event="source_open" data-analytics-label="user_profiles_keycloak" }
+[Open Keycloak profile docs](https://www.keycloak.org/docs/latest/server_admin/#user-profile){ .md-button data-analytics-event="source_open" data-analytics-label="user_profiles_keycloak" }
