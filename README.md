@@ -140,6 +140,32 @@ If a substituted YAML string starts with `{` or `[`, keycloak-config-cli attempt
 
 Do not commit private keys or other secrets to the configuration repository. Mount them at runtime and reference the mounted path instead.
 
+### Including YAML list items from a file
+
+A file substitution that stands on its own line in a YAML file can add list items to a list, for example environment-specific authentication flows next to shared ones:
+
+```yaml
+realm: demo
+authenticationFlows:
+  $(file:UTF-8:config/fragments/flows-$(env:STAGE).yml)
+  - alias: shared-flow
+    providerId: basic-flow
+    topLevel: true
+    builtIn: false
+    authenticationExecutions: []
+```
+
+```yaml
+# config/fragments/flows-dev.yml
+- alias: dev-only-flow
+  providerId: basic-flow
+  topLevel: true
+  builtIn: false
+  authenticationExecutions: []
+```
+
+The file is included into the document before it is parsed when the substitution is the only content of its line, is not inside a block scalar (`|` or `>`), and the file content is a YAML sequence (its first line that is not blank or a comment starts with `- `). The included lines are re-indented to the column of the substitution, so the file can use any indentation. All other substitutions are applied to the parsed values as described above.
+
 ### JavaScript Evaluation
 
 keycloak-config-cli supports an explicit JavaScript evaluation phase. This is an opt-in feature and can be enabled by `import.var-substitution.script-evaluation-enabled=true`.
