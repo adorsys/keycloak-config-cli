@@ -26,6 +26,7 @@ import java.util.Optional;
 import jakarta.ws.rs.client.ClientRequestContext;
 import jakarta.ws.rs.client.ClientRequestFilter;
 import jakarta.ws.rs.core.Form;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.UriBuilder;
 
@@ -55,6 +56,7 @@ public final class ClientAssertionFilter implements ClientRequestFilter {
         clientAuthenticationForm.remove("client_secret");
         clientAuthenticationForm.putSingle("client_assertion_type", CLIENT_ASSERTION_TYPE);
         clientAuthenticationForm.putSingle("client_assertion", clientAssertion);
+        requestContext.getHeaders().remove(HttpHeaders.AUTHORIZATION);
     }
 
     @SuppressWarnings("unchecked")

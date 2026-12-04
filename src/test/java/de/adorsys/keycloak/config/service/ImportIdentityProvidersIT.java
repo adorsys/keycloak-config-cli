@@ -778,9 +778,10 @@ class ImportIdentityProvidersIT extends AbstractImportIT {
 
         assertThat(identityProvider, notNullValue());
         assertThat(identityProvider.isEnabled(), is(false));
+        // Keycloak before 25 returns the client secret of an identity provider unmasked
         assertThat(identityProvider.getConfig(), allOf(
                 hasEntry("clientId", "example-client-id"),
-                hasEntry("clientSecret", "**********"),
+                hasEntry(is("clientSecret"), anyOf(is(ComponentRepresentation.SECRET_VALUE), is("example-client-secret"))),
                 hasEntry("tokenUrl", "https://example.com/protocol/openid-connect/token")
         ));
     }
