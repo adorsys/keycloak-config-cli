@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.service;
 
 import de.adorsys.keycloak.config.AbstractImportIT;
+import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.repository.OrganizationRepository;
@@ -42,6 +43,7 @@ import java.util.Optional;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.core.Is.is;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 @TestPropertySource(properties = {
@@ -230,6 +232,38 @@ class ImportOrganizationsIT extends AbstractImportIT {
                 .search(null, null, 0, 1000).stream()
                 .map(MemberRepresentation::getUsername)
                 .toList();
+    }
+
+    /**
+     * Keycloak answers these imports with an error. They must fail the import instead of being logged and skipped,
+     * and the organization must stay as it was.
+     */
+    @Test
+    @Order(23)
+    void shouldFailImportWhenKeycloakRefusesAnOrganizationChange() throws IOException {
+        String realm = "org-errors-test";
+        doImport("17.1_create_organizations_for_error_cases.json");
+
+        ImportProcessingException missingUser = assertThrows(ImportProcessingException.class,
+                () -> doImport("17.2_try-to_add_missing_user_as_member.json"));
+        assertThat(missingUser.getMessage(),
+                is("Cannot add user 'absent-user' to organization 'other' in realm 'org-errors-test': user not found"));
+
+        ImportProcessingException missingIdentityProvider = assertThrows(ImportProcessingException.class,
+                () -> doImport("17.3_try-to_link_missing_identity_provider.json"));
+        assertThat(missingIdentityProvider.getMessage(), allOf(
+                containsString("Cannot link identity provider 'missing-idp' to organization"),
+                containsString("HTTP 400")));
+
+        ImportProcessingException domainInUse = assertThrows(ImportProcessingException.class,
+                () -> doImport("17.4_try-to_use_domain_of_another_organization.json"));
+        assertThat(domainInUse.getMessage(), containsString("Cannot update organization 'other' in realm 'org-errors-test'"));
+
+        OrganizationRepresentation other = organizationRepository.getByAlias(realm, "other");
+        assertThat(other.getDomains().stream().map(OrganizationDomainRepresentation::getName).toList(),
+                contains("other.example"));
+        assertThat(organizationRepository.getMembers(realm, other.getId()), empty());
+        assertThat(organizationRepository.getIdentityProviders(realm, other.getId()), empty());
     }
 
     private void assertIdentityProviderLink(

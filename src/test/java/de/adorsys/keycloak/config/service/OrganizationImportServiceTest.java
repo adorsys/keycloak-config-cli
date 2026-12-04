@@ -20,6 +20,7 @@
 
 package de.adorsys.keycloak.config.service;
 
+import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresentation;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
@@ -50,6 +51,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -517,7 +521,7 @@ class OrganizationImportServiceTest {
     }
 
     @Test
-    void doImport_shouldSkipMemberWhenUserNotFound() {
+    void doImport_shouldFailWhenMemberUserNotFound() {
         RealmImport realmImport = new RealmImport();
         realmImport.setRealm("test");
 
@@ -542,9 +546,57 @@ class OrganizationImportServiceTest {
 
         when(userRepository.search(eq("test"), eq("missing-user"))).thenReturn(Optional.empty());
 
-        service.doImport(realmImport);
+        ImportProcessingException error = assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
 
+        assertEquals("Cannot add user 'missing-user' to organization 'org-a' in realm 'test': user not found", error.getMessage());
         verify(organizationRepository, never()).addMember(eq("test"), eq("org-a-id"), anyString());
+    }
+
+    @Test
+    void doImport_shouldFailWithoutChangesWhenAnAliasIsMissing() {
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test");
+        realmImport.setOrganizationsRaw(List.of(Map.of("alias", "org-a"), Map.of("alias", "", "name", "invalid")));
+
+        ImportProcessingException error = assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+
+        assertEquals("Cannot import organization 'invalid' in realm 'test': alias is missing", error.getMessage());
+        verify(organizationRepository, never()).create(anyString(), any());
+    }
+
+    @Test
+    void doImport_shouldFailWithoutChangesWhenAnAliasIsDeclaredTwice() {
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test");
+        realmImport.setOrganizationsRaw(List.of(
+                Map.of("alias", "created", "name", "Created"),
+                Map.of("alias", "created", "name", "Duplicate")));
+
+        ImportProcessingException error = assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+
+        assertEquals("Cannot import organizations in realm 'test': alias 'created' is declared more than once", error.getMessage());
+        verify(organizationRepository, never()).create(anyString(), any());
+    }
+
+    @Test
+    void doImport_shouldFailWhenKeycloakRefusesToLinkAnIdentityProvider() {
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test");
+        realmImport.setOrganizationsRaw(List.of(
+                Map.of("alias", "org-a", "identityProviders", List.of(Map.of("alias", "missing-idp")))));
+
+        OrganizationRepresentation existing = new OrganizationRepresentation();
+        existing.setId("org-a-id");
+        existing.setAlias("org-a");
+        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.of(existing));
+        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(existing);
+        when(organizationRepository.getIdentityProviders(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
+        ImportProcessingException refused = new ImportProcessingException("Cannot link identity provider: HTTP 400");
+        doThrow(refused).when(organizationRepository).addIdentityProvider("test", "org-a-id", "missing-idp");
+
+        ImportProcessingException error = assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+
+        assertSame(refused, error);
     }
 
     @Test

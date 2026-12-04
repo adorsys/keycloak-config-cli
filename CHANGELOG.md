@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- Organization import errors now fail the import with a non-zero exit code. Until now they were only logged as warnings and the run exited 0, so a Kubernetes Job reported success for a partly applied configuration. The import now fails when Keycloak refuses to create, update or delete an organization (for example a domain that another organization already uses), to add or remove a member, or to link or unlink an identity provider (for example an alias that does not exist), when a declared member user does not exist, and when an organization has no alias or the same alias is declared twice. Adding a member who already belongs to the organization, or linking an identity provider that is already linked, is still accepted [#1802](https://github.com/adorsys/keycloak-config-cli/issues/1802)
+
 ### Added
 - Import per-organization identity-provider link settings (`autoMembership` and `membershipType`) on Keycloak 26.8+, preserving alias-only imports and independently reconciling a shared identity provider for each organization [#1729](https://github.com/adorsys/keycloak-config-cli/issues/1729)
 
