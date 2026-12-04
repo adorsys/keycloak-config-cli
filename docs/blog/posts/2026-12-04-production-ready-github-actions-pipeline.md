@@ -34,7 +34,7 @@ and verify the resulting Keycloak state.
 ## The workflow
 
 The complete example is
-[`examples/flagship/github-actions-pipeline/apply-keycloak.yml`](https://github.com/adorsys/keycloak-config-cli/blob/codex/complete-editorial-roadmap/examples/flagship/github-actions-pipeline/apply-keycloak.yml).
+[`examples/flagship/github-actions-pipeline/apply-keycloak.yml`](https://github.com/adorsys/keycloak-config-cli/blob/feat/documentation/examples/flagship/github-actions-pipeline/apply-keycloak.yml).
 Its important controls are visible together:
 
 ```yaml
@@ -159,5 +159,5 @@ Keycloak's Admin REST operations are indexed in the official
 - [Authentication guide](../../guides/authentication.md)
 - [CI/CD deployment guide](../../use-cases/ci-cd.md)
 
-[Copy the verified workflow](https://github.com/adorsys/keycloak-config-cli/tree/codex/complete-editorial-roadmap/examples/flagship/github-actions-pipeline){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="github_actions_example" }
+[Copy the verified workflow](https://github.com/adorsys/keycloak-config-cli/tree/feat/documentation/examples/flagship/github-actions-pipeline){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="github_actions_example" }
 [Review CI/CD guidance](../../use-cases/ci-cd.md){ .md-button data-analytics-event="article_cta" data-analytics-label="github_actions_guide" }
