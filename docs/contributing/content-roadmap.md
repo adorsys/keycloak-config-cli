@@ -201,9 +201,11 @@ scheduled publication gate pass.
 - [x] Publish benchmarks with reproducible methodology.
 - [ ] Publish the first real user case study.
 
-**Status: 9/10 completed.** The remaining item requires a real consenting user.
-The [case-study program](case-study-program.md) and recruitment gate are ready;
-preparation is not misreported as a customer story.
+**Status: 9/10 completed.** A real user has volunteered and the
+[case-study program](case-study-program.md) is now collecting sanitized
+evidence. Interest is not publication consent: participant approval, technical
+and editorial review, canonical publication, and distribution approval remain
+open, so preparation is not misreported as a customer story.
 
 ## Phase 9 — distribution system
 

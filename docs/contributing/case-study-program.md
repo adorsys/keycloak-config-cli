@@ -15,6 +15,18 @@ migration, CI/CD, multi-environment operation, upgrades, scale, security
 boundaries, or recovery from a failure. Successful and difficult experiences
 are both valuable when evidence and limitations are publishable.
 
+## Current evidence intake
+
+On December 4, 2026, `jwklijnsma` [volunteered publicly](https://github.com/adorsys/keycloak-config-cli/discussions/1845#discussioncomment-20136876)
+to describe an OpenShift, ArgoCD, and Helm GitOps deployment, including
+Keycloak 26.8.1 upgrade experience. The project has requested a sanitized
+version matrix, deployment flow, ownership boundaries, verification method,
+upgrade observations, and limitations in the
+[public follow-up](https://github.com/adorsys/keycloak-config-cli/discussions/1845#discussioncomment-20137563).
+
+This is evidence intake, not publication consent. No company identity,
+quotation, operational outcome, or draft is approved for publication yet.
+
 ## Evidence requested
 
 - kccli and Keycloak version scope;
@@ -47,5 +59,5 @@ The article is marked complete only after:
 5. the canonical website article is live; and
 6. the participant approves any distribution copy.
 
-Until then, the roadmap item remains externally blocked. Recruitment activity
-is preparation, not a published case study.
+Until then, the roadmap item remains incomplete. Recruitment and evidence
+intake are preparation, not a published case study.
