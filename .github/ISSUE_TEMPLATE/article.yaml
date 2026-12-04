@@ -1,0 +1,80 @@
+name: Article proposal
+description: Propose or update an evidence-backed keycloak-config-cli article
+title: "docs: article — "
+labels:
+  - documentation
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Describe the reader outcome and evidence plan. General Keycloak topics
+        belong elsewhere unless keycloak-config-cli is essential to the result.
+  - type: input
+    id: reader
+    attributes:
+      label: Primary reader and job
+      placeholder: Platform engineer who needs to...
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Problem, risk, and promised outcome
+    validations:
+      required: true
+  - type: input
+    id: kccli-version
+    attributes:
+      label: keycloak-config-cli version
+      placeholder: 6.6.0
+    validations:
+      required: true
+  - type: input
+    id: keycloak-version
+    attributes:
+      label: Keycloak version
+      placeholder: 26.8.1
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Primary evidence
+      description: Immutable kccli links, exact official Keycloak sections, and related issues.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Reproducible example and assertions
+      description: State how success, failure, and a repeated import will be verified.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Deletion, compatibility, and security implications
+    validations:
+      required: true
+  - type: dropdown
+    id: series
+    attributes:
+      label: Series
+      options:
+        - Flagship
+        - Production operations
+        - Keycloak features
+        - Trust and authority
+        - Release note
+        - Community case study
+    validations:
+      required: true
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: Author agreement
+      options:
+        - label: I will not publish unsupported compatibility, security, or performance claims.
+          required: true
+        - label: I will use the technical and editorial review checklists.
+          required: true
