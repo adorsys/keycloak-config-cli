@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.service;
 
 import de.adorsys.keycloak.config.exception.InvalidImportException;
+import de.adorsys.keycloak.config.exception.KeycloakRepositoryException;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.repository.ClientRepository;
@@ -44,6 +45,8 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
 
 @Service
 @ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "IMPORT", matchIfMissing = true)
@@ -52,6 +55,7 @@ public class UserImportService {
 
     private static final String[] ALWAYS_IGNORED_PROPERTIES_FOR_UPDATE = {"realmRoles", "clientRoles", "serviceAccountClientId", "attributes"};
     private static final String USER_LABEL_FOR_INITIAL_CREDENTIAL = "initial";
+    private static final String REALM_MANAGEMENT_CLIENT_ID = "realm-management";
 
     private final RealmRepository realmRepository;
     private final UserRepository userRepository;
@@ -444,6 +448,11 @@ public class UserImportService {
                 List<String> clientRolesToAdd = searchForMissing(clientRolesToImport, existingClientLevelRoles);
                 if (clientRolesToAdd.isEmpty()) return;
 
+                if (isRealmManagementClient()) {
+                    addRealmManagementRoles(clientRolesToAdd);
+                    return;
+                }
+
                 List<RoleRepresentation> clientRoles = roleRepository
                         .getClientRolesByName(realmName, clientId, clientRolesToAdd);
 
@@ -463,7 +472,75 @@ public class UserImportService {
                 logger.debug("Remove client-level roles {} for client '{}' from user '{}' in realm '{}'",
                         clientRolesToRemove, clientId, userToImport.getUsername(), realmName);
 
-                roleRepository.removeClientRolesForUser(realmName, userToImport.getUsername(), clientId, clientRoles);
+                try {
+                    roleRepository.removeClientRolesForUser(realmName, userToImport.getUsername(), clientId, clientRoles);
+                } catch (WebApplicationException e) {
+                    if (!isRealmManagementClient() || !isForbidden(e)) throw e;
+
+                    logger.warn("Skipping the removal of client roles {} of client '{}' from user '{}' in realm '{}': "
+                                    + "Keycloak refused it with 403",
+                            clientRolesToRemove, clientId, userToImport.getUsername(), realmName);
+                }
+            }
+
+            /**
+             * Roles of the system client {@code realm-management} are assigned with warn-and-skip semantics (#1803).
+             * With fine-grained admin permissions v2, some of these roles (for example {@code query-clients} in
+             * configurations written for v1) can be missing, or Keycloak can refuse to let the importing client assign
+             * them. Such a role is skipped with a warning, so the user and the rest of the import are still applied.
+             * Roles of all other clients keep failing the import when they are missing.
+             */
+            private void addRealmManagementRoles(List<String> roleNames) {
+                List<RoleRepresentation> foundRoles = new ArrayList<>();
+                for (String roleName : roleNames) {
+                    try {
+                        foundRoles.addAll(roleRepository.getClientRolesByName(realmName, clientId, List.of(roleName)));
+                    } catch (KeycloakRepositoryException | NotFoundException e) {
+                        warnSkippedRole(roleName, "the role does not exist");
+                    } catch (WebApplicationException e) {
+                        if (!isForbidden(e)) throw e;
+                        warnSkippedRole(roleName, "Keycloak refused to read the role with 403");
+                    }
+                }
+                if (foundRoles.isEmpty()) return;
+
+                logger.debug("Add client-level roles {} for client '{}' to user '{}' in realm '{}'",
+                        foundRoles.stream().map(RoleRepresentation::getName).toList(), clientId,
+                        userToImport.getUsername(), realmName);
+
+                try {
+                    roleRepository.addClientRolesToUser(realmName, userToImport.getUsername(), clientId, foundRoles);
+                } catch (WebApplicationException e) {
+                    if (!isForbidden(e)) throw e;
+                    // assign the roles one by one, so the roles Keycloak permits are still assigned
+                    for (RoleRepresentation role : foundRoles) {
+                        addSingleRealmManagementRole(role);
+                    }
+                }
+            }
+
+            private void addSingleRealmManagementRole(RoleRepresentation role) {
+                try {
+                    roleRepository.addClientRolesToUser(realmName, userToImport.getUsername(), clientId, List.of(role));
+                } catch (WebApplicationException e) {
+                    if (!isForbidden(e)) throw e;
+                    warnSkippedRole(role.getName(), "Keycloak refused the assignment with 403");
+                }
+            }
+
+            private void warnSkippedRole(String roleName, String reason) {
+                logger.warn("Skipping client role '{}' of client '{}' for user '{}' in realm '{}': {}. "
+                                + "With fine-grained admin permissions v2, some realm-management roles are not available "
+                                + "or cannot be assigned by the importing client.",
+                        roleName, clientId, userToImport.getUsername(), realmName, reason);
+            }
+
+            private boolean isRealmManagementClient() {
+                return REALM_MANAGEMENT_CLIENT_ID.equals(clientId);
+            }
+
+            private boolean isForbidden(WebApplicationException e) {
+                return e.getResponse() != null && e.getResponse().getStatus() == 403;
             }
         }
     }
