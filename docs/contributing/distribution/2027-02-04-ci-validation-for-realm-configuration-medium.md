@@ -2,8 +2,7 @@
 
 Publication state: prepared for February 4, 2027 after the canonical article.
 
-Canonical URL:
-https://adorsys.github.io/keycloak-config-cli/blog/ci-validation-for-realm-configuration/
+Canonical URL: `https://adorsys.github.io/keycloak-config-cli/blog/ci-validation-for-realm-configuration/`
 
 Suggested title: Validate Keycloak Realm Configuration Before Production
 
