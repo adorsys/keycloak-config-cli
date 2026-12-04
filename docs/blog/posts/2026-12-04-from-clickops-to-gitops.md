@@ -93,7 +93,7 @@ clients:
 ```
 
 The file is
-[`examples/flagship/clickops-to-gitops/realm.yaml`](https://github.com/adorsys/keycloak-config-cli/blob/codex/complete-editorial-roadmap/examples/flagship/clickops-to-gitops/realm.yaml).
+[`examples/flagship/clickops-to-gitops/realm.yaml`](https://github.com/adorsys/keycloak-config-cli/blob/feat/documentation/examples/flagship/clickops-to-gitops/realm.yaml).
 
 ## Run a pinned import
 
@@ -170,5 +170,5 @@ produce. The YAML is the easy part.
 - [Managed-resource behavior](../../config/managed-resource.md)
 - [Migrate an existing realm](../../use-cases/migrate-existing-realm.md)
 
-[Run the verified example](https://github.com/adorsys/keycloak-config-cli/tree/codex/complete-editorial-roadmap/examples/flagship/clickops-to-gitops){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="clickops_gitops_example" }
+[Run the verified example](https://github.com/adorsys/keycloak-config-cli/tree/feat/documentation/examples/flagship/clickops-to-gitops){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="clickops_gitops_example" }
 [Review managed-resource boundaries](../../config/managed-resource.md){ .md-button data-analytics-event="article_cta" data-analytics-label="clickops_gitops_managed" }

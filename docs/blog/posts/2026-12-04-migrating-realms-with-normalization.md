@@ -117,7 +117,7 @@ clients:
 ```
 
 All three complete files are under
-[`examples/flagship/realm-normalization`](https://github.com/adorsys/keycloak-config-cli/tree/codex/complete-editorial-roadmap/examples/flagship/realm-normalization).
+[`examples/flagship/realm-normalization`](https://github.com/adorsys/keycloak-config-cli/tree/feat/documentation/examples/flagship/realm-normalization).
 
 ## Review what automation cannot infer
 
@@ -175,5 +175,5 @@ project's broader compatibility policy is explained in
 - [Migrate an existing realm](../../use-cases/migrate-existing-realm.md)
 - [Compatibility policy](../../compatibility/overview.md)
 
-[Run the normalization fixture](https://github.com/adorsys/keycloak-config-cli/tree/codex/complete-editorial-roadmap/examples/flagship/realm-normalization){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="normalization_example" }
+[Run the normalization fixture](https://github.com/adorsys/keycloak-config-cli/tree/feat/documentation/examples/flagship/realm-normalization){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="normalization_example" }
 [Open the migration guide](../../use-cases/migrate-existing-realm.md){ .md-button data-analytics-event="article_cta" data-analytics-label="normalization_migration" }
