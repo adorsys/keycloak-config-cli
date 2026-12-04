@@ -128,7 +128,8 @@ benchmark does not cover.
 - [v6.6.0 managed-family semantics](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L27-L40)
 - [v6.6.0 import defaults](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/main/resources/application.properties#L28-L46)
 - [Keycloak large single-file export warning](https://www.keycloak.org/server/importExport#_exporting_a_realm_to_a_file)
-- [Keycloak observability](https://www.keycloak.org/observability/)
+- [Keycloak health checks](https://www.keycloak.org/observability/health)
+- [Keycloak metrics](https://www.keycloak.org/observability/configuration-metrics)
 
 ## Related reading
 
