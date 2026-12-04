@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - YAML workflows with an unquoted `on:` key can be imported. YAML 1.1 reads that key as the boolean `true`, so the import failed with `Unrecognized field "true"`; quoting it as `"on":` was required until now [#1667](https://github.com/adorsys/keycloak-config-cli/issues/1667)
 - Signed JWT client assertions (`keycloak.client-assertion-file`) with `keycloak.grant-type=client_credentials` now work in the images for Keycloak 21 to 26.0. These images use a Keycloak admin client before 26.0.4, which requires a client secret for `client_credentials`, so keycloak-config-cli failed at startup with `clientSecret required with grant_type=client_credentials`.
 - Importing client roles (`roles.client`) no longer lists every client of the realm in one request. The clients are read in pages of 100, so the import no longer runs past Keycloak's transaction timeout in realms with thousands of clients, where it failed with a `JsonMappingException` on the cut-off response [#1799](https://github.com/adorsys/keycloak-config-cli/issues/1799)
+- Organization members past the first 10 are now taken into account. Keycloak returns only the first 10 members of an organization unless asked for more, so with `import.managed.organization=full` members past the first 10 were never removed, and with `no-delete` they were added again on every run. The members are now read in pages of 100 [#1802](https://github.com/adorsys/keycloak-config-cli/issues/1802)
 
 ## [6.6.0] - 2026-11-24
 

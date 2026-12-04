@@ -203,6 +203,35 @@ class ImportOrganizationsIT extends AbstractImportIT {
         assertIdentityProviderLink(realm, "contoso", "shared-corporate-idp", true, "MANAGED");
     }
 
+    /**
+     * Keycloak returns only the first 10 members of an organization without paging parameters, so the members are
+     * read page by page. Without that, members past the first page are never removed with managed=full.
+     */
+    @Test
+    @Order(22)
+    void shouldManageOrganizationMembersBeyondFirstPage() throws IOException {
+        String realm = "org-members-paging-test";
+
+        doImport("15_create_organization_with_more_than_100_members.json");
+
+        String organizationId = organizationRepository.getByAlias(realm, "paging").getId();
+        assertThat(memberUsernames(realm, organizationId), hasSize(105));
+
+        doImport("16_remove_members_beyond_first_page.json");
+
+        List<String> members = memberUsernames(realm, organizationId);
+        assertThat(members, hasSize(102));
+        assertThat(members, not(hasItems("member-102", "member-103", "member-104")));
+    }
+
+    // Reads the members directly from Keycloak in one large page, independent of OrganizationRepository
+    private List<String> memberUsernames(String realm, String organizationId) {
+        return keycloakProvider.getInstance().realm(realm).organizations().get(organizationId).members()
+                .search(null, null, 0, 1000).stream()
+                .map(MemberRepresentation::getUsername)
+                .toList();
+    }
+
     private void assertIdentityProviderLink(
             String realm,
             String organizationAlias,
