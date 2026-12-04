@@ -16,7 +16,7 @@ retained the top-level realm ID—an important reminder that normalization still
 needs human review.
 
 Which environment-specific fields have surprised you during a realm
-migration? <https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/migrating-realms-with-normalization/?utm_source=github&utm_medium=discussion&utm_campaign=flagship_normalization>
+migration? `https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/migrating-realms-with-normalization/?utm_source=github&utm_medium=discussion&utm_campaign=flagship_normalization`
 
 ## Medium adaptation
 
@@ -37,14 +37,14 @@ Our executable kccli 6.6.0 fixture found that:
 - the reviewed YAML must still be imported and behavior-tested.
 
 Which realm-export field do you never carry between environments?
-<https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/migrating-realms-with-normalization/?utm_source=linkedin&utm_medium=social&utm_campaign=flagship_normalization>
+`https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/migrating-realms-with-normalization/?utm_source=linkedin&utm_medium=social&utm_campaign=flagship_normalization`
 
 ## Slack
 
 New migration guide with before, normalized, and human-reviewed realm files.
 The kccli 6.6.0 test caught a limitation: the top-level realm ID remained even
 though the client ID was removed. What field should our next fixture cover?
-<https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/migrating-realms-with-normalization/?utm_source=slack&utm_medium=community&utm_campaign=flagship_normalization>
+`https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/migrating-realms-with-normalization/?utm_source=slack&utm_medium=community&utm_campaign=flagship_normalization`
 
 ## Contributor variants
 

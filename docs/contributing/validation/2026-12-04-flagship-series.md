@@ -80,7 +80,7 @@ when none exists, inspect the warning and compare every changed field.
 
 ## Primary references
 
-- [Keycloak Admin Console realm configuration](https://www.keycloak.org/docs/latest/server_admin/#configuring-realms)
+- [Keycloak Admin Console realm configuration](https://www.keycloak.org/docs/latest/server_admin/#_configuring-realms)
 - [Keycloak import/export behavior](https://www.keycloak.org/server/importExport)
 - [Keycloak Admin CLI](https://www.keycloak.org/docs/latest/server_admin/#admin-cli)
 - [keycloak-config-cli v6.6.0 quick start](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/README.md#L41-L69)

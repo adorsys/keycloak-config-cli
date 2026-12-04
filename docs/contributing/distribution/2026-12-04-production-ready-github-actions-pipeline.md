@@ -17,7 +17,7 @@ Keycloak rejected an unsupported protocol with HTTP 400 and the harness
 required the job to fail.
 
 Which post-deployment assertion has caught the most valuable Keycloak failure
-for your team? <https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/production-ready-github-actions-pipeline/?utm_source=github&utm_medium=discussion&utm_campaign=flagship_actions>
+for your team? `https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/production-ready-github-actions-pipeline/?utm_source=github&utm_medium=discussion&utm_campaign=flagship_actions`
 
 ## Medium adaptation
 
@@ -38,7 +38,7 @@ Our tested GitHub Actions pattern adds the controls around keycloak-config-cli:
 - a tested HTTP 400 path that fails the workflow.
 
 What does your Keycloak pipeline verify after a successful process exit?
-<https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/production-ready-github-actions-pipeline/?utm_source=linkedin&utm_medium=social&utm_campaign=flagship_actions>
+`https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/production-ready-github-actions-pipeline/?utm_source=linkedin&utm_medium=social&utm_campaign=flagship_actions`
 
 ## Slack
 
@@ -46,7 +46,7 @@ New workflow guide: a guarded GitHub Actions deployment for kccli with scoped
 permissions, environment secrets, concurrency, validation, and post-import
 checks. The companion harness proves both repeated success and a server-side
 failure. Which assertion should we add next?
-<https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/production-ready-github-actions-pipeline/?utm_source=slack&utm_medium=community&utm_campaign=flagship_actions>
+`https://adorsys.github.io/keycloak-config-cli/blog/2026/12/04/production-ready-github-actions-pipeline/?utm_source=slack&utm_medium=community&utm_campaign=flagship_actions`
 
 ## Contributor variants
 

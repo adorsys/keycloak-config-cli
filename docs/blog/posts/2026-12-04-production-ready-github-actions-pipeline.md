@@ -83,7 +83,7 @@ Keep the workflow's token at `contents: read`. The workflow talks to Keycloak
 with a separate service account; it does not need repository write access.
 Grant that Keycloak account only the administration roles needed for the
 managed realms. Keycloak describes realm administration and role mappings in
-[Dedicated realm admin consoles](https://www.keycloak.org/docs/latest/server_admin/#dedicated-realm-admin-consoles).
+[Dedicated realm admin consoles](https://www.keycloak.org/docs/latest/server_admin/#_per_realm_admin_permissions).
 
 ## Do not overlap production imports
 
@@ -101,7 +101,7 @@ Operational ownership still needs one agreed production path.
 The client secret is read from a GitHub environment secret and passed as an
 environment variable. It never appears in the realm YAML or the Docker command
 as a literal. keycloak-config-cli documents the client-credentials properties
-in the pinned [v6.6.0 configuration reference, lines 13–25](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/CONFIGURATION.md#L13-L25).
+in the pinned [v6.6.0 executable defaults, lines 11–16](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/main/resources/application.properties#L11-L16).
 
 Also protect logs. Do not enable HTTP body or realm-configuration logging in a
 production workflow until you have tested what the selected level exposes.
