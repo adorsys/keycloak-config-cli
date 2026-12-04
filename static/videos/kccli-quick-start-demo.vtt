@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00.000 --> 00:05.000
+keycloak-config-cli
+Keycloak configuration as code in 45 seconds.
+A small, repeatable workflow—with verification.
+
+00:05.000 --> 00:13.000
+1. Review realm.yaml in Git.
+Realm: customer-portal.
+Client: customer-web.
+Role: customer-support.
+
+00:13.000 --> 00:27.000
+2. Apply a pinned image.
+Run keycloak-config-cli 6.6.0 for Keycloak 26.8.1 with realm.yaml mounted read-only.
+
+00:27.000 --> 00:39.000
+3. Re-run and verify independently.
+The second import succeeds. The Admin API confirms the realm, client, and role.
+Failures stop the pipeline.
+
+00:39.000 --> 00:45.000
+Copy the verified example from the keycloak-config-cli Quick Start.
+Exact versions. Reviewable state. Independent checks.

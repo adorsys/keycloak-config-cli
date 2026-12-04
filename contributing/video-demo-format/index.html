@@ -4604,6 +4604,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="First demo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#transcript" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transcript
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5548,6 +5565,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="First demo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#transcript" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transcript
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5617,10 +5651,39 @@ It was rendered from the committed
 source so text, timing, and versions are reviewable. It points viewers to the
 verified Quick Start rather than claiming the animation itself executed kccli.</p>
 <video controls preload="metadata" width="100%" data-analytics-label="kccli_quick_start_demo">
-  <source src="../static/videos/kccli-quick-start-demo.mp4" type="video/mp4">
+  <source src="../../static/videos/kccli-quick-start-demo.mp4" type="video/mp4">
+  <track
+    kind="captions"
+    src="../../static/videos/kccli-quick-start-demo.vtt"
+    srclang="en"
+    label="English"
+    default>
   Your browser does not support embedded MP4 video.
 </video>
 
+<h3 id="transcript">Transcript</h3>
+<p><strong>0:00–0:05 — Outcome.</strong> keycloak-config-cli: Keycloak configuration as code
+in 45 seconds. A small, repeatable workflow—with verification.</p>
+<p><strong>0:05–0:13 — Review.</strong> Review <code>realm.yaml</code> in Git. The example declares the
+<code>customer-portal</code> realm, <code>customer-web</code> client, and <code>customer-support</code> role.</p>
+<p><strong>0:13–0:27 — Apply.</strong> Run the pinned
+<code>adorsys/keycloak-config-cli:6.6.0-26.8.1</code> image with <code>realm.yaml</code> mounted
+read-only.</p>
+<p><strong>0:27–0:39 — Verify.</strong> Re-run the import and verify independently: the second
+import succeeds, the Admin API confirms the realm, client, and role, and a
+failed import stops the pipeline.</p>
+<p><strong>0:39–0:45 — Next step.</strong> Copy the verified example from the
+<a href="../../quick-start/">Quick Start</a>. Exact versions, reviewable state, and
+independent checks.</p>
+<p>The captions are stored in the committed
+<a href="../../static/videos/kccli-quick-start-demo.vtt"><code>kccli-quick-start-demo.vtt</code></a>
+file. The animation summarizes the separately verified Quick Start; it is not
+recorded evidence that the commands executed inside the video.</p>
+<p>The review-ready YouTube title, description, limitations, links, and social
+copy are maintained in
+<code>docs/contributing/distribution/kccli-quick-start-demo.md</code>. Distribution drafts
+are intentionally excluded from the public site until their external channel
+gate passes.</p>
 <h2 id="youtube-description-template">YouTube description template</h2>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Outcome: &lt;one verified result&gt;
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
