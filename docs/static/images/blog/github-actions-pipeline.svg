@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" role="img" aria-labelledby="title desc">
+  <title id="title">Production GitHub Actions deployment gates</title>
+  <desc id="desc">A configuration change passes review, a protected environment, a serialized import, and verification. Failures stop the workflow.</desc>
+  <rect width="1200" height="410" rx="24" fill="#071a35"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <g fill="#102a4c" stroke="#22d3ee" stroke-width="3"><rect x="45" y="80" width="205" height="120" rx="18"/><rect x="330" y="80" width="205" height="120" rx="18"/><rect x="615" y="80" width="205" height="120" rx="18"/><rect x="900" y="80" width="205" height="120" rx="18"/></g>
+    <g fill="#f8fafc" font-size="23" font-weight="600"><text x="147" y="135">Review</text><text x="432" y="135">Environment</text><text x="717" y="135">Import</text><text x="1002" y="135">Verify</text></g>
+    <g fill="#cbd5e1" font-size="17"><text x="147" y="170">paths + approval</text><text x="432" y="170">scoped secrets</text><text x="717" y="170">one run at a time</text><text x="1002" y="170">client + role checks</text></g>
+    <g stroke="#22d3ee" stroke-width="5"><path d="M250 140H320"/><path d="M535 140H605"/><path d="M820 140H890"/></g>
+    <rect x="420" y="275" width="360" height="80" rx="18" fill="#3f1d2e" stroke="#fb7185" stroke-width="3"/>
+    <text x="600" y="310" fill="#fff" font-size="21" font-weight="600">Any failed import or assertion</text><text x="600" y="338" fill="#fecdd3" font-size="17">returns a failed workflow—no false success</text>
+    <path d="M1002 205V245H600V265" fill="none" stroke="#fb7185" stroke-width="4" stroke-dasharray="10 8"/>
+  </g>
+</svg>

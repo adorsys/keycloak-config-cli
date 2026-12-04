@@ -101,6 +101,10 @@ multiple articles.
 
 ## Technical definition of done
 
+Use the dedicated [Technical Review Checklist](technical-review-checklist.md)
+and record its evidence. The summary below remains the minimum definition of
+done.
+
 Before publication, verify that the article:
 
 - names the tested keycloak-config-cli and Keycloak versions;
@@ -168,7 +172,8 @@ parameter-free; add campaign parameters only to links that readers click.
 
 ## Review and maintenance
 
-At least one maintainer must validate technical claims and commands. Review an
-article after a related keycloak-config-cli or Keycloak behavior change. Update
-the `date.updated` value after a substantive revision; if the guidance is no
-longer safe or correct, add a prominent warning until it can be repaired.
+At least one maintainer must validate technical claims and commands. Complete
+the [Editorial Review Checklist](editorial-review-checklist.md) before
+publication. Review an article after a related keycloak-config-cli or Keycloak
+behavior change and follow the [Article Maintenance Policy](article-maintenance-policy.md)
+for warnings, replacements, and retirement.

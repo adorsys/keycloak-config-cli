@@ -1,0 +1,8 @@
+realm: normalization-example
+displayName: Normalization Example
+enabled: true
+clients:
+  - clientId: normalized-web
+    publicClient: true
+    redirectUris:
+      - https://normalized.example.com/callback

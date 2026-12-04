@@ -1,0 +1,43 @@
+name: Apply Keycloak configuration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["keycloak/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keycloak-production
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply reviewed realm configuration
+        env:
+          KEYCLOAK_URL: ${{ vars.KEYCLOAK_URL }}
+          KEYCLOAK_CLIENTID: keycloak-config-cli
+          KEYCLOAK_CLIENTSECRET: ${{ secrets.KEYCLOAK_CONFIG_CLI_SECRET }}
+          KEYCLOAK_GRANTTYPE: client_credentials
+        run: |
+          docker run --rm \
+            -e KEYCLOAK_URL \
+            -e KEYCLOAK_CLIENTID \
+            -e KEYCLOAK_CLIENTSECRET \
+            -e KEYCLOAK_GRANTTYPE \
+            -e IMPORT_FILES_LOCATIONS='/config/*.yaml' \
+            -e IMPORT_VALIDATE=true \
+            -e IMPORT_REMOTE_STATE_ENABLED=true \
+            -v "$PWD/keycloak:/config:ro" \
+            adorsys/keycloak-config-cli:6.6.0-26.8.1
+      - name: Verify resulting state
+        env:
+          KEYCLOAK_URL: ${{ vars.KEYCLOAK_URL }}
+          KEYCLOAK_TEST_CLIENT_SECRET: ${{ secrets.KEYCLOAK_TEST_CLIENT_SECRET }}
+        run: ./test/verify-realm.sh

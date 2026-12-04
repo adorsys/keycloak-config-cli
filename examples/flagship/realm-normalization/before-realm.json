@@ -1,0 +1,22 @@
+{
+  "id": "generated-id-do-not-keep",
+  "realm": "normalization-example",
+  "displayName": "Normalization Example",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": false,
+  "clients": [
+    {
+      "id": "generated-client-id",
+      "clientId": "normalized-web",
+      "enabled": true,
+      "publicClient": true,
+      "redirectUris": ["https://normalized.example.com/callback"]
+    }
+  ]
+}
