@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.keycloak.admin.client.resource.RealmResource;
 import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.RealmRepresentation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +59,23 @@ class AuthorizeImportUsingServiceAccountIT extends AbstractImportIT {
         ClientRepresentation client = keycloakRepository.getClient(REALM_NAME, "config-cli-master");
 
         assertThat(client.isServiceAccountsEnabled(), is(true));
+
+        allowAdminApi(REALM_NAME, "config-cli-master");
+    }
+
+    /**
+     * Keycloak 26.8.2+ accepts Admin API tokens only from clients that have the built-in
+     * {@code kc-admin-api} client scope (CVE-2026-19688); Keycloak assigns it to admin-cli and security-admin-console only.
+     * Older versions have no such scope, and nothing is changed there.
+     */
+    void allowAdminApi(String realmName, String clientId) {
+        RealmResource realm = keycloakProvider.getInstance().realm(realmName);
+        realm.clientScopes().findAll().stream()
+                .filter(scope -> "kc-admin-api".equals(scope.getName()))
+                .findFirst()
+                .ifPresent(scope -> realm.clients()
+                        .get(keycloakRepository.getClient(realmName, clientId).getId())
+                        .addDefaultClientScope(scope.getId()));
     }
 
     @SuppressWarnings("SpringJavaAutowiredMembersInspection")
@@ -85,6 +103,8 @@ class AuthorizeImportUsingServiceAccountIT extends AbstractImportIT {
             ClientRepresentation client = keycloakRepository.getClient(REALM_NAME, "config-cli");
 
             assertThat(client.isServiceAccountsEnabled(), is(true));
+
+            allowAdminApi(REALM_NAME, "config-cli");
         }
 
         @Test

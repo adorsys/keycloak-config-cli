@@ -81,7 +81,7 @@ class OrganizationImportServiceTest {
 
         when(importConfigProperties.getManaged()).thenReturn(managedProperties);
         when(managedProperties.getOrganization()).thenReturn(ImportManagedPropertiesValues.NO_DELETE);
-        when(keycloakProvider.getKeycloakVersion()).thenReturn("26.8.1");
+        when(keycloakProvider.getKeycloakVersion()).thenReturn("26.8.2");
 
         service = new OrganizationImportService(
                 organizationRepository, userRepository, importConfigProperties, keycloakProvider);

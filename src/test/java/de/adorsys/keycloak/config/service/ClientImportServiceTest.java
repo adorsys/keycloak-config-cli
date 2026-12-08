@@ -35,6 +35,7 @@ import org.keycloak.representations.idm.ProtocolMapperRepresentation;
 import org.keycloak.representations.idm.authorization.ResourceServerRepresentation;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import jakarta.ws.rs.ForbiddenException;
@@ -216,6 +217,50 @@ class ClientImportServiceTest {
         realmImport.setClients(List.of(imported));
 
         assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+    }
+
+    @Test
+    void shouldSkipAdminPermissionsClientInFlowBindingOverridesWhenFgapV2Active() {
+        when(keycloakProvider.isFgapV2Active()).thenReturn(true);
+
+        ClientRepresentation adminPermissions = new ClientRepresentation();
+        adminPermissions.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+        adminPermissions.setAuthenticationFlowBindingOverrides(Map.of());
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setClients(List.of(adminPermissions));
+
+        service.doImportDependencies(realmImport);
+
+        verifyNoInteractions(clientRepository);
+    }
+
+    @Test
+    void shouldSkipAdminPermissionsClientUpdateWhenKeycloakForbidsIt() {
+        ClientRepresentation existing = new ClientRepresentation();
+        existing.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+        existing.setDescription("existing description");
+
+        ClientRepresentation imported = new ClientRepresentation();
+        imported.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+        imported.setDescription("changed description");
+        imported.setProtocolMappers(List.of(new ProtocolMapperRepresentation()));
+        imported.setDefaultClientScopes(List.of("profile"));
+
+        when(clientRepository.searchByClientId("test-realm", ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID))
+                .thenReturn(Optional.of(existing));
+        doThrow(new ForbiddenException()).when(clientRepository).update(eq("test-realm"), any());
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setClients(List.of(imported));
+
+        service.doImport(realmImport);
+
+        verify(clientRepository, times(1)).update(eq("test-realm"), any());
+        verify(clientRepository, never()).getProtocolMappers(anyString(), anyString());
+        verifyNoInteractions(clientScopeRepository);
     }
 
     private static ClientRepresentation realmManagementClient(String description) {

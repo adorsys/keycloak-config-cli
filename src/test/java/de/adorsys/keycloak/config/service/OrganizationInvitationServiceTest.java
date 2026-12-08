@@ -55,7 +55,7 @@ class OrganizationInvitationServiceTest {
         repository = mock(OrganizationInvitationRepository.class);
         service = new OrganizationInvitationService(repository);
 
-        when(repository.getKeycloakVersion()).thenReturn("26.8.1");
+        when(repository.getKeycloakVersion()).thenReturn("26.8.2");
         when(repository.organizationsEnabled(REALM)).thenReturn(true);
         when(repository.getOrganization(REALM, "acme")).thenReturn(organization(true));
     }
