@@ -46,6 +46,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportManagedProperties.ImportManagedPropertiesValues;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -583,5 +584,66 @@ class RoleImportServiceTest {
         role.setAttributes(attributes);
 
         return role;
+    }
+
+    // Issue #1861: with default protected-role settings, a custom "admin" realm role in an
+    // application realm must be updated and have its composites reconciled; only the built-in
+    // "admin" role of the master realm stays protected.
+    @Nested
+    class CustomAdminRoleOutsideMasterRealm {
+        private static final String APP_REALM = "cli-composite-repro";
+
+        private RoleRepresentation compositeAdmin(String description) {
+            RoleRepresentation admin = role("admin", description);
+            admin.setComposite(true);
+            RoleRepresentation.Composites composites = new RoleRepresentation.Composites();
+            composites.setRealm(Set.of("app-reader"));
+            admin.setComposites(composites);
+            return admin;
+        }
+
+        private RealmImport realmImport(String realmName, List<RoleRepresentation> roles) {
+            RealmImport realmImport = realmImportWithRealmRoles(roles);
+            realmImport.setRealm(realmName);
+            return realmImport;
+        }
+
+        @SuppressWarnings("unchecked")
+        @Test
+        void doImport_shouldReconcileCompositesOfCustomAdminRoleInApplicationRealm() {
+            when(roleRepository.getRealmRoles(APP_REALM)).thenReturn(List.of());
+
+            roleImportService.doImport(realmImport(APP_REALM,
+                    List.of(compositeAdmin("App admin"), role("app-reader", "App reader"))));
+
+            ArgumentCaptor<List<RoleRepresentation>> captor = ArgumentCaptor.forClass(List.class);
+            verify(realmRoleCompositeImport).update(eq(APP_REALM), captor.capture());
+            assertTrue(captor.getValue().stream().anyMatch(r -> "admin".equals(r.getName())),
+                    "custom 'admin' role in an application realm must take part in composite reconciliation");
+        }
+
+        @Test
+        void doImport_shouldUpdateCustomAdminRoleInApplicationRealm() {
+            when(roleRepository.getRealmRoles(APP_REALM)).thenReturn(List.of(role("admin", "Old")));
+
+            roleImportService.doImport(realmImport(APP_REALM, List.of(role("admin", "New"))));
+
+            verify(roleRepository).updateRealmRole(eq(APP_REALM), argThat(r -> "admin".equals(r.getName())));
+        }
+
+        @SuppressWarnings("unchecked")
+        @Test
+        void doImport_shouldStillProtectBuiltInAdminRoleInMasterRealm() {
+            when(roleRepository.getRealmRoles("master")).thenReturn(List.of(role("admin", "Old")));
+
+            roleImportService.doImport(realmImport("master",
+                    List.of(compositeAdmin("New"), role("app-reader", "App reader"))));
+
+            verify(roleRepository, never()).updateRealmRole(anyString(), argThat(r -> "admin".equals(r.getName())));
+            ArgumentCaptor<List<RoleRepresentation>> captor = ArgumentCaptor.forClass(List.class);
+            verify(realmRoleCompositeImport).update(eq("master"), captor.capture());
+            assertTrue(captor.getValue().stream().noneMatch(r -> "admin".equals(r.getName())),
+                    "built-in 'admin' role of the master realm must stay excluded from composite reconciliation");
+        }
     }
 }

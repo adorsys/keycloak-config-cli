@@ -1221,7 +1221,9 @@ class ImportRolesIT extends AbstractImportIT {
     }
 
     // Requirement C.9: with ZERO import.protected-roles configuration, the protected set is
-    // realm roles "admin" and "create-realm", plus all roles of client "realm-management".
+    // realm roles "admin" and "create-realm" in the server admin realm (master), plus all roles of
+    // client "realm-management". Issue #1861: in any other realm "admin" and "create-realm" are
+    // ordinary user-defined roles and are reconciled normally.
     // Requirement A.1/A.2: a protected role that differs is not updated, and a protected role
     // missing from the import is not deleted even under FULL managed mode.
     @Nested
@@ -1251,7 +1253,7 @@ class ImportRolesIT extends AbstractImportIT {
 
         @Test
         @Order(1)
-        void shouldNotUpdateDefaultProtectedRolesWhenTheyDiffer() throws IOException {
+        void shouldOnlyProtectRealmManagementAndUpdateCustomAdminRolesInApplicationRealm() throws IOException {
             LoggerContext loggerContext = (LoggerContext) LoggerFactory.getILoggerFactory();
             Logger roleImportLogger = loggerContext.getLogger("de.adorsys.keycloak.config.service.RoleImportService");
             roleImportLogger.setLevel(Level.DEBUG);
@@ -1267,9 +1269,9 @@ class ImportRolesIT extends AbstractImportIT {
 
             RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM).partialExport(true, true);
 
-            // protected realm roles: unchanged
-            assertThat(keycloakRepository.getRealmRole(realm, "admin").getDescription(), is("Original admin description"));
-            assertThat(keycloakRepository.getRealmRole(realm, "create-realm").getDescription(), is("Original create-realm description"));
+            // "admin" / "create-realm" outside the admin realm are custom roles: updated normally (#1861)
+            assertThat(keycloakRepository.getRealmRole(realm, "admin").getDescription(), is("Changed admin description"));
+            assertThat(keycloakRepository.getRealmRole(realm, "create-realm").getDescription(), is("Changed create-realm description"));
 
             // protected client role of realm-management: unchanged
             RoleRepresentation manageUsers = keycloakRepository.getClientRole(realm, "realm-management", "manage-users");
@@ -1278,20 +1280,27 @@ class ImportRolesIT extends AbstractImportIT {
             // unprotected role: updated normally
             assertThat(keycloakRepository.getRealmRole(realm, "custom_role").getDescription(), is("Changed custom description"));
 
-            boolean loggedSkip = listAppender.list.stream()
-                    .anyMatch(event -> event.getLevel() == Level.INFO && event.getFormattedMessage().contains("admin"));
-            assertThat("expected an info-level log entry naming skipped protected role 'admin'", loggedSkip, is(true));
+            boolean loggedRealmManagementSkip = listAppender.list.stream()
+                    .anyMatch(event -> event.getLevel() == Level.INFO && event.getFormattedMessage().contains("manage-users"));
+            assertThat("expected an info-level log entry naming skipped protected role 'manage-users'",
+                    loggedRealmManagementSkip, is(true));
+
+            boolean loggedAdminSkip = listAppender.list.stream()
+                    .anyMatch(event -> event.getLevel() == Level.INFO
+                            && event.getFormattedMessage().contains("realm-level role 'admin'"));
+            assertThat("custom 'admin' role in an application realm must not be skipped", loggedAdminSkip, is(false));
         }
 
         @Test
         @Order(2)
-        void shouldNotDeleteDefaultProtectedRolesMissingFromImportUnderFullManagedMode() throws IOException {
+        void shouldOnlyKeepRealmManagementRolesMissingFromImportUnderFullManagedMode() throws IOException {
             doImport("80.3_update_realm__omit_default_protected_roles.json", realmImportService);
 
             RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM).partialExport(true, true);
 
-            assertThat(keycloakRepository.getRealmRole(realm, "admin"), notNullValue());
-            assertThat(keycloakRepository.getRealmRole(realm, "create-realm"), notNullValue());
+            // custom "admin" / "create-realm" in an application realm are managed like any other role (#1861)
+            assertThat(keycloakRepository.getRealmRole(realm, "admin"), nullValue());
+            assertThat(keycloakRepository.getRealmRole(realm, "create-realm"), nullValue());
             assertThat(keycloakRepository.getClientRole(realm, "realm-management", "manage-users"), notNullValue());
             assertThat(keycloakRepository.getRealmRole(realm, "custom_role").getDescription(), is("Changed custom description"));
         }
@@ -1369,7 +1378,7 @@ class ImportRolesIT extends AbstractImportIT {
 
         @Test
         @Order(1)
-        void shouldNotUpdateEitherConfiguredOrBuiltInProtectedRoleWhenTheyDiffer() throws IOException {
+        void shouldNotUpdateConfiguredProtectedRoleButUpdateCustomAdminRole() throws IOException {
             doImport("82.2_update_realm__change_additive_protected_roles.json", realmImportService);
 
             RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM).partialExport(true, true);
@@ -1377,8 +1386,8 @@ class ImportRolesIT extends AbstractImportIT {
             // configured protected role: unchanged
             assertThat(keycloakRepository.getRealmRole(realm, "custom_protected_role").getDescription(),
                     is("Original custom protected description"));
-            // built-in default still applies in additive mode: unchanged
-            assertThat(keycloakRepository.getRealmRole(realm, "admin").getDescription(), is("Original admin description"));
+            // built-in "admin" default only applies to the admin realm: custom "admin" here updates (#1861)
+            assertThat(keycloakRepository.getRealmRole(realm, "admin").getDescription(), is("Changed admin description"));
         }
     }
 
@@ -1561,6 +1570,49 @@ class ImportRolesIT extends AbstractImportIT {
             RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM).partialExport(true, true);
 
             assertThat(keycloakRepository.getRealmRole(realm, "my_realm_role"), notNullValue());
+        }
+    }
+
+    // Issue #1861: with default protected-role settings, a custom composite "admin" realm role in a
+    // non-master realm must have its composites reconciled.
+    @Nested
+    @Order(87)
+    @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+    @TestPropertySource(properties = {
+            "import.remote-state.enabled=false"
+    })
+    class CustomAdminRoleInApplicationRealmTest {
+
+        @Autowired
+        public RealmImportService realmImportService;
+
+        private static final String REALM = "cli-composite-repro";
+
+        @Test
+        @Order(0)
+        void shouldReconcileCompositesOfCustomAdminRole() throws IOException {
+            doImport("87.1_create_realm_with_custom_composite_admin_role.json", realmImportService);
+
+            RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM).partialExport(true, true);
+
+            assertThat(keycloakRepository.getRealmRole(realm, "app-reader"), notNullValue());
+
+            RoleRepresentation admin = keycloakRepository.getRealmRole(realm, "admin");
+            assertThat(admin.isComposite(), is(true));
+            assertThat(admin.getComposites(), notNullValue());
+            assertThat(admin.getComposites().getRealm(), contains("app-reader"));
+        }
+
+        @Test
+        @Order(1)
+        void shouldUpdateCompositesOfCustomAdminRoleOnReimport() throws IOException {
+            doImport("87.2_update_realm__change_custom_admin_role_composites.json", realmImportService);
+
+            RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM).partialExport(true, true);
+
+            RoleRepresentation admin = keycloakRepository.getRealmRole(realm, "admin");
+            assertThat(admin.getComposites(), notNullValue());
+            assertThat(admin.getComposites().getRealm(), containsInAnyOrder("app-reader", "app-writer"));
         }
     }
 }
