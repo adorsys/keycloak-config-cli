@@ -1,0 +1,27 @@
+{
+  "enabled": true,
+  "realm": "realmWithDuplicateEmails",
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": true,
+  "users": [
+    {
+      "username": "adm-bob",
+      "firstName": "Bob",
+      "lastName": "Ross",
+      "email": "bob.ross@example.org",
+      "enabled": true,
+      "clientRoles": {
+        "realm-management": [
+          "realm-admin"
+        ]
+      }
+    },
+    {
+      "username": "bob",
+      "firstName": "Bob",
+      "lastName": "Ross",
+      "email": "bob.ross@example.org",
+      "enabled": true
+    }
+  ]
+}

@@ -742,6 +742,31 @@ class ImportUsersIT extends AbstractImportIT {
         assertThat(updatedUserAttributes.get("locale"), contains("de"));
     }
 
+    @Test
+    @Order(102)
+    void shouldCreateUsersSharingEmailWhenDuplicateEmailsAllowed() throws IOException {
+        // #1858: the second user must not be matched (and renamed) via the email/name lookup
+        String realmName = "realmWithDuplicateEmails";
+
+        doImport("62_create_realm_with_users_sharing_email.json");
+
+        UserRepresentation admBob = keycloakRepository.getUser(realmName, "adm-bob");
+        UserRepresentation bob = keycloakRepository.getUser(realmName, "bob");
+
+        assertThat(admBob.getEmail(), is("bob.ross@example.org"));
+        assertThat(bob.getEmail(), is("bob.ross@example.org"));
+        assertThat(bob.getId(), is(not(admBob.getId())));
+        assertThat(keycloakRepository.getUserClientLevelRoles(realmName, "adm-bob", "realm-management"),
+                contains("realm-admin"));
+        assertThat(keycloakRepository.getUserClientLevelRoles(realmName, "bob", "realm-management"), empty());
+
+        // re-import is idempotent: still two users, nothing renamed
+        doImport("62_create_realm_with_users_sharing_email.json");
+
+        assertThat(keycloakRepository.getUser(realmName, "adm-bob").getId(), is(admBob.getId()));
+        assertThat(keycloakRepository.getUser(realmName, "bob").getId(), is(bob.getId()));
+    }
+
     private List<GroupRepresentation> getGroupsByUser(UserRepresentation user) {
         return keycloakProvider.getInstance().realm(REALM_NAME).users().get(user.getId()).groups();
     }

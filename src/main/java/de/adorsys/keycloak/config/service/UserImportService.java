@@ -97,7 +97,8 @@ public class UserImportService {
             return;
         }
 
-        Consumer<UserRepresentation> loop = user -> importUser(realmImport.getRealm(), user);
+        Set<String> importedUsernames = collectImportedUsernames(users);
+        Consumer<UserRepresentation> loop = user -> importUser(realmImport.getRealm(), user, importedUsernames);
         if (importConfigProperties.isParallel()) {
             ParallelUtil.forEach(users, loop);
         } else {
@@ -105,25 +106,49 @@ public class UserImportService {
         }
     }
 
-    private void importUser(String realmName, UserRepresentation user) {
-        UserImport userImport = new UserImport(realmName, user);
+    private void importUser(String realmName, UserRepresentation user, Set<String> importedUsernames) {
+        UserImport userImport = new UserImport(realmName, user, importedUsernames);
         userImport.importUser();
+    }
+
+    /**
+     * Usernames declared in this import. With email-as-username enabled the username may be omitted
+     * and is derived from the email, so the email is used as username in that case.
+     */
+    private static Set<String> collectImportedUsernames(List<UserRepresentation> users) {
+        Set<String> usernames = new HashSet<>();
+        for (UserRepresentation user : users) {
+            String username = user.getUsername() != null ? user.getUsername() : user.getEmail();
+            if (username != null) {
+                usernames.add(normalizeUsername(username));
+            }
+        }
+        return Collections.unmodifiableSet(usernames);
+    }
+
+    // Keycloak stores usernames in lower case
+    private static String normalizeUsername(String username) {
+        return username.toLowerCase(Locale.ROOT);
     }
 
     private class UserImport {
         private final String realmName;
         private final UserRepresentation userToImport;
+        private final Set<String> importedUsernames;
 
-        private UserImport(String realmName, UserRepresentation userToImport) {
+        private UserImport(String realmName, UserRepresentation userToImport, Set<String> importedUsernames) {
             this.realmName = realmName;
             this.userToImport = userToImport;
+            this.importedUsernames = importedUsernames;
         }
 
         public void importUser() {
+            RealmRepresentation realm = realmRepository.get(realmName);
+
             if (
                     // The service accounts shall not be taken into account
                     !StringUtils.hasLength(userToImport.getServiceAccountClientId())
-                            && Boolean.TRUE.equals(realmRepository.get(realmName).isRegistrationEmailAsUsername())
+                            && Boolean.TRUE.equals(realm.isRegistrationEmailAsUsername())
             ) {
                 if (
                         userToImport.getUsername() != null
@@ -141,9 +166,10 @@ public class UserImportService {
 
             Optional<UserRepresentation> maybeUser = userRepository.search(realmName, userToImport.getUsername());
 
-            if (maybeUser.isEmpty() && userToImport.getEmail() != null) {
+            if (maybeUser.isEmpty() && userToImport.getEmail() != null && canIdentifyUserByEmail(realm)) {
                 maybeUser = userRepository.searchByAttributes(realmName, userToImport.getEmail(), userToImport.getFirstName(),
-                        userToImport.getLastName());
+                                userToImport.getLastName())
+                        .filter(this::isNotAnotherImportedUser);
             }
 
             if (maybeUser.isPresent()) {
@@ -179,6 +205,30 @@ public class UserImportService {
             handleRealmRoles();
             handleClientRoles();
             handleGroups();
+        }
+
+        /*
+         * The email/name lookup exists to detect a renamed user (#1204). It is only reliable when an email
+         * identifies a single user: with 'duplicateEmailsAllowed' several users may share it, and matching
+         * one of them would rename that user instead of creating a new one (#1858).
+         */
+        private boolean canIdentifyUserByEmail(RealmRepresentation realm) {
+            return !Boolean.TRUE.equals(realm.isDuplicateEmailsAllowed());
+        }
+
+        /*
+         * A user that is itself declared in this import is never the previous identity of another
+         * imported user, so it must not be matched (and renamed) via the email/name lookup.
+         */
+        private boolean isNotAnotherImportedUser(UserRepresentation foundUser) {
+            String foundUsername = foundUser.getUsername();
+            if (foundUsername == null || !importedUsernames.contains(normalizeUsername(foundUsername))) {
+                return true;
+            }
+            logger.debug("User '{}' in realm '{}' matches email of user '{}' but is declared in the import itself, "
+                    + "creating '{}' as a separate user", foundUsername, realmName, userToImport.getUsername(),
+                    userToImport.getUsername());
+            return false;
         }
 
         private void updateUser(UserRepresentation existingUser) {
