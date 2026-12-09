@@ -71,9 +71,7 @@ public class ClientImportService {
 
     public static final String REALM_MANAGEMENT_CLIENT_ID = "realm-management";
     public static final String ADMIN_PERMISSIONS_CLIENT_ID = "admin-permissions";
-    private static final String REALM_CLIENT_SUFFIX = "-realm";
-    private static final String REALM_CLIENT_ATTRIBUTE = "realm_client";
-    private static final String MASTER_REALM = "master";
+    private static final String REALM_CLIENT_SUFFIX = KeycloakUtil.REALM_CLIENT_SUFFIX;
 
     private final ClientRepository clientRepository;
     private final ClientScopeRepository clientScopeRepository;
@@ -379,25 +377,11 @@ public class ClientImportService {
         return REALM_MANAGEMENT_CLIENT_ID.equals(clientId) || (clientId != null && clientId.endsWith(REALM_CLIENT_SUFFIX));
     }
 
-    /**
-     * The admin realm is configurable in Keycloak and its name is not exposed by the admin API. Keycloak 26.0+ reports
-     * {@code realm_client=true} on the {@code <realm>-realm} clients of the admin realm only, computed from its
-     * configuration, so the admin realm is the realm whose own {@code <realm>-realm} client carries it. Older Keycloak
-     * versions do not report the attribute; there, only a realm named {@code master} is treated as the admin realm.
-     */
     private boolean isAdminRealm(String realmName) {
-        Optional<ClientRepresentation> ownManagementClient =
-                clientRepository.searchByClientId(realmName, realmName + REALM_CLIENT_SUFFIX);
-        if (ownManagementClient.isEmpty()) {
-            return false;
-        }
-
-        Map<String, String> attributes = ownManagementClient.get().getAttributes();
-        String realmClient = attributes == null ? null : attributes.get(REALM_CLIENT_ATTRIBUTE);
-        if (realmClient == null) {
-            return MASTER_REALM.equals(realmName);
-        }
-        return Boolean.parseBoolean(realmClient);
+        ClientRepresentation ownRealmClient = clientRepository
+                .searchByClientId(realmName, realmName + REALM_CLIENT_SUFFIX)
+                .orElse(null);
+        return KeycloakUtil.isAdminRealm(realmName, ownRealmClient);
     }
 
     /**

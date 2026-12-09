@@ -29,6 +29,7 @@ import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportProtectedRolesProperties;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportProtectedRolesProperties.ProtectedRolesMode;
+import de.adorsys.keycloak.config.repository.ClientRepository;
 import de.adorsys.keycloak.config.repository.RoleRepository;
 import de.adorsys.keycloak.config.service.role.ProtectedRoleResolver;
 import de.adorsys.keycloak.config.service.rolecomposites.client.ClientRoleCompositeImportService;
@@ -37,6 +38,7 @@ import de.adorsys.keycloak.config.service.state.StateService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.RolesRepresentation;
 import org.mockito.ArgumentCaptor;
@@ -46,6 +48,8 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 import static de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportManagedProperties.ImportManagedPropertiesValues;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -89,6 +93,7 @@ class RoleImportServiceTest {
     private static final Map<String, List<String>> CHANGED_ATTRIBUTES = Map.of("my attribute", List.of("my changed value"));
 
     private RoleRepository roleRepository;
+    private ClientRepository clientRepository;
     private ImportConfigProperties importConfigProperties;
     private ImportConfigProperties.ImportManagedProperties managedProperties;
     private StateService stateService;
@@ -101,6 +106,7 @@ class RoleImportServiceTest {
     @BeforeEach
     void setUp() {
         roleRepository = mock(RoleRepository.class);
+        clientRepository = mock(ClientRepository.class);
         importConfigProperties = mock(ImportConfigProperties.class);
         managedProperties = mock(ImportConfigProperties.ImportManagedProperties.class);
         stateService = mock(StateService.class);
@@ -130,6 +136,7 @@ class RoleImportServiceTest {
                 realmRoleCompositeImport,
                 clientRoleCompositeImport,
                 roleRepository,
+                clientRepository,
                 importConfigProperties,
                 stateService,
                 new ProtectedRoleResolver(importConfigProperties)
@@ -583,5 +590,105 @@ class RoleImportServiceTest {
         role.setAttributes(attributes);
 
         return role;
+    }
+
+    // Issue #1861: with default protected-role settings, a custom "admin" realm role in an
+    // application realm must be updated and have its composites reconciled; only the built-in
+    // "admin" role of the server admin realm stays protected, also when that realm is renamed.
+    @Nested
+    class CustomAdminRoleOutsideAdminRealm {
+        private static final String APP_REALM = "cli-composite-repro";
+        private static final String RENAMED_ADMIN_REALM = "ops";
+
+        private RoleRepresentation compositeAdmin(String description) {
+            RoleRepresentation admin = role("admin", description);
+            admin.setComposite(true);
+            RoleRepresentation.Composites composites = new RoleRepresentation.Composites();
+            composites.setRealm(Set.of("app-reader"));
+            admin.setComposites(composites);
+            return admin;
+        }
+
+        private RealmImport realmImport(String realmName, List<RoleRepresentation> roles) {
+            RealmImport realmImport = realmImportWithRealmRoles(roles);
+            realmImport.setRealm(realmName);
+            return realmImport;
+        }
+
+        // Keycloak 26.0+ marks the <realm>-realm clients of the admin realm with realm_client=true;
+        // a null value means the attribute is absent, as on servers before 26.0
+        private void givenOwnRealmClient(String realmName, String realmClientAttribute) {
+            ClientRepresentation client = new ClientRepresentation();
+            client.setClientId(realmName + "-realm");
+            if (realmClientAttribute != null) {
+                client.setAttributes(Map.of("realm_client", realmClientAttribute));
+            }
+            when(clientRepository.searchByClientId(realmName, realmName + "-realm")).thenReturn(Optional.of(client));
+        }
+
+        @SuppressWarnings("unchecked")
+        private void assertAdminRoleStaysProtected(String realmName) {
+            when(roleRepository.getRealmRoles(realmName)).thenReturn(List.of(role("admin", "Old")));
+
+            roleImportService.doImport(realmImport(realmName,
+                    List.of(compositeAdmin("New"), role("app-reader", "App reader"))));
+
+            verify(roleRepository, never()).updateRealmRole(anyString(), argThat(r -> "admin".equals(r.getName())));
+            ArgumentCaptor<List<RoleRepresentation>> captor = ArgumentCaptor.forClass(List.class);
+            verify(realmRoleCompositeImport).update(eq(realmName), captor.capture());
+            assertTrue(captor.getValue().stream().noneMatch(r -> "admin".equals(r.getName())),
+                    "built-in 'admin' role of the admin realm must stay excluded from composite reconciliation");
+        }
+
+        @SuppressWarnings("unchecked")
+        @Test
+        void doImport_shouldReconcileCompositesOfCustomAdminRoleInApplicationRealm() {
+            when(roleRepository.getRealmRoles(APP_REALM)).thenReturn(List.of());
+
+            roleImportService.doImport(realmImport(APP_REALM,
+                    List.of(compositeAdmin("App admin"), role("app-reader", "App reader"))));
+
+            ArgumentCaptor<List<RoleRepresentation>> captor = ArgumentCaptor.forClass(List.class);
+            verify(realmRoleCompositeImport).update(eq(APP_REALM), captor.capture());
+            assertTrue(captor.getValue().stream().anyMatch(r -> "admin".equals(r.getName())),
+                    "custom 'admin' role in an application realm must take part in composite reconciliation");
+        }
+
+        @Test
+        void doImport_shouldUpdateCustomAdminRoleInApplicationRealm() {
+            when(roleRepository.getRealmRoles(APP_REALM)).thenReturn(List.of(role("admin", "Old")));
+
+            roleImportService.doImport(realmImport(APP_REALM, List.of(role("admin", "New"))));
+
+            verify(roleRepository).updateRealmRole(eq(APP_REALM), argThat(r -> "admin".equals(r.getName())));
+        }
+
+        @Test
+        void doImport_shouldUpdateCustomAdminRoleInMasterRealmThatIsNotTheAdminRealm() {
+            givenOwnRealmClient("master", "false");
+            when(roleRepository.getRealmRoles("master")).thenReturn(List.of(role("admin", "Old")));
+
+            roleImportService.doImport(realmImport("master", List.of(role("admin", "New"))));
+
+            verify(roleRepository).updateRealmRole(eq("master"), argThat(r -> "admin".equals(r.getName())));
+        }
+
+        @Test
+        void doImport_shouldStillProtectBuiltInAdminRoleInMasterRealm() {
+            givenOwnRealmClient("master", "true");
+            assertAdminRoleStaysProtected("master");
+        }
+
+        @Test
+        void doImport_shouldStillProtectBuiltInAdminRoleInRenamedAdminRealm() {
+            givenOwnRealmClient(RENAMED_ADMIN_REALM, "true");
+            assertAdminRoleStaysProtected(RENAMED_ADMIN_REALM);
+        }
+
+        @Test
+        void doImport_shouldProtectBuiltInAdminRoleInMasterRealmWithoutRealmClientAttribute() {
+            givenOwnRealmClient("master", null);
+            assertAdminRoleStaysProtected("master");
+        }
     }
 }

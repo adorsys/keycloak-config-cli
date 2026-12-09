@@ -24,9 +24,14 @@ import org.apache.commons.lang3.StringUtils;
 import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 
+import java.util.Map;
 import java.util.Objects;
 
 public class KeycloakUtil {
+    public static final String REALM_CLIENT_SUFFIX = "-realm";
+    private static final String REALM_CLIENT_ATTRIBUTE = "realm_client";
+    private static final String MASTER_REALM = "master";
+
     private KeycloakUtil() {
     }
 
@@ -55,5 +60,26 @@ public class KeycloakUtil {
 
     public static boolean isDefaultClient(ClientRepresentation client) {
         return isDefaultResource("client", client.getClientId(), client.getName());
+    }
+
+    /**
+     * The admin realm is configurable in Keycloak and its name is not exposed by the admin API. Keycloak 26.0+ reports
+     * {@code realm_client=true} on the {@code <realm>-realm} clients of the admin realm only, computed from its
+     * configuration, so the admin realm is the realm whose own {@code <realm>-realm} client carries it. Older Keycloak
+     * versions do not report the attribute; there, only a realm named {@code master} is treated as the admin realm.
+     *
+     * @param ownRealmClient the client {@code <realmName>-realm} of the realm, or {@code null} if the realm has none
+     */
+    public static boolean isAdminRealm(String realmName, ClientRepresentation ownRealmClient) {
+        if (ownRealmClient == null) {
+            return false;
+        }
+
+        Map<String, String> attributes = ownRealmClient.getAttributes();
+        String realmClient = attributes == null ? null : attributes.get(REALM_CLIENT_ATTRIBUTE);
+        if (realmClient == null) {
+            return MASTER_REALM.equals(realmName);
+        }
+        return Boolean.parseBoolean(realmClient);
     }
 }
