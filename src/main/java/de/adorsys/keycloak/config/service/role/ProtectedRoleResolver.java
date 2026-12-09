@@ -42,25 +42,34 @@ import java.util.Set;
  * <p>
  * A protected client role entry of {@code "*"} protects every role of that client, including roles
  * unknown at configuration time.
+ * <p>
+ * The built-in realm roles {@code admin} and {@code create-realm} only exist in Keycloak's server admin
+ * realm ({@code master}); Keycloak itself only guards them there (keycloak/keycloak#51329). A realm role
+ * with the same name in any other realm is an ordinary, user-defined role, so the built-in defaults are
+ * applied to the admin realm only. Realm roles configured via {@code import.protected-roles.realm-roles}
+ * are still protected in every realm.
  */
 @Component
 @ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "IMPORT", matchIfMissing = true)
 public class ProtectedRoleResolver {
 
     private static final Collection<String> BUILT_IN_PROTECTED_REALM_ROLES = List.of("admin", "create-realm");
+    private static final String ADMIN_REALM = "master";
     private static final String BUILT_IN_PROTECTED_CLIENT_ID = "realm-management";
     private static final String WILDCARD = "*";
 
     private final Set<String> protectedRealmRoles;
+    private final Set<String> protectedAdminRealmRoles;
     private final Map<String, Set<String>> protectedClientRoles;
 
     public ProtectedRoleResolver(ImportConfigProperties importConfigProperties) {
         ImportProtectedRolesProperties protectedRolesProperties = importConfigProperties.getProtectedRoles();
         Set<String> realmRoles = new HashSet<>();
+        Set<String> adminRealmRoles = new HashSet<>();
         Map<String, Set<String>> clientRoles = new HashMap<>();
 
         if (protectedRolesProperties.getMode() == ProtectedRolesMode.ADD) {
-            realmRoles.addAll(BUILT_IN_PROTECTED_REALM_ROLES);
+            adminRealmRoles.addAll(BUILT_IN_PROTECTED_REALM_ROLES);
             clientRoles.put(BUILT_IN_PROTECTED_CLIENT_ID, new HashSet<>(Set.of(WILDCARD)));
         }
 
@@ -71,6 +80,7 @@ public class ProtectedRoleResolver {
         }
 
         this.protectedRealmRoles = Set.copyOf(realmRoles);
+        this.protectedAdminRealmRoles = Set.copyOf(adminRealmRoles);
 
         Map<String, Set<String>> immutableClientRoles = new HashMap<>();
         for (Map.Entry<String, Set<String>> entry : clientRoles.entrySet()) {
@@ -79,11 +89,14 @@ public class ProtectedRoleResolver {
         this.protectedClientRoles = Map.copyOf(immutableClientRoles);
     }
 
-    public boolean isRealmRoleProtected(String roleName) {
+    public boolean isRealmRoleProtected(String realmName, String roleName) {
         if (roleName == null) {
             return false;
         }
-        return protectedRealmRoles.contains(roleName);
+        if (protectedRealmRoles.contains(roleName)) {
+            return true;
+        }
+        return ADMIN_REALM.equals(realmName) && protectedAdminRealmRoles.contains(roleName);
     }
 
     public boolean isClientRoleProtected(String clientId, String roleName) {
@@ -97,9 +110,9 @@ public class ProtectedRoleResolver {
         return roles.contains(WILDCARD) || roles.contains(roleName);
     }
 
-    public List<RoleRepresentation> filterUnprotectedRealmRoles(List<RoleRepresentation> realmRoles) {
+    public List<RoleRepresentation> filterUnprotectedRealmRoles(String realmName, List<RoleRepresentation> realmRoles) {
         return realmRoles.stream()
-                .filter(role -> !isRealmRoleProtected(role.getName()))
+                .filter(role -> !isRealmRoleProtected(realmName, role.getName()))
                 .toList();
     }
 

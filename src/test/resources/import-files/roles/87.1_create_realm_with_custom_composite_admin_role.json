@@ -1,0 +1,25 @@
+{
+  "enabled": true,
+  "realm": "cli-composite-repro",
+  "roles": {
+    "realm": [
+      {
+        "name": "admin",
+        "description": "Application administrator",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "app-reader"
+          ]
+        },
+        "clientRole": false
+      },
+      {
+        "name": "app-reader",
+        "description": "Read access to the application",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  }
+}

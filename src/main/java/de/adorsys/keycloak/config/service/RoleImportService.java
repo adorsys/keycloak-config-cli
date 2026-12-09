@@ -117,7 +117,7 @@ public class RoleImportService {
 
 
         if (realmRoleInImport) {
-            realmRoleCompositeImport.update(realmName, protectedRoleResolver.filterUnprotectedRealmRoles(roles.getRealm()));
+            realmRoleCompositeImport.update(realmName, protectedRoleResolver.filterUnprotectedRealmRoles(realmName, roles.getRealm()));
         }
         if (clientRoleInImport) {
             clientRoleCompositeImport.update(realmName, protectedRoleResolver.filterUnprotectedClientRoles(roles.getClient()));
@@ -149,7 +149,7 @@ public class RoleImportService {
                 .findFirst().orElse(null);
 
         if (existingRole != null) {
-            if (protectedRoleResolver.isRealmRoleProtected(roleName)) {
+            if (protectedRoleResolver.isRealmRoleProtected(realmName, roleName)) {
                 logProtectedRoleSkip("update", "updates", roleName, null, realmName);
                 return;
             }
@@ -289,7 +289,7 @@ public class RoleImportService {
             return;
         }
 
-        if (protectedRoleResolver.isRealmRoleProtected(existingRole.getName())) {
+        if (protectedRoleResolver.isRealmRoleProtected(realmName, existingRole.getName())) {
             logProtectedRoleSkip("delete", "deletion", existingRole.getName(), null, realmName);
             return;
         }
