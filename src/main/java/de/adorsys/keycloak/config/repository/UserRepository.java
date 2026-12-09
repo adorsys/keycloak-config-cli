@@ -121,7 +121,13 @@ public class UserRepository {
     }
 
     public void updateUser(String realmName, UserRepresentation user) {
-        UserResource userResource = getResource(realmName, user.getUsername(), user.getEmail(), user.getFirstName(), user.getLastName());
+        UserResource userResource;
+        if (user.getId() != null) {
+            // update exactly the user that was matched during import, never re-resolve by email
+            userResource = realmRepository.getResource(realmName).users().get(user.getId());
+        } else {
+            userResource = getResource(realmName, user.getUsername(), user.getEmail(), user.getFirstName(), user.getLastName());
+        }
         userResource.update(user);
     }
 
