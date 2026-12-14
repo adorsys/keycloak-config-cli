@@ -107,10 +107,14 @@ public class GroupImportService {
         // managed yet, so no group may be deleted.
         List<String> managedGroupNames = stateService.getGroups();
         boolean useRemoteState = importConfigProperties.getRemoteState().isEnabled();
+        boolean fullyManageSubGroups =
+                importConfigProperties.getManaged().getSubGroup() == ImportManagedPropertiesValues.FULL;
 
         for (GroupRepresentation existingGroup : existingGroups) {
             if (groupPathMap.containsKey("/" + existingGroup.getName())) {
-                tryRecursivelyDeletingDanglingSubGroups(groupPathMap, realmName, existingGroup.getId());
+                if (fullyManageSubGroups) {
+                    tryRecursivelyDeletingDanglingSubGroups(groupPathMap, realmName, existingGroup.getId());
+                }
                 continue;
             }
 
