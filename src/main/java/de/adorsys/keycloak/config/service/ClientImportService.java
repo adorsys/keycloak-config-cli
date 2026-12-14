@@ -70,6 +70,7 @@ public class ClientImportService {
     };
 
     public static final String REALM_MANAGEMENT_CLIENT_ID = "realm-management";
+    private static final String MASTER_REALM = "master";
     public static final String ADMIN_PERMISSIONS_CLIENT_ID = "admin-permissions";
 
     private final ClientRepository clientRepository;
@@ -348,8 +349,30 @@ public class ClientImportService {
             return true;
         }
 
+        // Keycloak manages the secret of its internal clients itself and, since 26.8.0, refuses to let any admin
+        // read it, so there is nothing to compare.
+        if (isKeycloakInternalClient(realmName, patchedClient.getClientId())) {
+            logger.debug("Skip secret comparison for Keycloak internal client '{}' in realm '{}'",
+                    patchedClient.getClientId(), realmName);
+            return true;
+        }
+
         String clientSecret = clientRepository.getClientSecret(realmName, patchedClient.getClientId());
         return Objects.equals(clientSecret, patchedClientSecret);
+    }
+
+    /**
+     * Mirrors Keycloak's {@code ClientPermissions#isInternal}: {@code realm-management} in every realm
+     * and the {@code <realm>-realm} clients of the master realm.
+     */
+    static boolean isKeycloakInternalClient(String realmName, String clientId) {
+        if (clientId == null) {
+            return false;
+        }
+        if (MASTER_REALM.equals(realmName)) {
+            return clientId.endsWith("-realm");
+        }
+        return REALM_MANAGEMENT_CLIENT_ID.equals(clientId);
     }
 
     /**

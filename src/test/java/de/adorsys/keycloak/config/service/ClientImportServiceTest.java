@@ -218,6 +218,71 @@ class ClientImportServiceTest {
         assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
     }
 
+    @Test
+    void shouldNotReadSecretOfRealmManagementClient() {
+        ClientRepresentation existing = clientWithSecret(REALM_MANAGEMENT_CLIENT_ID);
+        when(clientRepository.searchByClientId("test-realm", REALM_MANAGEMENT_CLIENT_ID)).thenReturn(Optional.of(existing));
+        when(clientRepository.getClientSecret(anyString(), anyString())).thenThrow(new ForbiddenException());
+
+        service.doImport(realmImportWithClient("test-realm", REALM_MANAGEMENT_CLIENT_ID));
+
+        verify(clientRepository, never()).getClientSecret(anyString(), anyString());
+        verify(clientRepository, never()).update(anyString(), any());
+    }
+
+    @Test
+    void shouldNotReadSecretOfRealmClientInMasterRealm() {
+        ClientRepresentation existing = clientWithSecret("my-realm-realm");
+        when(clientRepository.searchByClientId("master", "my-realm-realm")).thenReturn(Optional.of(existing));
+        when(clientRepository.getClientSecret(anyString(), anyString())).thenThrow(new ForbiddenException());
+
+        service.doImport(realmImportWithClient("master", "my-realm-realm"));
+
+        verify(clientRepository, never()).getClientSecret(anyString(), anyString());
+        verify(clientRepository, never()).update(anyString(), any());
+    }
+
+    @Test
+    void shouldStillReadSecretOfRegularClient() {
+        ClientRepresentation existing = clientWithSecret("my-client");
+        when(clientRepository.searchByClientId("test-realm", "my-client")).thenReturn(Optional.of(existing));
+        when(clientRepository.getClientSecret("test-realm", "my-client")).thenThrow(new ForbiddenException());
+
+        RealmImport realmImport = realmImportWithClient("test-realm", "my-client");
+
+        assertThrows(ForbiddenException.class, () -> service.doImport(realmImport));
+    }
+
+    @Test
+    void shouldStillReadSecretOfClientEndingWithRealmOutsideMasterRealm() {
+        ClientRepresentation existing = clientWithSecret("my-realm");
+        when(clientRepository.searchByClientId("test-realm", "my-realm")).thenReturn(Optional.of(existing));
+        when(clientRepository.getClientSecret("test-realm", "my-realm")).thenReturn("**********");
+
+        service.doImport(realmImportWithClient("test-realm", "my-realm"));
+
+        verify(clientRepository).getClientSecret("test-realm", "my-realm");
+    }
+
+    private static ClientRepresentation clientWithSecret(String clientId) {
+        ClientRepresentation client = new ClientRepresentation();
+        client.setClientId(clientId);
+        client.setSecret("**********");
+        client.setDefaultClientScopes(List.of());
+        client.setOptionalClientScopes(List.of());
+        return client;
+    }
+
+    private static RealmImport realmImportWithClient(String realmName, String clientId) {
+        ClientRepresentation client = new ClientRepresentation();
+        client.setClientId(clientId);
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm(realmName);
+        realmImport.setClients(List.of(client));
+        return realmImport;
+    }
+
     private static ClientRepresentation realmManagementClient(String description) {
         ClientRepresentation client = new ClientRepresentation();
         client.setClientId(REALM_MANAGEMENT_CLIENT_ID);
