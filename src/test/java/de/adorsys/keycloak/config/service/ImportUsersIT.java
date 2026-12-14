@@ -756,8 +756,9 @@ class ImportUsersIT extends AbstractImportIT {
         assertThat(admBob.getEmail(), is("bob.ross@example.org"));
         assertThat(bob.getEmail(), is("bob.ross@example.org"));
         assertThat(bob.getId(), is(not(admBob.getId())));
+        // effective roles: realm-admin is a composite, so its children are listed as well
         assertThat(keycloakRepository.getUserClientLevelRoles(realmName, "adm-bob", "realm-management"),
-                contains("realm-admin"));
+                hasItem("realm-admin"));
         assertThat(keycloakRepository.getUserClientLevelRoles(realmName, "bob", "realm-management"), empty());
 
         // re-import is idempotent: still two users, nothing renamed
