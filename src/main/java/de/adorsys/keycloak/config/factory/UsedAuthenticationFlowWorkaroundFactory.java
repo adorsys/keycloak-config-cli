@@ -85,6 +85,7 @@ public class UsedAuthenticationFlowWorkaroundFactory {
         private String dockerAuthenticationFlow;
         private String registrationFlow;
         private String resetCredentialsFlow;
+        private String realmFirstBrokerLoginFlow;
 
         private UsedAuthenticationFlowWorkaround(RealmImport realmImport) {
             this.realmImport = realmImport;
@@ -99,6 +100,7 @@ public class UsedAuthenticationFlowWorkaroundFactory {
             disableDockerAuthenticationFlowIfNeeded(topLevelFlowAlias, existingRealm);
             disableRegistrationFlowIfNeeded(topLevelFlowAlias, existingRealm);
             disableResetCredentialsFlowIfNeeded(topLevelFlowAlias, existingRealm);
+            disableRealmFirstBrokerLoginFlowIfNeeded(topLevelFlowAlias, existingRealm);
             disableFirstBrokerLoginFlowsIfNeeded(topLevelFlowAlias, existingRealm);
             disablePostBrokerLoginFlowsIfNeeded(topLevelFlowAlias, existingRealm);
         }
@@ -227,6 +229,17 @@ public class UsedAuthenticationFlowWorkaroundFactory {
             }
         }
 
+        private void disableRealmFirstBrokerLoginFlowIfNeeded(String topLevelFlowAlias, RealmRepresentation existingRealm) {
+            String currentFlow = getRealmFirstBrokerLoginFlow(existingRealm);
+            if (currentFlow != null && Objects.equals(currentFlow, topLevelFlowAlias)) {
+                logger.debug(
+                        "Temporary disable first-broker-login-flow in realm '{}' which is '{}'",
+                        realmImport.getRealm(), topLevelFlowAlias
+                );
+                disableRealmFirstBrokerLoginFlow(existingRealm, currentFlow);
+            }
+        }
+
         private void disableFirstBrokerLoginFlowsIfNeeded(String topLevelFlowAlias, RealmRepresentation existingRealm) {
             List<IdentityProviderRepresentation> identityProviders = identityProviderRepository.getAll(existingRealm.getRealm());
             if (identityProviders != null) {
@@ -315,6 +328,15 @@ public class UsedAuthenticationFlowWorkaroundFactory {
             realmRepository.update(existingRealm);
         }
 
+        private void disableRealmFirstBrokerLoginFlow(RealmRepresentation existingRealm, String currentFlow) {
+            String otherFlowAlias = searchTemporaryCreatedTopLevelFlowForReplacement();
+
+            realmFirstBrokerLoginFlow = currentFlow;
+
+            setRealmFirstBrokerLoginFlow(existingRealm, otherFlowAlias);
+            realmRepository.update(existingRealm);
+        }
+
         private void disableFirstBrokerLoginFlow(String realmName, IdentityProviderRepresentation identityProvider) {
             resetFirstBrokerLoginFlow.put(identityProvider.getAlias(), identityProvider
                     .getFirstBrokerLoginFlowAlias());
@@ -399,7 +421,8 @@ public class UsedAuthenticationFlowWorkaroundFactory {
                     || Objects.equals(existingRealm.getClientAuthenticationFlow(), TEMPORARY_CREATED_AUTH_FLOW)
                     || Objects.equals(existingRealm.getDockerAuthenticationFlow(), TEMPORARY_CREATED_AUTH_FLOW)
                     || Objects.equals(existingRealm.getRegistrationFlow(), TEMPORARY_CREATED_AUTH_FLOW)
-                    || Objects.equals(existingRealm.getResetCredentialsFlow(), TEMPORARY_CREATED_AUTH_FLOW);
+                    || Objects.equals(existingRealm.getResetCredentialsFlow(), TEMPORARY_CREATED_AUTH_FLOW)
+                    || Objects.equals(getRealmFirstBrokerLoginFlow(existingRealm), TEMPORARY_CREATED_AUTH_FLOW);
         }
 
         private boolean hasToResetFlows() {
@@ -409,6 +432,7 @@ public class UsedAuthenticationFlowWorkaroundFactory {
                     || Strings.isNotBlank(dockerAuthenticationFlow)
                     || Strings.isNotBlank(registrationFlow)
                     || Strings.isNotBlank(resetCredentialsFlow)
+                    || Strings.isNotBlank(realmFirstBrokerLoginFlow)
                     || !resetFirstBrokerLoginFlow.isEmpty()
                     || !resetPostBrokerLoginFlow.isEmpty();
         }
@@ -420,6 +444,7 @@ public class UsedAuthenticationFlowWorkaroundFactory {
             resetDockerAuthenticationFlowIfNeeded(existingRealm);
             resetRegistrationFlowIfNeeded(existingRealm);
             resetCredentialsFlowIfNeeded(existingRealm);
+            resetRealmFirstBrokerLoginFlowIfNeeded(existingRealm);
             resetFirstBrokerLoginFlowsIfNeeded(existingRealm);
             resetPostBrokerLoginFlowsIfNeeded(existingRealm);
         }
@@ -487,6 +512,42 @@ public class UsedAuthenticationFlowWorkaroundFactory {
                 );
 
                 existingRealm.setResetCredentialsFlow(resetCredentialsFlow);
+            }
+        }
+
+        private void resetRealmFirstBrokerLoginFlowIfNeeded(RealmRepresentation existingRealm) {
+            if (Strings.isNotBlank(realmFirstBrokerLoginFlow)) {
+                logger.debug(
+                        "Reset first-broker-login-flow in realm '{}' to '{}'",
+                        realmImport.getRealm(), realmFirstBrokerLoginFlow
+                );
+
+                setRealmFirstBrokerLoginFlow(existingRealm, realmFirstBrokerLoginFlow);
+            }
+        }
+
+        /**
+         * The realm-level firstBrokerLoginFlow exists since Keycloak 24, so it is read by reflection
+         * to keep older Keycloak versions compiling.
+         */
+        private String getRealmFirstBrokerLoginFlow(RealmRepresentation realm) {
+            try {
+                return (String) RealmRepresentation.class.getMethod("getFirstBrokerLoginFlow").invoke(realm);
+            } catch (NoSuchMethodException e) {
+                return null;
+            } catch (ReflectiveOperationException e) {
+                logger.warn("Failed to get firstBrokerLoginFlow: {}", e.getMessage());
+                return null;
+            }
+        }
+
+        private void setRealmFirstBrokerLoginFlow(RealmRepresentation realm, String flowAlias) {
+            try {
+                RealmRepresentation.class.getMethod("setFirstBrokerLoginFlow", String.class).invoke(realm, flowAlias);
+            } catch (NoSuchMethodException e) {
+                logger.debug("setFirstBrokerLoginFlow not available in this Keycloak version");
+            } catch (ReflectiveOperationException e) {
+                logger.warn("Failed to set firstBrokerLoginFlow: {}", e.getMessage());
             }
         }
 

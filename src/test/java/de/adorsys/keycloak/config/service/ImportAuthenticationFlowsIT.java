@@ -1410,6 +1410,27 @@ class ImportAuthenticationFlowsIT extends AbstractImportIT {
     }
 
     @Test
+    @Order(69)
+    void shouldRecreateFlowBoundAsFirstBrokerLoginFlowAtRealmLevel() throws Exception {
+        // firstBrokerLoginFlow at realm level is only available in Keycloak 24+
+        assumeFalse(VersionUtil.lt(KEYCLOAK_VERSION, "24"));
+
+        doImport("69_update_realm__change_first_broker_login_flow.json");
+
+        RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM_NAME).partialExport(true, true);
+
+        String firstBrokerLoginFlow = (String) RealmRepresentation.class.getMethod("getFirstBrokerLoginFlow")
+                .invoke(realm);
+        assertThat(firstBrokerLoginFlow, is("my realm first broker login"));
+
+        AuthenticationFlowRepresentation flow = getAuthenticationFlow(realm, "my realm first broker login");
+        assertThat(flow.getAuthenticationExecutions().stream()
+                .anyMatch(execution -> "idp-confirm-link".equals(execution.getAuthenticator())), is(true));
+        assertThat(realm.getAuthenticationFlows().stream()
+                .noneMatch(f -> "TEMPORARY_CREATED_AUTH_FLOW".equals(f.getAlias())), is(true));
+    }
+
+    @Test
     void shouldChangeSubFlowOfFirstBrokerLoginFlow() throws IOException {
         doImport("init_custom_first-broker-login-flow.json");
         doImport("updated_custom_first-broker-login-flow.json");
