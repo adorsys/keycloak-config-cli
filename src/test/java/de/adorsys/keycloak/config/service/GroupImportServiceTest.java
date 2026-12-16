@@ -233,6 +233,51 @@ class GroupImportServiceTest {
             verify(groupRepository).deleteGroup(realmName, "unmanagedId");
         }
 
+        @Test
+        void importGroups_shouldNotDeleteDanglingSubGroupsWhenSubGroupManagementIsDisabled() {
+            GroupRepresentation parent = group("parentId", "Parent");
+            parent.setSubGroups(List.of());
+            GroupRepresentation manualSubGroup = group("manualSubGroupId", "Manual");
+            manualSubGroup.setPath("/Parent/Manual");
+
+            when(importConfigProperties.getManaged().getSubGroup()).thenReturn(ImportManagedPropertiesValues.NO_DELETE);
+            when(remoteState.isEnabled()).thenReturn(true);
+            when(stateService.getGroups()).thenReturn(List.of("Parent"));
+            when(groupRepository.getAll(realmName)).thenReturn(List.of(parent));
+            when(groupRepository.getGroupByName(realmName, "Parent")).thenReturn(parent);
+            when(groupRepository.getSubGroups(realmName, "parentId")).thenReturn(List.of(manualSubGroup));
+
+            RealmImport realmImport = realmImport();
+            realmImport.setGroups(List.of(parent));
+
+            groupImportService.importGroups(realmImport);
+
+            verify(groupRepository, never()).getSubGroups(realmName, "parentId");
+            verify(groupRepository, never()).deleteGroup(anyString(), anyString());
+        }
+
+        @Test
+        void importGroups_shouldDeleteDanglingSubGroupsWhenSubGroupManagementIsEnabled() {
+            GroupRepresentation parent = group("parentId", "Parent");
+            parent.setSubGroups(List.of());
+            GroupRepresentation manualSubGroup = group("manualSubGroupId", "Manual");
+            manualSubGroup.setPath("/Parent/Manual");
+
+            when(importConfigProperties.getManaged().getSubGroup()).thenReturn(ImportManagedPropertiesValues.FULL);
+            when(remoteState.isEnabled()).thenReturn(true);
+            when(stateService.getGroups()).thenReturn(List.of("Parent"));
+            when(groupRepository.getAll(realmName)).thenReturn(List.of(parent));
+            when(groupRepository.getGroupByName(realmName, "Parent")).thenReturn(parent);
+            when(groupRepository.getSubGroups(realmName, "parentId")).thenReturn(List.of(manualSubGroup));
+
+            RealmImport realmImport = realmImport();
+            realmImport.setGroups(List.of(parent));
+
+            groupImportService.importGroups(realmImport);
+
+            verify(groupRepository).deleteGroup(realmName, "manualSubGroupId");
+        }
+
         private RealmImport realmImport() {
             RealmImport realmImport = new RealmImport();
             realmImport.setRealm(realmName);
