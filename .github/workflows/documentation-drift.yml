@@ -30,15 +30,17 @@ jobs:
     name: Compare public documentation with main
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
-      pull-requests: write
+    outputs:
+      changed: ${{ steps.hashes.outputs.changed }}
+      changed-files: ${{ steps.hashes.outputs.changed-files }}
+      manifest: ${{ steps.hashes.outputs.manifest }}
     steps:
       - name: Check out the documentation site
         uses: actions/checkout@v7.0.1
         with:
           ref: feat/documentation
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
@@ -51,8 +53,8 @@ jobs:
       - name: Fetch current application source
         run: git fetch --no-tags origin main:refs/remotes/origin/main
 
-      # A changed source file is not a failure on main: its new hash goes to a pull request against
-      # feat/documentation, and merging that pull request records that the docs site was reviewed.
+      # A changed source file is not a failure on main: the refresh-hashes job puts its new hash in a pull
+      # request against feat/documentation, and merging that pull request records that the docs site was reviewed.
       - name: Refresh source hashes
         id: hashes
         run: |
@@ -71,55 +73,15 @@ jobs:
           if [ -z "$changed" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            printf '%s\n' $changed > "$RUNNER_TEMP/changed-sources.txt"
+            {
+              echo "changed=true"
+              echo "changed-files=$(echo $changed)"
+              echo "manifest<<EOF_MANIFEST"
+              cat "$manifest"
+              echo "EOF_MANIFEST"
+            } >> "$GITHUB_OUTPUT"
             echo "Source documentation changed on main:" >> "$GITHUB_STEP_SUMMARY"
-            sed 's/^/- `/; s/$/`/' "$RUNNER_TEMP/changed-sources.txt" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Open a pull request with the refreshed hashes
-        if: steps.hashes.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: bot/refresh-source-doc-hashes
-        run: |
-          since=$(git log -1 --format=%cI origin/feat/documentation -- scripts/source-docs.sha256)
-          mapfile -t paths < "$RUNNER_TEMP/changed-sources.txt"
-          {
-            echo "Source documentation on \`main\` changed since the hashes were last refreshed ($since)."
-            echo "Review the docs site pages that cover these files, push any content changes to this branch, then merge."
-            echo
-            echo "## Changed files"
-            echo
-            printf -- '- `%s`\n' "${paths[@]}"
-            echo
-            echo "## Commits on main"
-            echo
-            git log --no-merges --since="$since" --format="- [%h](https://github.com/${{ github.repository }}/commit/%H) %s" origin/main -- "${paths[@]}"
-          } > "$RUNNER_TEMP/pr-body.md"
-
-          # Keep commits already pushed to an open pull request; otherwise start again from feat/documentation.
-          pr=$(gh pr list --head "$BRANCH" --base feat/documentation --state open --json number --jq '.[0].number')
-          if [ -n "$pr" ] && git fetch --quiet origin "$BRANCH"; then
-            base=FETCH_HEAD; force=
-          else
-            base=origin/feat/documentation; force=--force
-          fi
-          git worktree add --detach "$RUNNER_TEMP/bot" "$base"
-          cp scripts/source-docs.sha256 "$RUNNER_TEMP/bot/scripts/source-docs.sha256"
-          cd "$RUNNER_TEMP/bot"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if ! git diff --quiet; then
-            git commit -am "docs: refresh source hashes after changes on main"
-            git push $force origin "HEAD:refs/heads/$BRANCH"
-          fi
-
-          if [ -z "$pr" ]; then
-            gh pr create --base feat/documentation --head "$BRANCH" \
-              --title "docs: review source documentation changes from main" --body-file "$RUNNER_TEMP/pr-body.md"
-          else
-            gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr-body.md"
+            printf -- '- `%s`\n' $changed >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Detect source and example drift
@@ -138,3 +100,68 @@ jobs:
           jobSummary: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Runs only git and gh, never code from the repository, because it holds a write token.
+  refresh-hashes:
+    name: Open a pull request with the refreshed hashes
+    needs: validate
+    if: ${{ !cancelled() && needs.validate.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out the documentation site
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: feat/documentation
+          fetch-depth: 0
+
+      - name: Push the hashes and open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: bot/refresh-source-doc-hashes
+          CHANGED_FILES: ${{ needs.validate.outputs.changed-files }}
+          MANIFEST: ${{ needs.validate.outputs.manifest }}
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          read -r -a paths <<< "$CHANGED_FILES"
+          since=$(git log -1 --format=%cI origin/feat/documentation -- scripts/source-docs.sha256)
+          {
+            echo "Source documentation on \`main\` changed since the hashes were last refreshed ($since)."
+            echo "Review the docs site pages that cover these files, push any content changes to this branch, then merge."
+            echo
+            echo "## Changed files"
+            echo
+            printf -- '- `%s`\n' "${paths[@]}"
+            echo
+            echo "## Commits on main"
+            echo
+            git log --no-merges --since="$since" --format="- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H) %s" origin/main -- "${paths[@]}"
+          } > "$RUNNER_TEMP/pr-body.md"
+
+          # Only a pull request this workflow opened from this repository is reused, never one from a fork.
+          pr=$(gh pr list --head "$BRANCH" --base feat/documentation --state open --author 'app/github-actions' \
+            --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')
+
+          # Keep commits already pushed to an open pull request; otherwise start again from feat/documentation.
+          if [ -n "$pr" ] && git fetch --quiet origin "$BRANCH"; then
+            git checkout --detach FETCH_HEAD; force=
+          else
+            force=--force
+          fi
+          printf '%s\n' "$MANIFEST" > scripts/source-docs.sha256
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet; then
+            git commit -am "docs: refresh source hashes after changes on main"
+            git push $force origin "HEAD:refs/heads/$BRANCH"
+          fi
+
+          if [ -z "$pr" ]; then
+            gh pr create --base feat/documentation --head "$BRANCH" \
+              --title "docs: review source documentation changes from main" --body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr-body.md"
+          fi
