@@ -11,11 +11,7 @@ on:
       - 'README.md'
       - 'contrib/charts/keycloak-config-cli/templates/job.yaml'
       - 'contrib/charts/keycloak-config-cli/values.yaml'
-      - 'docs/FEATURES.md'
-      - 'docs/IMPORT.md'
-      - 'docs/MANAGED.md'
-      - 'docs/NORMALIZE.md'
-      - 'docs/SKIP_SERVER_INFO.md'
+      - 'docs/**'
       - 'src/main/java/de/adorsys/keycloak/config/properties/**'
       - 'src/main/resources/application.properties'
   schedule:
@@ -34,6 +30,9 @@ jobs:
     name: Compare public documentation with main
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Check out the documentation site
         uses: actions/checkout@v7.0.1
@@ -51,6 +50,77 @@ jobs:
 
       - name: Fetch current application source
         run: git fetch --no-tags origin main:refs/remotes/origin/main
+
+      # A changed source file is not a failure on main: its new hash goes to a pull request against
+      # feat/documentation, and merging that pull request records that the docs site was reviewed.
+      - name: Refresh source hashes
+        id: hashes
+        run: |
+          manifest=scripts/source-docs.sha256
+          cp "$manifest" "$RUNNER_TEMP/source-docs.sha256.old"
+          {
+            grep '^#' "$RUNNER_TEMP/source-docs.sha256.old"
+            git ls-tree -r --name-only origin/main \
+              | grep -E '^(README\.md|docs/[^/]+\.md|docs/use-cases/[^/]+\.md|contrib/charts/keycloak-config-cli/(values\.yaml|templates/job\.yaml))$' \
+              | sort \
+              | while read -r path; do
+                  echo "$(git show "origin/main:$path" | sha256sum | cut -d' ' -f1)  $path"
+                done
+          } > "$manifest"
+          changed=$(grep -vh '^#' "$manifest" | grep -vxFf <(grep -v '^#' "$RUNNER_TEMP/source-docs.sha256.old") | awk '{print $2}' || true)
+          if [ -z "$changed" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            printf '%s\n' $changed > "$RUNNER_TEMP/changed-sources.txt"
+            echo "Source documentation changed on main:" >> "$GITHUB_STEP_SUMMARY"
+            sed 's/^/- `/; s/$/`/' "$RUNNER_TEMP/changed-sources.txt" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open a pull request with the refreshed hashes
+        if: steps.hashes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: bot/refresh-source-doc-hashes
+        run: |
+          since=$(git log -1 --format=%cI origin/feat/documentation -- scripts/source-docs.sha256)
+          mapfile -t paths < "$RUNNER_TEMP/changed-sources.txt"
+          {
+            echo "Source documentation on \`main\` changed since the hashes were last refreshed ($since)."
+            echo "Review the docs site pages that cover these files, push any content changes to this branch, then merge."
+            echo
+            echo "## Changed files"
+            echo
+            printf -- '- `%s`\n' "${paths[@]}"
+            echo
+            echo "## Commits on main"
+            echo
+            git log --no-merges --since="$since" --format="- [%h](https://github.com/${{ github.repository }}/commit/%H) %s" origin/main -- "${paths[@]}"
+          } > "$RUNNER_TEMP/pr-body.md"
+
+          # Keep commits already pushed to an open pull request; otherwise start again from feat/documentation.
+          pr=$(gh pr list --head "$BRANCH" --base feat/documentation --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ] && git fetch --quiet origin "$BRANCH"; then
+            base=FETCH_HEAD; force=
+          else
+            base=origin/feat/documentation; force=--force
+          fi
+          git worktree add --detach "$RUNNER_TEMP/bot" "$base"
+          cp scripts/source-docs.sha256 "$RUNNER_TEMP/bot/scripts/source-docs.sha256"
+          cd "$RUNNER_TEMP/bot"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet; then
+            git commit -am "docs: refresh source hashes after changes on main"
+            git push $force origin "HEAD:refs/heads/$BRANCH"
+          fi
+
+          if [ -z "$pr" ]; then
+            gh pr create --base feat/documentation --head "$BRANCH" \
+              --title "docs: review source documentation changes from main" --body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr-body.md"
+          fi
 
       - name: Detect source and example drift
         run: python scripts/check_documentation.py --source-ref origin/main
