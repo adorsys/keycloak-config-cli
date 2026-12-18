@@ -28,6 +28,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.http.client.utils.URIBuilder;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockserver.client.MockServerClient;
 import org.mockserver.model.HttpRequest;
 import org.mockserver.model.HttpResponse;
@@ -107,6 +108,64 @@ class KeycloakImportProviderIT extends AbstractImportTest {
             assertThat(realmImports.get(1).getRealm(), is("kccli-1796-second"));
         } finally {
             System.clearProperty(property);
+        }
+    }
+
+    @Test
+    void shouldKeepTaggedYamlSubstitutionAsStringWhileParsingOtherStructuredValues(@TempDir Path directory)
+            throws IOException {
+        String jwks = "{\"keys\": []}";
+        String redirectUris = "[\"https://a/cb\", \"https://b/cb\"]";
+        String jwksProperty = "kcc.junit.yaml-string-jwks";
+        String redirectProperty = "kcc.junit.yaml-string-redirects";
+        System.setProperty(jwksProperty, jwks);
+        System.setProperty(redirectProperty, redirectUris);
+
+        try {
+            Path importFile = Files.writeString(directory.resolve("realm.yaml"), """
+                    realm: kccli-1870
+                    clients:
+                      - clientId: example
+                        attributes:
+                          jwks.string: !string '$(sys:%s)'
+                          arrayText: !string '$(sys:%s)'
+                        redirectUris: '$(sys:%s)'
+                    """.formatted(jwksProperty, redirectProperty, redirectProperty));
+
+            String location = "file:" + importFile.toAbsolutePath();
+            RealmImport realmImport = keycloakImportProvider.readFromLocations(location)
+                    .getRealmImports().get(location).values().iterator().next().get(0);
+
+            assertThat(realmImport.getClients().get(0).getAttributes(), hasEntry("jwks.string", jwks));
+            assertThat(realmImport.getClients().get(0).getAttributes(), hasEntry("arrayText", redirectUris));
+            assertThat(realmImport.getClients().get(0).getRedirectUris(), contains("https://a/cb", "https://b/cb"));
+        } finally {
+            System.clearProperty(jwksProperty);
+            System.clearProperty(redirectProperty);
+        }
+    }
+
+    @Test
+    void shouldPointToStringTagWhenUntaggedJsonTextDoesNotFitAStringField(@TempDir Path directory) throws IOException {
+        String jwksProperty = "kcc.junit.yaml-untagged-jwks";
+        System.setProperty(jwksProperty, "{\"keys\": []}");
+
+        try {
+            Path importFile = Files.writeString(directory.resolve("realm.yaml"), """
+                    realm: kccli-1870
+                    clients:
+                      - clientId: example
+                        attributes:
+                          jwks.string: '$(sys:%s)'
+                    """.formatted(jwksProperty));
+
+            String location = "file:" + importFile.toAbsolutePath();
+            InvalidImportException exception = assertThrows(InvalidImportException.class,
+                    () -> keycloakImportProvider.readFromLocations(location));
+
+            assertThat(exception.getMessage(), containsString("tag it with !string to keep it as text"));
+        } finally {
+            System.clearProperty(jwksProperty);
         }
     }
 
