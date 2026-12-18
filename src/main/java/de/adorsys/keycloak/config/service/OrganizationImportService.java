@@ -229,25 +229,46 @@ public class OrganizationImportService {
             List<OrganizationImport> organizations,
             List<OrganizationRepresentation> existingOrganizations
     ) {
-        boolean supportsInvitations = VersionUtil.ge(keycloakProvider.getKeycloakVersion(), INVITATIONS_MIN_VERSION);
-        for (OrganizationRepresentation existingOrganization : existingOrganizations) {
-            if (hasOrganizationWithAlias(organizations, existingOrganization.getAlias())) {
-                continue;
-            }
-            if (supportsInvitations) {
-                invitationLock.withLock(existingOrganization.getId(), () -> {
-                    if (invitationRepository.hasInvitations(realmName, existingOrganization.getId())) {
-                        logger.warn("Keeping omitted organization '{}' in realm '{}' because it has invitations",
-                                existingOrganization.getAlias(), realmName);
-                    } else {
-                        organizationRepository.delete(realmName, existingOrganization);
-                    }
-                    return null;
-                });
-            } else {
-                organizationRepository.delete(realmName, existingOrganization);
-            }
+        List<OrganizationRepresentation> omittedOrganizations = existingOrganizations.stream()
+                .filter(existingOrganization -> !hasOrganizationWithAlias(organizations, existingOrganization.getAlias()))
+                .toList();
+        if (!VersionUtil.ge(keycloakProvider.getKeycloakVersion(), INVITATIONS_MIN_VERSION)) {
+            omittedOrganizations.forEach(organization -> deleteOrganization(realmName, organization));
+            return;
         }
+
+        // Keycloak deletes an organization's invitations with it, and ordinary imports never delete invitations.
+        // Check every omitted organization before deleting any, so the import fails without partial cleanup.
+        List<String> aliasesWithInvitations = omittedOrganizations.stream()
+                .filter(organization -> invitationRepository.hasInvitations(realmName, organization.getId()))
+                .map(OrganizationRepresentation::getAlias)
+                .toList();
+        if (!aliasesWithInvitations.isEmpty()) {
+            throw organizationsWithInvitationsError(realmName, aliasesWithInvitations);
+        }
+
+        for (OrganizationRepresentation omittedOrganization : omittedOrganizations) {
+            invitationLock.withLock(omittedOrganization.getId(), () -> {
+                if (invitationRepository.hasInvitations(realmName, omittedOrganization.getId())) {
+                    throw organizationsWithInvitationsError(realmName, List.of(omittedOrganization.getAlias()));
+                }
+                deleteOrganization(realmName, omittedOrganization);
+                return null;
+            });
+        }
+    }
+
+    private void deleteOrganization(String realmName, OrganizationRepresentation organization) {
+        logger.debug("Delete organization '{}' in realm '{}'", organization.getAlias(), realmName);
+        organizationRepository.delete(realmName, organization);
+    }
+
+    private static ImportProcessingException organizationsWithInvitationsError(String realmName, List<String> aliases) {
+        return new ImportProcessingException(
+                "Cannot delete organizations %s in realm '%s': they are missing from the import but have invitations,"
+                        + " which Keycloak would delete with them. Add them to the import, or delete their invitations"
+                        + " in Keycloak and run the import again",
+                aliases, realmName);
     }
 
     /**
