@@ -96,6 +96,7 @@ A Docker image is published for each tested version, see [Docker](docs/DOCKER.md
 - [Variable substitution](docs/VARIABLE_SUBSTITUTION.md): lookups, multiline values and YAML list includes in YAML files, JavaScript evaluation, and arrays from environment variables
 - [JavaScript substitution](docs/javascript-substitution.md): JavaScript evaluation in config files
 - [Managed resources](docs/MANAGED.md): how keycloak-config-cli tracks resources and when it deletes them
+- [Organization groups](docs/ORGANIZATION_GROUPS.md): groups of an organization, their members and sub-groups, on Keycloak 26.6+
 - [Organization invitations](docs/ORGANIZATION_INVITATIONS.md): sending organization invitations as a separate operation, outside the realm import
 - [Realm normalization](docs/NORMALIZE.md): turning a full realm export into a minimal config file
 - [Skip server info](docs/SKIP_SERVER_INFO.md): importing without access to `/admin/serverinfo`, for example when logging in to a realm other than `master`

@@ -46,6 +46,7 @@ import java.util.Optional;
 
 import static de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportManagedProperties.ImportManagedPropertiesValues;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -84,7 +85,8 @@ class OrganizationImportServiceTest {
         when(keycloakProvider.getKeycloakVersion()).thenReturn("26.8.1");
 
         service = new OrganizationImportService(
-                organizationRepository, userRepository, importConfigProperties, keycloakProvider);
+                organizationRepository, userRepository, importConfigProperties, keycloakProvider,
+                mock(OrganizationGroupImportService.class));
     }
 
     @Test
@@ -108,6 +110,28 @@ class OrganizationImportServiceTest {
 
         verify(organizationRepository, never()).getAll(anyString());
         verify(organizationRepository, never()).create(anyString(), any());
+    }
+
+    @Test
+    void doImport_shouldNotSendGroupsWithTheOrganization() {
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test");
+
+        Map<String, Object> imported = new HashMap<>();
+        imported.put("alias", "org-a");
+        imported.put("groups", List.of(Map.of("name", "engineering")));
+        realmImport.setOrganizationsRaw(List.of(imported));
+
+        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
+        OrganizationRepresentation created = new OrganizationRepresentation();
+        created.setAlias("org-a");
+        created.setId("org-a-id");
+        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(created);
+
+        service.doImport(realmImport);
+
+        // Keycloak before 26.6 rejects the property; groups go through the organization groups API
+        verify(organizationRepository).create(eq("test"), argThat(organization -> organization.getGroups() == null));
     }
 
     @Test
