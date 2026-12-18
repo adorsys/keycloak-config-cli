@@ -82,6 +82,27 @@ REALM_NAME=prod-realm
 KEYCLOAK_URL=https://keycloak.company.com
 ```
 
+## Structured values and `!string` in YAML
+
+In a YAML file, a substituted value that starts with `{` or `[` is read as an
+object or array, so an environment variable can supply a list such as
+`redirectUris`. When a field expects text that contains JSON, such as the
+`jwks.string` client attribute, tag the value with `!string`: the lookup still
+runs, and its result stays a string.
+
+```yaml
+realm: example
+clients:
+  - clientId: example
+    attributes:
+      jwks.string: !string '$(env:EXAMPLE_JWKS)'
+    redirectUris: '$(env:CLIENT_REDIRECT_URIS)'
+```
+
+Without the tag, JSON text in a string field fails with
+`Cannot deserialize value of type java.lang.String`, and the error names the
+field and points to `!string`. `!string` only applies to scalar values.
+
 ## Available Variable Substitution Features
 
 keycloak-config-cli supports the following variable substitution types:
