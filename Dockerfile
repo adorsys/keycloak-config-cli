@@ -2,7 +2,7 @@
 ARG BUILDER_IMAGE=eclipse-temurin:21-jdk
 ARG RUNTIME_IMAGE=eclipse-temurin:21-jre
 
-FROM ${BUILDER_IMAGE} AS BUILDER
+FROM ${BUILDER_IMAGE} AS builder
 
 WORKDIR /app/
 
@@ -33,6 +33,6 @@ ENV JAVA_OPTS="" KEYCLOAK_SSL_VERIFY=true IMPORT_FILES_LOCATIONS=file:/config/*
 # arguments passed to `docker run` available to the application.
 ENTRYPOINT ["/__cacert_entrypoint.sh", "sh", "-c", "exec java -Dpolyglot.engine.userResourceCache=/tmp/graalvm ${JAVA_OPTS:-} -jar /app/keycloak-config-cli.jar \"$@\"", "--"]
 
-COPY --from=BUILDER /app/target/keycloak-config-cli.jar /app/keycloak-config-cli.jar
+COPY --from=builder /app/target/keycloak-config-cli.jar /app/keycloak-config-cli.jar
 
 USER 65534
