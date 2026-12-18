@@ -70,10 +70,13 @@ public class OrganizationInvitationService {
                     realm);
         }
 
+        for (OrganizationInvitationRequest invitation : operation.invitations()) {
+            validateClient(realm, invitation.clientId(), keycloakVersion);
+        }
+
         int created = 0;
         int skipped = 0;
         for (OrganizationInvitationRequest invitation : operation.invitations()) {
-            validateClient(realm, invitation.clientId(), keycloakVersion);
             Outcome outcome = executeInvitation(realm, organization, invitation);
             if (outcome == Outcome.CREATED) {
                 created++;
