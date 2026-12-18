@@ -11,19 +11,14 @@ on:
       - 'README.md'
       - 'contrib/charts/keycloak-config-cli/templates/job.yaml'
       - 'contrib/charts/keycloak-config-cli/values.yaml'
-      - 'docs/FEATURES.md'
-      - 'docs/IMPORT.md'
-      - 'docs/MANAGED.md'
-      - 'docs/NORMALIZE.md'
-      - 'docs/SKIP_SERVER_INFO.md'
+      - 'docs/**'
       - 'src/main/java/de/adorsys/keycloak/config/properties/**'
       - 'src/main/resources/application.properties'
   schedule:
     - cron: '17 5 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: documentation-drift
@@ -34,15 +29,22 @@ jobs:
     name: Compare public documentation with main
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.hashes.outputs.changed }}
+      changed-files: ${{ steps.hashes.outputs.changed-files }}
+      manifest: ${{ steps.hashes.outputs.manifest }}
     steps:
       - name: Check out the documentation site
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: feat/documentation
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v7.1.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.x'
 
@@ -51,6 +53,38 @@ jobs:
 
       - name: Fetch current application source
         run: git fetch --no-tags origin main:refs/remotes/origin/main
+
+      # A changed source file is not a failure on main: the refresh-hashes job puts its new hash in a pull
+      # request against feat/documentation, and merging that pull request records that the docs site was reviewed.
+      - name: Refresh source hashes
+        id: hashes
+        run: |
+          manifest=scripts/source-docs.sha256
+          cp "$manifest" "$RUNNER_TEMP/source-docs.sha256.old"
+          {
+            grep '^#' "$RUNNER_TEMP/source-docs.sha256.old"
+            git ls-tree -r --name-only origin/main \
+              | grep -E '^(README\.md|docs/[^/]+\.md|docs/use-cases/[^/]+\.md|contrib/charts/keycloak-config-cli/(values\.yaml|templates/job\.yaml))$' \
+              | sort \
+              | while read -r path; do
+                  echo "$(git show "origin/main:$path" | sha256sum | cut -d' ' -f1)  $path"
+                done
+          } > "$manifest"
+          changed=$(grep -vh '^#' "$manifest" | grep -vxFf <(grep -v '^#' "$RUNNER_TEMP/source-docs.sha256.old") | awk '{print $2}' || true)
+          if [ -z "$changed" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo "changed=true"
+              echo "changed-files=$(echo $changed)"
+              delimiter="EOF_$(openssl rand -hex 16)"
+              echo "manifest<<$delimiter"
+              cat "$manifest"
+              echo "$delimiter"
+            } >> "$GITHUB_OUTPUT"
+            echo "Source documentation changed on main:" >> "$GITHUB_STEP_SUMMARY"
+            printf -- '- `%s`\n' $changed >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Detect source and example drift
         run: python scripts/check_documentation.py --source-ref origin/main
@@ -68,3 +102,66 @@ jobs:
           jobSummary: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Runs only git and gh, never code from the repository, because it holds a write token.
+  # Opening the pull request is left to a person: the summary of the run links to it.
+  refresh-hashes:
+    name: Push the refreshed hashes to a branch
+    needs: validate
+    if: ${{ !cancelled() && needs.validate.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the documentation site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: feat/documentation
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push the hashes to bot/refresh-source-doc-hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: bot/refresh-source-doc-hashes
+          CHANGED_FILES: ${{ needs.validate.outputs.changed-files }}
+          MANIFEST: ${{ needs.validate.outputs.manifest }}
+        run: |
+          # git uses the token only in this step, through the gh credential helper
+          gh auth setup-git
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          read -r -a paths <<< "$CHANGED_FILES"
+
+          # Keep commits on the branch that are not merged into feat/documentation yet;
+          # otherwise start again from feat/documentation.
+          if git fetch --quiet origin "$BRANCH" \
+            && ! git merge-base --is-ancestor FETCH_HEAD origin/feat/documentation; then
+            git checkout --detach FETCH_HEAD; force=
+          else
+            force=--force
+          fi
+          printf '%s\n' "$MANIFEST" > scripts/source-docs.sha256
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet; then
+            git commit -am "docs: refresh source hashes after changes on main"
+            git push $force origin "HEAD:refs/heads/$BRANCH"
+          fi
+
+          since=$(git log -1 --format=%cI origin/feat/documentation -- scripts/source-docs.sha256)
+          {
+            echo "## Docs site review needed"
+            echo
+            echo "Source documentation on \`main\` changed since the hashes were last refreshed ($since)."
+            echo "Review the docs site pages that cover these files, push any content changes to \`$BRANCH\`, then"
+            echo "[open the pull request](https://github.com/${GITHUB_REPOSITORY}/compare/feat/documentation...${BRANCH}?expand=1) and merge it."
+            echo
+            echo "### Changed files"
+            echo
+            printf -- '- `%s`\n' "${paths[@]}"
+            echo
+            echo "### Commits on main"
+            echo
+            git log --no-merges --since="$since" --format="- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H) %s" origin/main -- "${paths[@]}"
+          } >> "$GITHUB_STEP_SUMMARY"

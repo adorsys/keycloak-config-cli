@@ -140,7 +140,7 @@ jobs:
           password: ${{ secrets.QUAYIO_PASSWORD }}
 
       - name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@v3.1.0
+        uses: crazy-max/ghaction-github-runtime@v4.1.0
 
       - name: Compute SemVer parts of Keycloak version
         id: keycloak_semver
@@ -287,7 +287,7 @@ jobs:
           echo Tag: $TAG
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Create Release
-        uses: softprops/action-gh-release@v3.0.5
+        uses: softprops/action-gh-release@v3.0.6
         with:
           name: Release ${{ github.ref_name }}
           draft: false

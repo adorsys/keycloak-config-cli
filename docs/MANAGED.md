@@ -72,3 +72,5 @@ import.managed.required-action=no-delete
 ### State management
 
 If `import.remote-state.enabled` is set to `true` (default value), keycloak-config-cli will purge only resources they created before by keycloak-config-cli. If `import.remote-state.enabled` is set to `false`, keycloak-config-cli will purge all existing entities if they are not defined in import json.
+
+Sub-groups are managed independently from top-level groups. When a top-level group remains in the import, `import.managed.sub-group=no-delete` keeps its existing sub-groups even when they are not listed in the import.
