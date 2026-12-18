@@ -36,6 +36,7 @@ Organizations in Keycloak represent logical groupings that can contain:
 ## Related Topics
 
 - [Member Management](member-management.md) - Managing organization users
+- [Organization Groups](groups.md) - Groups, their members and sub-groups (Keycloak 26.6+)
 - [Organization Invitations](invitations.md) - Explicit, email-sending invitation operation
 - [Identity Providers](identity-providers.md) - IDP integration
 - [Examples](examples.md) - Complete scenarios with examples

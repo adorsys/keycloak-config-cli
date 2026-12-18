@@ -193,6 +193,27 @@ check the complete imported configuration for two policy or permission entries
 with the same name. Policy and permission names share the authorization model's
 name constraints. Remove or rename the duplicate, then run the import again.
 
+### Assigning realm-management roles (HTTP 403)
+
+In a realm with `adminPermissionsEnabled: true`, Keycloak lets only a server
+admin (role `admin` in the admin realm, usually `master`) or a realm admin (role
+`realm-admin` of the realm's `realm-management` client) assign or remove the
+admin roles of `realm-management`, such as `view-users`, `manage-clients` or
+`query-clients`. Composite roles that contain one of them are refused as well.
+A delegated administrator with `manage-users` but without `realm-admin` gets
+`403 Forbidden`, and the import fails with an error that names the user, the
+roles and this rule:
+
+```text
+Cannot assign the roles [...] of client 'realm-management' for user '...'
+```
+
+If the import assigns `realm-management` roles to users or service accounts in
+such a realm, log in as a server admin or with an account that has `realm-admin`
+in that realm. Keycloak describes the rule under "Roles and Permission
+relationship" in the
+[Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/#_fine_grained_permissions).
+
 ### Missing resource or policy reference
 
 If a resource or `applyPolicies` reference cannot be resolved:
