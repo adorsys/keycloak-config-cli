@@ -116,7 +116,8 @@ public class AuthenticationFlowsImportService {
     }
 
     private void setupFlowsInRealm(RealmImport realmImport) {
-        RealmRepresentation realm = realmRepository.get(realmImport.getRealm());
+        RealmRepresentation existingRealm = realmRepository.get(realmImport.getRealm());
+        RealmRepresentation realm = importConfigProperties.isDryRun() ? CloneUtil.deepClone(existingRealm) : existingRealm;
 
         realm.setBrowserFlow(realmImport.getBrowserFlow());
         realm.setDirectGrantFlow(realmImport.getDirectGrantFlow());
@@ -131,7 +132,10 @@ public class AuthenticationFlowsImportService {
             setFirstBrokerLoginFlow(realm, firstBrokerLoginFlow);
         }
 
-        realmRepository.update(realm);
+        // null flow bindings are ignored by Keycloak on update, so only unset bindings can make this a no-op
+        if (!importConfigProperties.isDryRun() || !CloneUtil.deepEquals(existingRealm, CloneUtil.patch(existingRealm, realm))) {
+            realmRepository.update(realm);
+        }
     }
 
     /**

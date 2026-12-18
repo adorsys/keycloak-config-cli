@@ -48,6 +48,9 @@ public class ImportConfigProperties {
     @NotNull
     private final boolean parallel;
 
+    @NotNull
+    private final boolean dryRun;
+
     @Valid
     private final ImportFilesProperties files;
 
@@ -74,6 +77,7 @@ public class ImportConfigProperties {
 
     public ImportConfigProperties(@DefaultValue("true") boolean validate,
                                   @DefaultValue("false") boolean parallel,
+                                  @DefaultValue("false") boolean dryRun,
                                   @DefaultValue ImportFilesProperties files,
                                   @DefaultValue ImportVarSubstitutionProperties varSubstitution,
                                   @DefaultValue ImportBehaviorsProperties behaviors,
@@ -85,6 +89,7 @@ public class ImportConfigProperties {
     ) {
         this.validate = validate;
         this.parallel = parallel;
+        this.dryRun = dryRun;
         this.files = files;
         this.varSubstitution = varSubstitution;
         this.behaviors = behaviors;
@@ -101,6 +106,10 @@ public class ImportConfigProperties {
 
     public boolean isParallel() {
         return parallel;
+    }
+
+    public boolean isDryRun() {
+        return dryRun;
     }
 
     public ImportFilesProperties getFiles() {
