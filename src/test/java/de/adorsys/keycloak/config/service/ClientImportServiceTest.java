@@ -274,6 +274,27 @@ class ClientImportServiceTest {
     }
 
     @Test
+    void shouldNotDeleteRealmClientsOfCustomizedAdminRealm() {
+        when(managedProperties.getClient()).thenReturn(FULL);
+        givenExistingClient("ops", "ops-realm");
+
+        ClientRepresentation appRealmClient = new ClientRepresentation();
+        appRealmClient.setClientId("app-realm-realm");
+        ClientRepresentation other = new ClientRepresentation();
+        other.setClientId("remove-me");
+        when(clientRepository.getAll("ops")).thenReturn(List.of(appRealmClient, other));
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("ops");
+        realmImport.setClients(List.of());
+
+        service.doImport(realmImport);
+
+        verify(clientRepository).remove("ops", other);
+        verify(clientRepository, never()).remove("ops", appRealmClient);
+    }
+
+    @Test
     void shouldNotUpdateClientWhenFlowBindingOverridesAreNotDeclaredAndEmpty() {
         ClientRepresentation existing = new ClientRepresentation();
         existing.setClientId("app-realm-realm");

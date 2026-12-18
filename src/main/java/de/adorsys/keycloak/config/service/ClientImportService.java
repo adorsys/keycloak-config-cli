@@ -139,14 +139,14 @@ public class ClientImportService {
 
         boolean isState = importConfigProperties.getRemoteState().isEnabled();
         final List<String> stateClients = stateService.getClients();
+        boolean isAdminRealm = isAdminRealm(realmImport.getRealm());
 
         List<ClientRepresentation> clientsToRemove = clientRepository.getAll(realmImport.getRealm())
                 .stream()
                 .filter(client -> !KeycloakUtil.isDefaultClient(client)
                         && !importedClients.contains(client.getClientId())
                         && (!isState || stateClients.contains(client.getClientId()))
-                        && !(Objects.equals(realmImport.getRealm(), "master")
-                                && client.getClientId().endsWith("-realm"))
+                        && !isKeycloakInternalClient(isAdminRealm, client.getClientId())
                         && !(ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getClientId())
                                 && keycloakProvider.isFgapV2Active())
                 )
@@ -350,35 +350,40 @@ public class ClientImportService {
         }
 
         // Keycloak manages the secret of its internal clients itself and, since 26.8.0, lets no admin read it.
-        if (isKeycloakInternalClient(realmName, patchedClient.getClientId())) {
-            logger.debug("Skip secret comparison for Keycloak internal client '{}' in realm '{}'",
-                    patchedClient.getClientId(), realmName);
+        String clientId = patchedClient.getClientId();
+        if (mayBeKeycloakInternalClient(clientId) && isKeycloakInternalClient(isAdminRealm(realmName), clientId)) {
+            logger.debug("Skip secret comparison for Keycloak internal client '{}' in realm '{}'", clientId, realmName);
             return true;
         }
 
-        String clientSecret = clientRepository.getClientSecret(realmName, patchedClient.getClientId());
+        String clientSecret = clientRepository.getClientSecret(realmName, clientId);
         return Objects.equals(clientSecret, patchedClientSecret);
     }
 
     /**
-     * Mirrors Keycloak's {@code ClientPermissions#isInternal}: the {@code <realm>-realm} clients of the server's
-     * admin realm, and {@code realm-management} in every other realm. The admin realm is configurable in Keycloak
-     * and not exposed by the admin API, so it is recognized by its own management client {@code <realm>-realm}
-     * and the absence of a {@code realm-management} client.
+     * Mirrors Keycloak's {@code AdminPermissions#isInternalClient}: the {@code <realm>-realm} clients of the server's
+     * admin realm, and {@code realm-management} in every other realm.
      */
-    private boolean isKeycloakInternalClient(String realmName, String clientId) {
-        boolean mayBeInternal = REALM_MANAGEMENT_CLIENT_ID.equals(clientId)
-                || (clientId != null && clientId.endsWith(REALM_CLIENT_SUFFIX));
-        if (!mayBeInternal) {
+    private static boolean isKeycloakInternalClient(boolean isAdminRealm, String clientId) {
+        if (clientId == null) {
             return false;
         }
-
-        boolean isAdminRealm = clientRepository.searchByClientId(realmName, realmName + REALM_CLIENT_SUFFIX).isPresent()
-                && clientRepository.searchByClientId(realmName, REALM_MANAGEMENT_CLIENT_ID).isEmpty();
-
         return isAdminRealm
                 ? clientId.endsWith(REALM_CLIENT_SUFFIX)
                 : REALM_MANAGEMENT_CLIENT_ID.equals(clientId);
+    }
+
+    private static boolean mayBeKeycloakInternalClient(String clientId) {
+        return REALM_MANAGEMENT_CLIENT_ID.equals(clientId) || (clientId != null && clientId.endsWith(REALM_CLIENT_SUFFIX));
+    }
+
+    /**
+     * The admin realm is configurable in Keycloak and not exposed by the admin API. Keycloak gives it its own
+     * management client {@code <realm>-realm} and no {@code realm-management} client.
+     */
+    private boolean isAdminRealm(String realmName) {
+        return clientRepository.searchByClientId(realmName, realmName + REALM_CLIENT_SUFFIX).isPresent()
+                && clientRepository.searchByClientId(realmName, REALM_MANAGEMENT_CLIENT_ID).isEmpty();
     }
 
     /**
