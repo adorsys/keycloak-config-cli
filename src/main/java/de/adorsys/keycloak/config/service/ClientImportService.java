@@ -71,6 +71,9 @@ public class ClientImportService {
 
     public static final String REALM_MANAGEMENT_CLIENT_ID = "realm-management";
     public static final String ADMIN_PERMISSIONS_CLIENT_ID = "admin-permissions";
+    private static final String REALM_CLIENT_SUFFIX = "-realm";
+    private static final String REALM_CLIENT_ATTRIBUTE = "realm_client";
+    private static final String MASTER_REALM = "master";
 
     private final ClientRepository clientRepository;
     private final ClientScopeRepository clientScopeRepository;
@@ -138,14 +141,14 @@ public class ClientImportService {
 
         boolean isState = importConfigProperties.getRemoteState().isEnabled();
         final List<String> stateClients = stateService.getClients();
+        boolean isAdminRealm = isAdminRealm(realmImport.getRealm());
 
         List<ClientRepresentation> clientsToRemove = clientRepository.getAll(realmImport.getRealm())
                 .stream()
                 .filter(client -> !KeycloakUtil.isDefaultClient(client)
                         && !importedClients.contains(client.getClientId())
                         && (!isState || stateClients.contains(client.getClientId()))
-                        && !(Objects.equals(realmImport.getRealm(), "master")
-                                && client.getClientId().endsWith("-realm"))
+                        && !isKeycloakInternalClient(isAdminRealm, client.getClientId())
                         && !(ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getClientId())
                                 && keycloakProvider.isFgapV2Active())
                 )
@@ -348,8 +351,53 @@ public class ClientImportService {
             return true;
         }
 
-        String clientSecret = clientRepository.getClientSecret(realmName, patchedClient.getClientId());
+        // Keycloak manages the secret of its internal clients itself and, since 26.8.0, lets no admin read it.
+        String clientId = patchedClient.getClientId();
+        if (mayBeKeycloakInternalClient(clientId) && isKeycloakInternalClient(isAdminRealm(realmName), clientId)) {
+            logger.debug("Skip secret comparison for Keycloak internal client '{}' in realm '{}'", clientId, realmName);
+            return true;
+        }
+
+        String clientSecret = clientRepository.getClientSecret(realmName, clientId);
         return Objects.equals(clientSecret, patchedClientSecret);
+    }
+
+    /**
+     * Mirrors Keycloak's {@code AdminPermissions#isInternalClient}: the {@code <realm>-realm} clients of the server's
+     * admin realm, and {@code realm-management} in every other realm.
+     */
+    private static boolean isKeycloakInternalClient(boolean isAdminRealm, String clientId) {
+        if (clientId == null) {
+            return false;
+        }
+        return isAdminRealm
+                ? clientId.endsWith(REALM_CLIENT_SUFFIX)
+                : REALM_MANAGEMENT_CLIENT_ID.equals(clientId);
+    }
+
+    private static boolean mayBeKeycloakInternalClient(String clientId) {
+        return REALM_MANAGEMENT_CLIENT_ID.equals(clientId) || (clientId != null && clientId.endsWith(REALM_CLIENT_SUFFIX));
+    }
+
+    /**
+     * The admin realm is configurable in Keycloak and its name is not exposed by the admin API. Keycloak 26.0+ reports
+     * {@code realm_client=true} on the {@code <realm>-realm} clients of the admin realm only, computed from its
+     * configuration, so the admin realm is the realm whose own {@code <realm>-realm} client carries it. Older Keycloak
+     * versions do not report the attribute; there, only a realm named {@code master} is treated as the admin realm.
+     */
+    private boolean isAdminRealm(String realmName) {
+        Optional<ClientRepresentation> ownManagementClient =
+                clientRepository.searchByClientId(realmName, realmName + REALM_CLIENT_SUFFIX);
+        if (ownManagementClient.isEmpty()) {
+            return false;
+        }
+
+        Map<String, String> attributes = ownManagementClient.get().getAttributes();
+        String realmClient = attributes == null ? null : attributes.get(REALM_CLIENT_ATTRIBUTE);
+        if (realmClient == null) {
+            return MASTER_REALM.equals(realmName);
+        }
+        return Boolean.parseBoolean(realmClient);
     }
 
     /**
@@ -417,8 +465,11 @@ public class ClientImportService {
             ClientRepresentation existingClient,
             Map<String, String> authenticationFlowBindingOverrides
     ) {
+        // A missing map and an empty map both mean "no overrides". Treating them as different would update clients
+        // that Keycloak does not allow to change, such as its internal clients, with HTTP 403.
         boolean isEqual = Objects.equals(
-                authenticationFlowBindingOverrides, existingClient.getAuthenticationFlowBindingOverrides()
+                Objects.requireNonNullElse(authenticationFlowBindingOverrides, Map.of()),
+                Objects.requireNonNullElse(existingClient.getAuthenticationFlowBindingOverrides(), Map.of())
         );
 
         if (isEqual) return;
