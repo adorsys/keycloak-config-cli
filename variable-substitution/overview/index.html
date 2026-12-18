@@ -2117,6 +2117,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#structured-values-and-string-in-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structured values and !string in YAML
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#available-variable-substitution-features" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5930,6 +5941,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#structured-values-and-string-in-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structured values and !string in YAML
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#available-variable-substitution-features" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6116,6 +6138,22 @@
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">REALM_NAME</span><span class="o">=</span>prod-realm
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nv">KEYCLOAK_URL</span><span class="o">=</span>https://keycloak.company.com
 </span></code></pre></div>
+<h2 id="structured-values-and-string-in-yaml">Structured values and <code>!string</code> in YAML</h2>
+<p>In a YAML file, a substituted value that starts with <code>{</code> or <code>[</code> is read as an
+object or array, so an environment variable can supply a list such as
+<code>redirectUris</code>. When a field expects text that contains JSON, such as the
+<code>jwks.string</code> client attribute, tag the value with <code>!string</code>: the lookup still
+runs, and its result stays a string.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">realm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nt">clients</span><span class="p">:</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">clientId</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nt">attributes</span><span class="p">:</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">      </span><span class="nt">jwks.string</span><span class="p">:</span><span class="w"> </span><span class="kt">!string</span><span class="w"> </span><span class="s">'$(env:EXAMPLE_JWKS)'</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="nt">redirectUris</span><span class="p">:</span><span class="w"> </span><span class="s">'$(env:CLIENT_REDIRECT_URIS)'</span>
+</span></code></pre></div>
+<p>Without the tag, JSON text in a string field fails with
+<code>Cannot deserialize value of type java.lang.String</code>, and the error names the
+field and points to <code>!string</code>. <code>!string</code> only applies to scalar values.</p>
 <h2 id="available-variable-substitution-features">Available Variable Substitution Features</h2>
 <p>keycloak-config-cli supports the following variable substitution types:</p>
 <h3 id="environment-system-access">Environment &amp; System Access</h3>
