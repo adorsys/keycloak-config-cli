@@ -44,9 +44,14 @@ public class OrganizationInvitationService {
     private static final String CLIENT_SELECTION_MINIMUM_VERSION = "26.8.0";
 
     private final OrganizationInvitationRepository repository;
+    private final OrganizationInvitationLock invitationLock;
 
-    public OrganizationInvitationService(OrganizationInvitationRepository repository) {
+    public OrganizationInvitationService(
+            OrganizationInvitationRepository repository,
+            OrganizationInvitationLock invitationLock
+    ) {
         this.repository = repository;
+        this.invitationLock = invitationLock;
     }
 
     public Result execute(OrganizationInvitationOperation operation) {
@@ -61,6 +66,16 @@ public class OrganizationInvitationService {
         OrganizationInvitationOrganizationRepresentation organization = repository.getOrganization(
                 realm,
                 operation.organization());
+        return invitationLock.withLock(
+                organization.getId(), () -> sendInvitations(realm, operation, organization, keycloakVersion));
+    }
+
+    private Result sendInvitations(
+            String realm,
+            OrganizationInvitationOperation operation,
+            OrganizationInvitationOrganizationRepresentation organization,
+            String keycloakVersion
+    ) {
         if (!organization.isEnabled()) {
             throw new KeycloakRepositoryException(
                     "Organization '%s' is disabled in realm '%s'",

@@ -28,7 +28,9 @@ import de.adorsys.keycloak.config.model.OrganizationInvitationRequest;
 import de.adorsys.keycloak.config.repository.OrganizationInvitationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.util.List;
 
 import static de.adorsys.keycloak.config.model.OrganizationInvitationRepresentation.Status.EXPIRED;
@@ -48,13 +50,16 @@ class OrganizationInvitationServiceTest {
     private static final String REALM = "invitation-operations";
     private static final String ORGANIZATION_ID = "org-id";
 
+    @TempDir
+    private Path lockDirectory;
+
     private OrganizationInvitationRepository repository;
     private OrganizationInvitationService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(OrganizationInvitationRepository.class);
-        service = new OrganizationInvitationService(repository);
+        service = new OrganizationInvitationService(repository, new OrganizationInvitationLock(lockDirectory.toString()));
 
         when(repository.getKeycloakVersion()).thenReturn("26.8.2");
         when(repository.organizationsEnabled(REALM)).thenReturn(true);

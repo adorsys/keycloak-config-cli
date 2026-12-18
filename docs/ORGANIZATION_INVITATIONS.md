@@ -5,6 +5,19 @@ email, so keycloak-config-cli handles invitations as a separate, explicitly sele
 part of ordinary declarative realm import.
 
 Ordinary imports remain invitation-neutral: they do not create, renew, resend, or delete invitations.
+When `import.managed.organization=full` reconciles an organization list, it keeps omitted organizations
+that have pending or expired invitations. Keycloak would otherwise delete the invitations with the organization.
+Omitted organizations without invitations are still removed. An administrator can explicitly delete an
+organization and its invitations through Keycloak.
+
+CLI processes sharing a lock directory serialize invitation batches and organization cleanup for the same
+organization. The default directory is `keycloak-config-cli-organization-locks` under the Java temporary
+directory. For separate containers or hosts, set `ORGANIZATION_LOCK_DIRECTORY` to the same mounted directory
+on a filesystem that supports cross-process file locks, or serialize the jobs in your deployment. Use a
+directory writable by the CLI and keep its lock files in place while jobs are running. An ordinary import with
+`import.managed.organization=full` also takes this lock before it removes an omitted organization, and fails if the
+directory is not writable. Coordinate direct
+Keycloak actions and external invitation writers separately, since they do not participate in the CLI lock.
 
 ## Run the operation
 
