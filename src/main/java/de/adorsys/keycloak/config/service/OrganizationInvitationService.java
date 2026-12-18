@@ -68,6 +68,16 @@ public class OrganizationInvitationService {
         OrganizationInvitationOrganizationRepresentation organization = repository.getOrganization(
                 realm,
                 operation.organization());
+        return invitationLock.withLock(
+                organization.getId(), () -> sendInvitations(realm, operation, organization, keycloakVersion));
+    }
+
+    private Result sendInvitations(
+            String realm,
+            OrganizationInvitationOperation operation,
+            OrganizationInvitationOrganizationRepresentation organization,
+            String keycloakVersion
+    ) {
         if (!organization.isEnabled()) {
             throw new KeycloakRepositoryException(
                     "Organization '%s' is disabled in realm '%s'",
@@ -75,20 +85,11 @@ public class OrganizationInvitationService {
                     realm);
         }
 
-        return invitationLock.withLock(
-                organization.getId(), () -> sendInvitations(operation, organization, keycloakVersion));
-    }
-
-    private Result sendInvitations(
-            OrganizationInvitationOperation operation,
-            OrganizationInvitationOrganizationRepresentation organization,
-            String keycloakVersion
-    ) {
         int created = 0;
         int skipped = 0;
         for (OrganizationInvitationRequest invitation : operation.invitations()) {
-            validateClient(operation.realm(), invitation.clientId(), keycloakVersion);
-            Outcome outcome = executeInvitation(operation.realm(), organization, invitation);
+            validateClient(realm, invitation.clientId(), keycloakVersion);
+            Outcome outcome = executeInvitation(realm, organization, invitation);
             if (outcome == Outcome.CREATED) {
                 created++;
             } else {
