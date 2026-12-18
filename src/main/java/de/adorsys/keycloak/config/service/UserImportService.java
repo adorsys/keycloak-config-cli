@@ -20,6 +20,7 @@
 
 package de.adorsys.keycloak.config.service;
 
+import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.exception.InvalidImportException;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
@@ -44,6 +45,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.ForbiddenException;
 
 @Service
 @ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "IMPORT", matchIfMissing = true)
@@ -503,7 +505,11 @@ public class UserImportService {
                 logger.debug("Add client-level roles {} for client '{}' to user '{}' in realm '{}'",
                         clientRolesToAdd, clientId, userToImport.getUsername(), realmName);
 
-                roleRepository.addClientRolesToUser(realmName, userToImport.getUsername(), clientId, clientRoles);
+                try {
+                    roleRepository.addClientRolesToUser(realmName, userToImport.getUsername(), clientId, clientRoles);
+                } catch (ForbiddenException error) {
+                    throw explainForbiddenRoleMapping(error, "assign", clientRolesToAdd);
+                }
             }
 
             private void handleClientRolesToBeRemoved() {
@@ -516,7 +522,31 @@ public class UserImportService {
                 logger.debug("Remove client-level roles {} for client '{}' from user '{}' in realm '{}'",
                         clientRolesToRemove, clientId, userToImport.getUsername(), realmName);
 
-                roleRepository.removeClientRolesForUser(realmName, userToImport.getUsername(), clientId, clientRoles);
+                try {
+                    roleRepository.removeClientRolesForUser(realmName, userToImport.getUsername(), clientId, clientRoles);
+                } catch (ForbiddenException error) {
+                    throw explainForbiddenRoleMapping(error, "remove", clientRolesToRemove);
+                }
+            }
+
+            /**
+             * Keycloak only lets some admins assign or remove the admin roles of {@code realm-management}
+             * ({@code RolePermissions#canMapRole} and {@code RolePermissionsV2#canMapRealmAdminRole}). A 403 for these
+             * roles says which account is missing what, other 403s are passed on unchanged.
+             */
+            private RuntimeException explainForbiddenRoleMapping(ForbiddenException error, String action, List<String> roleNames) {
+                if (!ClientImportService.REALM_MANAGEMENT_CLIENT_ID.equals(clientId)) {
+                    return error;
+                }
+
+                return new ImportProcessingException(String.format(
+                        "Cannot %s the roles %s of client '%s' for user '%s' in realm '%s': Keycloak refused it with 403 Forbidden."
+                                + " With fine-grained admin permissions v2 ('adminPermissionsEnabled: true'), only a server admin"
+                                + " (role 'admin' in the admin realm) or a realm admin (role 'realm-admin' of client 'realm-management')"
+                                + " can assign or remove these roles. Without adminPermissionsEnabled, the account keycloak-config-cli"
+                                + " logs in with needs 'manage-users' and must hold these roles itself.",
+                        action, roleNames, clientId, userToImport.getUsername(), realmName
+                ), error);
             }
         }
     }

@@ -427,6 +427,22 @@ and [Keycloak Server Administration Guide](https://www.keycloak.org/docs/26.7.5/
 The importer reconciles policies and scope permissions by name. Check that the same name is not declared twice in
 the configuration, and rerun the import after correcting the duplicate.
 
+**Error: "Cannot assign the roles [...] of client 'realm-management' for user '...'" (403 Forbidden)**
+
+In a realm with `adminPermissionsEnabled: true`, Keycloak only lets a server admin (role `admin` in the admin realm,
+usually `master`) or a realm admin (role `realm-admin` of the realm's `realm-management` client) assign or remove the
+admin roles of `realm-management`, such as `view-users`, `manage-clients` or `query-clients`. An account that has
+`manage-users` and other admin roles, but not `realm-admin`, is a delegated realm administrator, and Keycloak refuses
+these role mappings with 403. Composite roles that contain one of these admin roles are refused as well. See
+"Roles and Permission relationship" in the
+[Keycloak Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/#_fine_grained_permissions).
+
+So if your import assigns `realm-management` roles to users or service accounts in such a realm, keycloak-config-cli
+has to log in as a server admin, or with an account that has `realm-admin` in that realm.
+
+Without `adminPermissionsEnabled`, the account keycloak-config-cli logs in with needs `manage-users` and must hold
+each `realm-management` role it assigns.
+
 ### V1 to V2 Migration
 
 Automatic migration from V1 to V2 is not available per Keycloak documentation. V1 authorization on `realm-management` will be skipped with warnings on V2 realms.
