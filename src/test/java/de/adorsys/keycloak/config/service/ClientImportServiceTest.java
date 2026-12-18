@@ -30,6 +30,7 @@ import de.adorsys.keycloak.config.repository.ClientScopeRepository;
 import de.adorsys.keycloak.config.service.state.StateService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.keycloak.representations.idm.AuthenticationFlowRepresentation;
 import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.ProtocolMapperRepresentation;
 import org.keycloak.representations.idm.authorization.ResourceServerRepresentation;
@@ -236,6 +237,32 @@ class ClientImportServiceTest {
         service.doImportDependencies(realmImport);
 
         verifyNoInteractions(clientRepository);
+    }
+
+    @Test
+    void shouldSkipAdminPermissionsFlowOverrideWhenFgapV2IsNotDetectedAndKeycloakForbidsIt() {
+        ClientRepresentation existing = new ClientRepresentation();
+        existing.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+        existing.setAuthenticationFlowBindingOverrides(Map.of());
+        when(clientRepository.getByClientId("test-realm", ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID)).thenReturn(existing);
+
+        AuthenticationFlowRepresentation browserFlow = new AuthenticationFlowRepresentation();
+        browserFlow.setId("browser-flow-id");
+        when(authenticationFlowRepository.getByAlias("test-realm", "browser")).thenReturn(browserFlow);
+        doThrow(new ForbiddenException()).when(clientRepository).update(eq("test-realm"), any());
+
+        ClientRepresentation imported = new ClientRepresentation();
+        imported.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+        imported.setAuthenticationFlowBindingOverrides(Map.of("browser", "browser"));
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setClients(List.of(imported));
+
+        service.doImportDependencies(realmImport);
+
+        verify(clientRepository).update(eq("test-realm"), argThat(client ->
+                "browser-flow-id".equals(client.getAuthenticationFlowBindingOverrides().get("browser"))));
     }
 
     @Test
