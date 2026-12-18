@@ -78,7 +78,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <commons-beanutils.version>1.11.0</commons-beanutils.version>
-        <netty.version>4.2.21.Final</netty.version>
+        <netty.version>4.2.22.Final</netty.version>
 
         <!-- Keycloak server version for testing compatibility -->
         <keycloak.version>26.8.2</keycloak.version>
