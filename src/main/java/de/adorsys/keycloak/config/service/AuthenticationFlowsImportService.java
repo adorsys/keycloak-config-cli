@@ -394,6 +394,8 @@ public class AuthenticationFlowsImportService {
             AuthenticationFlowRepresentation topLevelFlowToImport,
             AuthenticationFlowRepresentation existingAuthenticationFlow
     ) {
+        validateAuthenticators(realmImport, topLevelFlowToImport);
+
         AuthenticationFlowRepresentation patchedAuthenticationFlow = CloneUtil.patch(
                 existingAuthenticationFlow, topLevelFlowToImport, "id"
         );
@@ -405,7 +407,6 @@ public class AuthenticationFlowsImportService {
             ));
         }
 
-        validateAuthenticators(realmImport, topLevelFlowToImport);
         RealmImport previousState = getFlowState(realmImport.getRealm());
 
         UsedAuthenticationFlowWorkaroundFactory.UsedAuthenticationFlowWorkaround workaround = workaroundFactory.buildFor(realmImport);
