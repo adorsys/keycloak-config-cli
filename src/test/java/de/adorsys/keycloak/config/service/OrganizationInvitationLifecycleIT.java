@@ -45,6 +45,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -125,8 +126,9 @@ class OrganizationInvitationLifecycleIT {
         var invitations = resource.searchInvitations(REALM, organizationId, null, 0, 10);
         assertEquals(1, invitations.size());
 
-        verifySuccess(run(baseUrl, "cleanup", "--import.files.locations=file:" + cleanup), "cleanup");
-        assertEquals(List.of("invited", "retained"), resource.searchOrganizations(REALM, null, false, 0, 100)
+        verifyFailure(run(baseUrl, "cleanup", "--import.files.locations=file:" + cleanup), "cleanup",
+                "Cannot delete organizations [invited]");
+        assertEquals(List.of("empty", "invited", "retained"), resource.searchOrganizations(REALM, null, false, 0, 100)
                 .stream().map(organization -> organization.getAlias()).sorted().toList());
         assertEquals(List.of(invitations.get(0).getId()),
                 resource.searchInvitations(REALM, organizationId, null, 0, 10).stream()
@@ -153,6 +155,17 @@ class OrganizationInvitationLifecycleIT {
         try {
             assertTrue(process.waitFor(35, TimeUnit.SECONDS), () -> "CLI did not finish. See " + log(job));
             assertEquals(0, process.exitValue(), Files.readString(log(job)));
+        } finally {
+            process.destroyForcibly();
+        }
+    }
+
+    private void verifyFailure(Process process, String job, String expectedError) throws Exception {
+        try {
+            assertTrue(process.waitFor(35, TimeUnit.SECONDS), () -> "CLI did not finish. See " + log(job));
+            String output = Files.readString(log(job));
+            assertNotEquals(0, process.exitValue(), output);
+            assertTrue(output.contains(expectedError), output);
         } finally {
             process.destroyForcibly();
         }
