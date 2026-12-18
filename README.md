@@ -10,6 +10,7 @@
 - [Quick start](#quick-start)
 - [Help and community](#help-and-community)
 - [Config Files](#config-files)
+- [Organization invitations](#organization-invitations)
 - [Variable Substitution](#variable-substitution)
 - [Logging](#logging)
 - [Supported Features](#supported-features)
@@ -61,6 +62,23 @@ java -jar ./target/keycloak-config-cli.jar \
   --keycloak.password=admin123 \
   --import.files.locations=./contrib/example-config/moped.json
 ```
+
+## Organization invitations
+
+Organization invitations are an explicitly selected operation because creating or renewing one sends email.
+They never run during an ordinary realm import:
+
+```bash
+java -jar ./target/keycloak-config-cli.jar \
+  --run.operation=ORGANIZATION_INVITATIONS \
+  --organization-invitations.file=./organization-invitations.yaml \
+  --keycloak.url=http://localhost:8080 \
+  --keycloak.user=admin \
+  --keycloak.password=admin123
+```
+
+See [Organization invitations](docs/ORGANIZATION_INVITATIONS.md) for the input format, safe repeat behavior,
+version requirements, and side-effect boundaries.
 
 # Config files
 

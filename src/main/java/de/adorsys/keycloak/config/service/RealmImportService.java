@@ -20,6 +20,7 @@
 
 package de.adorsys.keycloak.config.service;
 
+import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
@@ -36,6 +37,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
@@ -276,6 +278,10 @@ public class RealmImportService {
         } catch (NoSuchBeanDefinitionException e) {
             warnIfOrganizationsDeclared(realmImport, "is not registered "
                     + "(the target Keycloak version does not support organizations)");
+        } catch (InvocationTargetException e) {
+            // an import error of the organizations, which must fail the import like any other import error
+            if (e.getCause() instanceof RuntimeException cause) throw cause;
+            throw new ImportProcessingException("Cannot import organizations of realm '" + realmImport.getRealm() + "'", e.getCause());
         } catch (ReflectiveOperationException e) {
             logger.warn("Failed to invoke OrganizationImportService: {}", e.getMessage());
         }

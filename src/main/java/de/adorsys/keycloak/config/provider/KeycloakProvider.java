@@ -35,6 +35,7 @@ import org.jboss.resteasy.client.jaxrs.ResteasyClient;
 import org.jboss.resteasy.client.jaxrs.ResteasyWebTarget;
 import org.jboss.resteasy.client.jaxrs.internal.BasicAuthentication;
 import org.jboss.resteasy.plugins.providers.jackson.ResteasyJackson2Provider;
+import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.KeycloakBuilder;
 import org.keycloak.representations.info.ProfileInfoRepresentation;
@@ -42,7 +43,7 @@ import org.keycloak.representations.info.ServerInfoRepresentation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
@@ -55,6 +56,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Supplier;
 
+import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.Form;
@@ -67,9 +69,11 @@ import jakarta.ws.rs.core.Response;
  * to avoid a deadlock.
  */
 @Component
-@ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "IMPORT", matchIfMissing = true)
+@ConditionalOnExpression("'${run.operation:IMPORT}' == 'IMPORT' || "
+        + "'${run.operation:IMPORT}' == 'ORGANIZATION_INVITATIONS'")
 public class KeycloakProvider implements AutoCloseable {
     private static final Logger logger = LoggerFactory.getLogger(KeycloakProvider.class);
+    private static final String CLIENT_ASSERTION_PLACEHOLDER_SECRET = "client-assertion";
 
     private final KeycloakConfigProperties properties;
     private final Supplier<ResteasyClient> resteasyClientSupplier;
@@ -96,9 +100,10 @@ public class KeycloakProvider implements AutoCloseable {
             resteasyClient = resteasyClientSupplier.get();
             resteasyClient.register(JacksonProvider.class);
             if (properties.hasClientAssertionFile()) {
+                // Runs after the admin client's BasicAuthFilter (Priorities.USER), so it can remove its header
                 resteasyClient.register(new ClientAssertionFilter(
                         new FileClientAssertionProvider(properties.getClientAssertionFile()),
-                        properties.getUrl(), properties.getLoginRealm()));
+                        properties.getUrl(), properties.getLoginRealm()), Priorities.USER + 1);
             }
             keycloak = createKeycloak();
 
@@ -325,7 +330,14 @@ public class KeycloakProvider implements AutoCloseable {
             return builder.authorization(properties.getAuthorization()).build();
         }
 
-        String clientSecret = properties.hasClientAssertionFile() ? null : properties.getClientSecret();
+        String clientSecret = properties.getClientSecret();
+        if (properties.hasClientAssertionFile()) {
+            // Admin clients before 26.0.4 refuse client_credentials without a client secret. ClientAssertionFilter
+            // removes the resulting Basic credentials and authenticates the client with the assertion instead.
+            clientSecret = OAuth2Constants.CLIENT_CREDENTIALS.equals(properties.getGrantType())
+                    ? CLIENT_ASSERTION_PLACEHOLDER_SECRET
+                    : null;
+        }
         if (clientSecret != null) {
             builder.clientId(formEncodeBasicCredential(properties.getClientId()));
         }

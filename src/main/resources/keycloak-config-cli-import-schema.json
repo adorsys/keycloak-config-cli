@@ -2281,11 +2281,46 @@
         "identityProviders": {
           "type": "array",
           "items": {
-            "$ref": "#/definitions/IdentityProviderRepresentation"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/IdentityProviderRepresentation"
+              },
+              {
+                "$ref": "#/definitions/OrganizationIdentityProviderImport"
+              }
+            ]
           },
-          "description": "Identity providers"
+          "description": "Identity providers linked to the organization"
         }
       }
+    },
+    "OrganizationIdentityProviderImport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alias": {
+          "type": "string",
+          "description": "Alias of the realm identity provider linked to this organization"
+        },
+        "autoMembership": {
+          "type": "boolean",
+          "description": "Automatically add users authenticating through this link to the organization (Keycloak 26.8+)"
+        },
+        "membershipType": {
+          "type": "string",
+          "enum": ["MANAGED", "UNMANAGED"],
+          "description": "Membership type assigned to users added through this link (Keycloak 26.8+)"
+        }
+      },
+      "required": ["alias"],
+      "anyOf": [
+        {
+          "required": ["autoMembership"]
+        },
+        {
+          "required": ["membershipType"]
+        }
+      ]
     },
     "OrganizationDomainRepresentation": {
       "type": "object",

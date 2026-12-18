@@ -22,6 +22,7 @@ package de.adorsys.keycloak.config.util.resteasy;
 
 import jakarta.ws.rs.client.ClientRequestContext;
 import jakarta.ws.rs.core.Form;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
 import org.junit.jupiter.api.Test;
@@ -78,6 +79,21 @@ class ClientAssertionFilterTest {
     }
 
     @Test
+    void shouldRemoveBasicCredentialsOfTheAdminClient() throws IOException {
+        ClientAssertionProvider provider = mock(ClientAssertionProvider.class);
+        when(provider.getClientAssertion()).thenReturn("assertion");
+        Form form = new Form();
+        form.param("grant_type", "client_credentials");
+        ClientRequestContext request = request(TOKEN_ENDPOINT, form);
+        request.getHeaders().putSingle(HttpHeaders.AUTHORIZATION, "Basic Y29uZmlnLWNsaTpwbGFjZWhvbGRlcg==");
+
+        new ClientAssertionFilter(provider, KEYCLOAK_URL, REALM).filter(request);
+
+        assertThat(request.getHeaders().containsKey(HttpHeaders.AUTHORIZATION), is(false));
+        assertThat(form.asMap().getFirst("client_assertion"), is("assertion"));
+    }
+
+    @Test
     void shouldAuthenticateLogoutWithClientAssertion() throws IOException {
         ClientAssertionProvider provider = mock(ClientAssertionProvider.class);
         when(provider.getClientAssertion()).thenReturn("assertion");
@@ -103,6 +119,7 @@ class ClientAssertionFilterTest {
         ClientRequestContext request = mock(ClientRequestContext.class);
         when(request.getUri()).thenReturn(uri);
         when(request.getEntity()).thenReturn(entity);
+        when(request.getHeaders()).thenReturn(new MultivaluedHashMap<>());
         return request;
     }
 }

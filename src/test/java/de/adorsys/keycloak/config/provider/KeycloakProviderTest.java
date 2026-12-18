@@ -20,9 +20,7 @@
 
 package de.adorsys.keycloak.config.provider;
 
-import de.adorsys.keycloak.config.util.VersionUtil;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIf;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.representations.info.ProfileInfoRepresentation;
 import org.keycloak.representations.info.ServerInfoRepresentation;
@@ -68,8 +66,7 @@ class KeycloakProviderTest {
     }
 
     @Test
-    @EnabledIf(value = "supportsClientAssertions", disabledReason = "Client assertions require Keycloak 26.4+")
-    void shouldBuildPublicClientWithoutSecretForClientAssertion() throws Exception {
+    void shouldNotUseConfiguredSecretForClientAssertion() throws Exception {
         KeycloakConfigProperties props = mock(KeycloakConfigProperties.class);
         when(props.getLoginRealm()).thenReturn("master");
         when(props.getClientId()).thenReturn("config-cli");
@@ -87,16 +84,13 @@ class KeycloakProviderTest {
             configField.setAccessible(true);
             org.keycloak.admin.client.Config config = (org.keycloak.admin.client.Config) configField.get(keycloak);
 
-            assertTrue(config.isPublicClient());
-            assertNull(config.getClientSecret());
+            // Admin clients before 26.0.4 require a secret for client_credentials. A placeholder is used, whose Basic
+            // credentials ClientAssertionFilter removes; the configured secret is never sent.
+            assertNotNull(config.getClientSecret());
+            assertNotEquals("secret", config.getClientSecret());
         } finally {
             keycloak.close();
         }
-    }
-
-    static boolean supportsClientAssertions() {
-        String version = System.getProperty("keycloak.version");
-        return version == null || VersionUtil.ge(version, "26.4");
     }
 
     @Test

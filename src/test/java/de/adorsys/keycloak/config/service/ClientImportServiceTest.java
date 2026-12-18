@@ -31,16 +31,21 @@ import de.adorsys.keycloak.config.service.state.StateService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.keycloak.representations.idm.ClientRepresentation;
+import org.keycloak.representations.idm.ProtocolMapperRepresentation;
 import org.keycloak.representations.idm.authorization.ResourceServerRepresentation;
 
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.ws.rs.ForbiddenException;
+
 import static de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportManagedProperties.ImportManagedPropertiesValues.FULL;
 import static de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportManagedProperties.ImportManagedPropertiesValues.NO_DELETE;
+import static de.adorsys.keycloak.config.service.ClientImportService.REALM_MANAGEMENT_CLIENT_ID;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class ClientImportServiceTest {
@@ -170,5 +175,53 @@ class ClientImportServiceTest {
 
         verify(clientRepository, times(1)).remove("test-realm", existingOther);
         verify(clientRepository, never()).remove("test-realm", existingAdminPermissions);
+    }
+
+    @Test
+    void shouldSkipRealmManagementClientUpdateWhenKeycloakForbidsIt() {
+        ClientRepresentation existing = realmManagementClient("existing description");
+        ClientRepresentation imported = realmManagementClient("changed description");
+        imported.setProtocolMappers(List.of(new ProtocolMapperRepresentation()));
+        imported.setDefaultClientScopes(List.of("profile"));
+
+        when(clientRepository.searchByClientId("test-realm", REALM_MANAGEMENT_CLIENT_ID)).thenReturn(Optional.of(existing));
+        doThrow(new ForbiddenException()).when(clientRepository).update(eq("test-realm"), any());
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setClients(List.of(imported));
+
+        service.doImport(realmImport);
+
+        verify(clientRepository, times(1)).update(eq("test-realm"), any());
+        verify(clientRepository, never()).getProtocolMappers(anyString(), anyString());
+        verifyNoInteractions(clientScopeRepository);
+    }
+
+    @Test
+    void shouldFailWhenKeycloakForbidsUpdateOfOtherClient() {
+        ClientRepresentation existing = new ClientRepresentation();
+        existing.setClientId("my-client");
+        existing.setDescription("existing description");
+
+        ClientRepresentation imported = new ClientRepresentation();
+        imported.setClientId("my-client");
+        imported.setDescription("changed description");
+
+        when(clientRepository.searchByClientId("test-realm", "my-client")).thenReturn(Optional.of(existing));
+        doThrow(new ForbiddenException()).when(clientRepository).update(eq("test-realm"), any());
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setClients(List.of(imported));
+
+        assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+    }
+
+    private static ClientRepresentation realmManagementClient(String description) {
+        ClientRepresentation client = new ClientRepresentation();
+        client.setClientId(REALM_MANAGEMENT_CLIENT_ID);
+        client.setDescription(description);
+        return client;
     }
 }

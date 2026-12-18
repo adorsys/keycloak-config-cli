@@ -118,4 +118,17 @@ class ImportWorkflowsIT extends AbstractImportIT {
 
         assertThat(workflows, hasSize(0));
     }
+
+    @Test
+    @Order(4)
+    void shouldCreateWorkflowFromYamlWithUnquotedOnKey() throws IOException {
+        doImport("03_create_workflow_with_unquoted_on_key.yaml");
+
+        List<WorkflowRepresentation> workflows = workflowRepository.getAll(REALM_NAME);
+        assumeTrue(workflows != null, "Workflows API not available on this Keycloak version");
+
+        assertThat(workflows, hasSize(1));
+        assertThat(workflows.get(0).getName(), is("Notify inactive users"));
+        assertThat(workflows.get(0).getOn(), is("user-authenticated"));
+    }
 }

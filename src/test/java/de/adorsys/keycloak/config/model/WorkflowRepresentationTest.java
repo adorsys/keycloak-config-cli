@@ -27,6 +27,7 @@ import jakarta.ws.rs.core.MediaType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.yaml.snakeyaml.Yaml;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -120,6 +121,21 @@ class WorkflowRepresentationTest {
 
         assertThat(workflow.getSteps().get(0).getWith().get("message"))
                 .containsExactly("first", "second");
+    }
+
+    @Test
+    void shouldReadUnquotedYamlOnKey() {
+        Object yaml = new Yaml().load("""
+                name: workflow
+                on: user-authenticated
+                """);
+
+        WorkflowRepresentation workflow = importMapper.convertValue(yaml, WorkflowRepresentation.class);
+        JsonNode request = requestMapper.valueToTree(workflow);
+
+        assertThat(workflow.getOn()).isEqualTo("user-authenticated");
+        assertThat(request.path("on").asText()).isEqualTo("user-authenticated");
+        assertThat(request.has("true")).isFalse();
     }
 
     private void assertNoRootConcurrency(JsonNode request) {

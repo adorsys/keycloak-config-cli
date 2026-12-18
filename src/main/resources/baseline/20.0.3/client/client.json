@@ -5,7 +5,6 @@
   "enabled": true,
   "alwaysDisplayInConsole": false,
   "clientAuthenticatorType": "client-secret",
-  "secret": "hzjJYnHVxMf3I3ugD4le0CgT1iI3rCx2",
   "redirectUris": [],
   "webOrigins": [],
   "notBefore": 0,

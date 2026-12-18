@@ -73,11 +73,13 @@ public class GroupImportService {
             return;
         }
 
-        List<GroupRepresentation> existingGroups = groupRepository.getAll(realmName);
+        // Listing every group of the realm is expensive on large realms, so only do it when it is needed for deletion
+        boolean fullyManaged = importConfigProperties.getManaged().getGroup() == ImportManagedPropertiesValues.FULL;
+        List<GroupRepresentation> existingGroups = fullyManaged ? groupRepository.getAll(realmName) : List.of();
 
         createOrUpdateGroups(groups, realmName);
 
-        if (importConfigProperties.getManaged().getGroup() == ImportManagedPropertiesValues.FULL) {
+        if (fullyManaged) {
             deleteGroupsMissingInImport(realmName, groups, existingGroups);
         }
     }
@@ -101,13 +103,18 @@ public class GroupImportService {
             buildGroupPathLookupMap(groupPathMap, groupRep, "/");
         }
 
-        // Get groups that were created by config-cli (tracked in state)
+        // Get groups that were created by config-cli (tracked in state). An empty state means that no group is
+        // managed yet, so no group may be deleted.
         List<String> managedGroupNames = stateService.getGroups();
-        boolean useRemoteState = importConfigProperties.getRemoteState().isEnabled() && !managedGroupNames.isEmpty();
+        boolean useRemoteState = importConfigProperties.getRemoteState().isEnabled();
+        boolean fullyManageSubGroups =
+                importConfigProperties.getManaged().getSubGroup() == ImportManagedPropertiesValues.FULL;
 
         for (GroupRepresentation existingGroup : existingGroups) {
             if (groupPathMap.containsKey("/" + existingGroup.getName())) {
-                tryRecursivelyDeletingDanglingSubGroups(groupPathMap, realmName, existingGroup.getId());
+                if (fullyManageSubGroups) {
+                    tryRecursivelyDeletingDanglingSubGroups(groupPathMap, realmName, existingGroup.getId());
+                }
                 continue;
             }
 

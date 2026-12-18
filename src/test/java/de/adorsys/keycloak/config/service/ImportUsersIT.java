@@ -24,6 +24,8 @@ import de.adorsys.keycloak.config.AbstractImportIT;
 import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.exception.InvalidImportException;
 import de.adorsys.keycloak.config.model.RealmImport;
+import de.adorsys.keycloak.config.util.VersionUtil;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotAuthorizedException;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Order;
@@ -149,7 +151,7 @@ class ImportUsersIT extends AbstractImportIT {
         assertThat(user.getLastName(), is("My clientuser's lastname"));
 
         // check if login with old password fails
-        assertThrows(NotAuthorizedException.class, () ->
+        assertThrows(invalidCredentialsException(), () ->
                 keycloakAuthentication.login(
                         REALM_NAME,
                         "moped-client",
@@ -207,7 +209,7 @@ class ImportUsersIT extends AbstractImportIT {
 
 
         // check if login with new password fails
-        assertThrows(NotAuthorizedException.class, () ->
+        assertThrows(invalidCredentialsException(), () ->
                 keycloakAuthentication.login(
                         REALM_NAME,
                         "moped-client",
@@ -746,5 +748,10 @@ class ImportUsersIT extends AbstractImportIT {
 
     private GroupRepresentation getGroupsByPath(List<GroupRepresentation> groups, String groupPath) {
         return groups.stream().filter(group -> group.getPath().equals(groupPath)).findFirst().orElse(null);
+    }
+
+    // Keycloak 26.6.0 answers invalid user credentials with 400 invalid_grant instead of 401 (keycloak/keycloak#45812)
+    private static Class<? extends Exception> invalidCredentialsException() {
+        return VersionUtil.ge(KEYCLOAK_VERSION, "26.6") ? BadRequestException.class : NotAuthorizedException.class;
     }
 }

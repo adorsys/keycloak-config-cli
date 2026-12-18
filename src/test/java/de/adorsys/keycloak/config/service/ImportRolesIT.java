@@ -29,6 +29,8 @@ import de.adorsys.keycloak.config.AbstractImportIT;
 import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.exception.KeycloakRepositoryException;
 import de.adorsys.keycloak.config.model.RealmImport;
+import de.adorsys.keycloak.config.util.VersionUtil;
+import jakarta.ws.rs.ForbiddenException;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Order;
@@ -1452,13 +1454,22 @@ class ImportRolesIT extends AbstractImportIT {
         @Test
         @Order(1)
         void shouldUpdateNormallyDefinedProtectedRolesWhenOptedOut() throws IOException {
-            doImport("84.2_update_realm__change_roles_with_full_opt_out.json", realmImportService);
+            // Keycloak 26.7.0 (backported to 26.6.6) refuses any update of the realm-management roles with 403
+            // (keycloak/keycloak#49427), so with the protection opted out the import fails on manage-users
+            boolean keycloakRefusesUpdate = VersionUtil.ge(KEYCLOAK_VERSION, "26.6.6");
+            if (keycloakRefusesUpdate) {
+                assertThrows(ForbiddenException.class,
+                        () -> doImport("84.2_update_realm__change_roles_with_full_opt_out.json", realmImportService));
+            } else {
+                doImport("84.2_update_realm__change_roles_with_full_opt_out.json", realmImportService);
+            }
 
             RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM).partialExport(true, true);
 
+            // realm roles are imported before client roles, so admin is updated either way
             assertThat(keycloakRepository.getRealmRole(realm, "admin").getDescription(), is("Changed admin description"));
             assertThat(keycloakRepository.getClientRole(realm, "realm-management", "manage-users").getDescription(),
-                    is("Changed manage-users description"));
+                    is(keycloakRefusesUpdate ? "${role_manage-users}" : "Changed manage-users description"));
         }
     }
 

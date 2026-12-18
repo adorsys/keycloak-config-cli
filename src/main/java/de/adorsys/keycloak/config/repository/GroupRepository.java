@@ -92,7 +92,9 @@ public class GroupRepository {
         GroupsResource groupsResource = realmRepository.getResource(realmName)
                 .groups();
 
-        return groupsResource.groups()
+        // Exact search on the server instead of listing every group of the realm. The result holds the top-level
+        // groups whose hierarchy contains a match, so filtering on the name keeps only the top-level group.
+        return groupsResource.groups(groupName, true, null, null, true)
                 .stream()
                 .filter(g -> Objects.equals(g.getName(), groupName))
                 .findFirst();
