@@ -20,8 +20,10 @@
 
 package de.adorsys.keycloak.config.service;
 
+import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.exception.InvalidImportException;
 import de.adorsys.keycloak.config.factory.UsedAuthenticationFlowWorkaroundFactory;
+import de.adorsys.keycloak.config.model.AuthenticationFlowImport;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportManagedProperties.ImportManagedPropertiesValues;
@@ -43,8 +45,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -390,6 +394,8 @@ public class AuthenticationFlowsImportService {
             AuthenticationFlowRepresentation topLevelFlowToImport,
             AuthenticationFlowRepresentation existingAuthenticationFlow
     ) {
+        validateAuthenticators(realmImport, topLevelFlowToImport);
+
         AuthenticationFlowRepresentation patchedAuthenticationFlow = CloneUtil.patch(
                 existingAuthenticationFlow, topLevelFlowToImport, "id"
         );
@@ -400,6 +406,8 @@ public class AuthenticationFlowsImportService {
                     patchedAuthenticationFlow.getAlias(), realmImport.getRealm()
             ));
         }
+
+        RealmImport previousState = getFlowState(realmImport.getRealm());
 
         UsedAuthenticationFlowWorkaroundFactory.UsedAuthenticationFlowWorkaround workaround = workaroundFactory.buildFor(realmImport);
         workaround.disableTopLevelFlowIfNeeded(topLevelFlowToImport.getAlias());
@@ -415,6 +423,9 @@ public class AuthenticationFlowsImportService {
                     realmImport.getRealm(), topLevelFlowToImport.getAlias()
             );
             executionFlowsImportService.createExecutionsAndExecutionFlows(realmImport, topLevelFlowToImport, createdTopLevelFlow);
+        } catch (RuntimeException error) {
+            restorePreviousFlow(previousState, topLevelFlowToImport.getAlias(), error);
+            throw error;
         } finally {
             try {
                 workaround.restoreClientOverrides(overrides);
@@ -440,6 +451,92 @@ public class AuthenticationFlowsImportService {
         }
     }
 
+
+    /**
+     * The authentication flows and authenticator configs of the realm as they are now, in the form the import uses.
+     */
+    private RealmImport getFlowState(String realmName) {
+        RealmRepresentation realmExport = realmRepository.partialExport(realmName, false, false);
+
+        RealmImport flowState = new RealmImport();
+        flowState.setRealm(realmName);
+        flowState.setAuthenticatorConfig(realmExport.getAuthenticatorConfig());
+        flowState.setAuthenticationFlowImports(realmExport.getAuthenticationFlows().stream()
+                .map(flow -> CloneUtil.deepClone(flow, AuthenticationFlowImport.class))
+                .toList());
+
+        return flowState;
+    }
+
+    /**
+     * Puts the flow back as it was before a failed recreation, so the realm, identity provider and client
+     * bindings that are reset afterwards point to a working flow again. The flow keeps its id.
+     */
+    private void restorePreviousFlow(RealmImport previousState, String flowAlias, RuntimeException error) {
+        String realmName = previousState.getRealm();
+        logger.warn("Recreating flow '{}' in realm '{}' failed, restoring the previous flow", flowAlias, realmName);
+
+        try {
+            AuthenticationFlowRepresentation previousFlow = AuthenticationFlowUtil.getTopLevelFlows(previousState).stream()
+                    .filter(flow -> Objects.equals(flow.getAlias(), flowAlias))
+                    .findFirst()
+                    .orElseThrow(() -> new ImportProcessingException("Previous state of flow '" + flowAlias + "' not found"));
+
+            Optional<AuthenticationFlowRepresentation> partialFlow = authenticationFlowRepository.searchByAlias(realmName, flowAlias);
+            if (partialFlow.isPresent()) {
+                authenticatorConfigImportService.deleteAuthenticationConfigs(previousState, partialFlow.get());
+                authenticationFlowRepository.delete(realmName, partialFlow.get().getId());
+            }
+
+            authenticationFlowRepository.createTopLevel(realmName, previousFlow);
+            AuthenticationFlowRepresentation restoredFlow = authenticationFlowRepository.getByAlias(realmName, flowAlias);
+            executionFlowsImportService.createExecutionsAndExecutionFlows(previousState, previousFlow, restoredFlow);
+        } catch (RuntimeException restoreError) {
+            error.addSuppressed(restoreError);
+            logger.error("Could not restore flow '{}' in realm '{}'", flowAlias, realmName, restoreError);
+        }
+    }
+
+    /**
+     * The flow is deleted before it is recreated, so an execution Keycloak refuses would leave it
+     * half built while the realm, identity providers and clients point to it again. Check every
+     * authenticator of the flow and its sub-flows before anything is deleted.
+     */
+    private void validateAuthenticators(RealmImport realmImport, AuthenticationFlowRepresentation topLevelFlowToImport) {
+        validateAuthenticators(realmImport, topLevelFlowToImport, topLevelFlowToImport, new HashMap<>());
+    }
+
+    @SuppressWarnings("deprecation")
+    private void validateAuthenticators(
+            RealmImport realmImport,
+            AuthenticationFlowRepresentation topLevelFlowToImport,
+            AuthenticationFlowRepresentation flow,
+            Map<String, Set<String>> providerIdsByFlowType
+    ) {
+        if (flow.getAuthenticationExecutions() == null) {
+            return;
+        }
+
+        for (AuthenticationExecutionExportRepresentation execution : flow.getAuthenticationExecutions()) {
+            if (execution.isAutheticatorFlow()) {
+                AuthenticationFlowRepresentation subFlow = AuthenticationFlowUtil.getSubFlow(realmImport, execution.getFlowAlias());
+                AuthenticationFlowUtil.checkExecutionFlowAuthenticator(execution, subFlow);
+                validateAuthenticators(realmImport, topLevelFlowToImport, subFlow, providerIdsByFlowType);
+                continue;
+            }
+
+            Set<String> providerIds = providerIdsByFlowType.computeIfAbsent(flow.getProviderId(),
+                    flowType -> authenticationFlowRepository.getAuthenticatorProviderIds(realmImport.getRealm(), flowType));
+
+            if (!providerIds.contains(execution.getAuthenticator())) {
+                throw new InvalidImportException(String.format(
+                        "Unable to recreate flow '%s' in realm '%s': authenticator '%s' in flow '%s' is not available in Keycloak."
+                                + " The existing flow is left unchanged.",
+                        topLevelFlowToImport.getAlias(), realmImport.getRealm(), execution.getAuthenticator(), flow.getAlias()
+                ));
+            }
+        }
+    }
 
     /**
      * Returns true if the flow is referenced by an identity provider in the given realm,

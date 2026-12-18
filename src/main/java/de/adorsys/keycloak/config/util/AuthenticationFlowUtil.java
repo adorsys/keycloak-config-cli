@@ -21,6 +21,7 @@
 package de.adorsys.keycloak.config.util;
 
 import de.adorsys.keycloak.config.exception.ImportProcessingException;
+import de.adorsys.keycloak.config.exception.InvalidImportException;
 import de.adorsys.keycloak.config.model.RealmImport;
 import org.keycloak.representations.idm.AbstractAuthenticationExecutionRepresentation;
 import org.keycloak.representations.idm.AuthenticationExecutionExportRepresentation;
@@ -45,6 +46,21 @@ public class AuthenticationFlowUtil {
         }
 
         return maybeSubFlow.get();
+    }
+
+    /**
+     * An execution that creates a sub-flow can only name an authenticator if the sub-flow is a form flow.
+     */
+    public static void checkExecutionFlowAuthenticator(
+            AuthenticationExecutionExportRepresentation executionFlow,
+            AuthenticationFlowRepresentation subFlow
+    ) {
+        if (!Objects.equals(executionFlow.getAuthenticator(), null) && !Objects.equals(subFlow.getProviderId(), "form-flow")) {
+            throw new InvalidImportException(String.format(
+                    "Execution property authenticator '%s' can be only set if the sub-flow '%s' type is 'form-flow'.",
+                    executionFlow.getAuthenticator(), subFlow.getAlias()
+            ));
+        }
     }
 
     private static Optional<AuthenticationFlowRepresentation> tryToGetSubFlow(
