@@ -32,6 +32,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import jakarta.ws.rs.core.Response;
@@ -87,27 +88,11 @@ public class UserRepository {
         return realmRepository.getResource(realmName).users().get(user.getId());
     }
 
-    final UserResource getResource(String realmName, String username, String email, String firstname, String lastname) {
-        UserRepresentation user = get(realmName, username, email, firstname, lastname);
-        return realmRepository.getResource(realmName).users().get(user.getId());
-    }
-
     public UserRepresentation get(String realmName, String username) {
         Optional<UserRepresentation> user = search(realmName, username);
 
         return user.orElseThrow(
                 () -> new KeycloakRepositoryException("Cannot find user '%s' in realm '%s'", username, realmName)
-        );
-    }
-
-    public UserRepresentation get(String realmName, String username, String email, String firstname, String lastname) {
-        Optional<UserRepresentation> user = search(realmName, username);
-        if (user.isEmpty()) {
-            user = searchByAttributes(realmName, email, firstname, lastname);
-        }
-
-        return user.orElseThrow(
-                () -> new KeycloakRepositoryException("Cannot find user '%s' or user with email '%s'  in realm '%s'", username, email, realmName)
         );
     }
 
@@ -120,9 +105,12 @@ public class UserRepository {
         }
     }
 
+    /**
+     * Updates the user with the id of the given representation. The user is not looked up again by username or email,
+     * which could resolve to another user when several users share an email address.
+     */
     public void updateUser(String realmName, UserRepresentation user) {
-        UserResource userResource = getResource(realmName, user.getUsername(), user.getEmail(), user.getFirstName(), user.getLastName());
-        userResource.update(user);
+        realmRepository.getResource(realmName).users().get(Objects.requireNonNull(user.getId())).update(user);
     }
 
     public List<GroupRepresentation> getGroups(String realmName, UserRepresentation user) {
