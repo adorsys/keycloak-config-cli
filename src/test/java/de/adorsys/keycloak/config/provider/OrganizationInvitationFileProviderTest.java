@@ -21,11 +21,14 @@
 package de.adorsys.keycloak.config.provider;
 
 import de.adorsys.keycloak.config.exception.InvalidImportException;
+import de.adorsys.keycloak.config.model.OrganizationInvitationOperation;
 import de.adorsys.keycloak.config.model.OrganizationInvitationRequest.ExpiredInvitationPolicy;
 import de.adorsys.keycloak.config.properties.OrganizationInvitationProperties;
+import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -54,12 +57,28 @@ class OrganizationInvitationFileProviderTest {
                     expired: SkIp
                 """);
 
-        var operation = provider(operationFile).read();
+        var operation = read(operationFile);
 
         assertThat(operation.realm(), is("invitation-operations"));
         assertThat(operation.organization(), is("acme"));
+        assertThat(operation.invitations().get(0).email(), is("new.member@example.com"));
         assertThat(operation.invitations().get(0).effectiveExpiredPolicy(),
                 is(ExpiredInvitationPolicy.SKIP));
+    }
+
+    @Test
+    void shouldRejectMalformedEmailAfterValidRecipient() throws IOException {
+        Path operationFile = write("""
+                realm: invitation-operations
+                organization: acme
+                invitations:
+                  - email: member+tag@example.test
+                  - email: invalid-email
+                """);
+
+        InvalidImportException error = assertThrows(InvalidImportException.class, () -> read(operationFile));
+
+        assertThat(error.getMessage(), containsString("invalid email format at invitation entry 2"));
     }
 
     @Test
@@ -74,7 +93,7 @@ class OrganizationInvitationFileProviderTest {
 
         InvalidImportException error = assertThrows(
                 InvalidImportException.class,
-                provider(operationFile)::read);
+                () -> read(operationFile));
 
         assertThat(error.getMessage(), containsString("duplicate invitation email 'member@example.com'"));
     }
@@ -91,15 +110,20 @@ class OrganizationInvitationFileProviderTest {
 
         InvalidImportException error = assertThrows(
                 InvalidImportException.class,
-                provider(operationFile)::read);
+                () -> read(operationFile));
 
         assertThat(error.getMessage(), containsString("Unrecognized field \"unexpected\""));
     }
 
-    private OrganizationInvitationFileProvider provider(Path operationFile) {
-        return new OrganizationInvitationFileProvider(
-                new OrganizationInvitationProperties(operationFile.toString()),
-                new PathMatchingResourcePatternResolver());
+    private OrganizationInvitationOperation read(Path operationFile) {
+        try (var validator = new LocalValidatorFactoryBean()) {
+            validator.setMessageInterpolator(new ParameterMessageInterpolator());
+            validator.afterPropertiesSet();
+            return new OrganizationInvitationFileProvider(
+                    new OrganizationInvitationProperties(operationFile.toString()),
+                    new PathMatchingResourcePatternResolver(),
+                    validator).read();
+        }
     }
 
     private Path write(String content) throws IOException {

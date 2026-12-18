@@ -32,8 +32,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import java.util.Locale;
-
 import static de.adorsys.keycloak.config.model.OrganizationInvitationRepresentation.Status.EXPIRED;
 import static de.adorsys.keycloak.config.model.OrganizationInvitationRequest.ExistingInvitationPolicy.SKIP;
 
@@ -70,10 +68,13 @@ public class OrganizationInvitationService {
                     realm);
         }
 
+        for (OrganizationInvitationRequest invitation : operation.invitations()) {
+            validateClient(realm, invitation.clientId(), keycloakVersion);
+        }
+
         int created = 0;
         int skipped = 0;
         for (OrganizationInvitationRequest invitation : operation.invitations()) {
-            validateClient(realm, invitation.clientId(), keycloakVersion);
             Outcome outcome = executeInvitation(realm, organization, invitation);
             if (outcome == Outcome.CREATED) {
                 created++;
@@ -103,7 +104,7 @@ public class OrganizationInvitationService {
             OrganizationInvitationOrganizationRepresentation organization,
             OrganizationInvitationRequest invitation
     ) {
-        String email = normalizeEmail(invitation.email());
+        String email = invitation.email();
         if (repository.isMember(realm, organization.getId(), email)) {
             logger.info(
                     "Skipping invitation for '{}': already a member of organization '{}'",
@@ -157,10 +158,6 @@ public class OrganizationInvitationService {
                     version);
         }
         return version;
-    }
-
-    private static String normalizeEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
     }
 
     private enum Outcome {
