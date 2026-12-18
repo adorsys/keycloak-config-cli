@@ -37,8 +37,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import jakarta.ws.rs.ClientErrorException;
 import jakarta.ws.rs.InternalServerErrorException;
@@ -157,6 +160,28 @@ public class AuthenticationFlowRepository {
 
     public List<AuthenticationFlowRepresentation> getTopLevelFlows(String realmName) {
         return getFlowResources(realmName).getFlows();
+    }
+
+    /**
+     * Returns the ids of the providers Keycloak accepts for an execution in a flow of the given type.
+     * Keycloak looks up client authenticators for client flows, form actions for form flows and
+     * authenticators for every other flow.
+     */
+    public Set<String> getAuthenticatorProviderIds(String realmName, String flowProviderId) {
+        AuthenticationManagementResource flowsResource = getFlowResources(realmName);
+
+        List<Map<String, Object>> providers;
+        if ("client-flow".equals(flowProviderId)) {
+            providers = flowsResource.getClientAuthenticatorProviders();
+        } else if ("form-flow".equals(flowProviderId)) {
+            providers = flowsResource.getFormActionProviders();
+        } else {
+            providers = flowsResource.getAuthenticatorProviders();
+        }
+
+        return providers.stream()
+                .map(provider -> (String) provider.get("id"))
+                .collect(Collectors.toSet());
     }
 
     public List<AuthenticationFlowRepresentation> getAll(String realmName) {

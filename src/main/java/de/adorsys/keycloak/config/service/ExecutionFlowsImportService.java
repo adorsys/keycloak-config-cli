@@ -21,7 +21,6 @@
 package de.adorsys.keycloak.config.service;
 
 import de.adorsys.keycloak.config.exception.ImportProcessingException;
-import de.adorsys.keycloak.config.exception.InvalidImportException;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.repository.AuthenticatorConfigRepository;
@@ -155,12 +154,7 @@ public class ExecutionFlowsImportService {
                 executionToImport.getFlowAlias(), realmImport.getRealm()
         );
 
-        if (!Objects.equals(executionToImport.getAuthenticator(), null) && !Objects.equals(subFlow.getProviderId(), "form-flow")) {
-            throw new InvalidImportException(String.format(
-                    "Execution property authenticator '%s' can be only set if the sub-flow '%s' type is 'form-flow'.",
-                    executionToImport.getAuthenticator(), subFlow.getAlias()
-            ));
-        }
+        AuthenticationFlowUtil.checkExecutionFlowAuthenticator(executionToImport, subFlow);
 
         HashMap<String, String> executionFlow = new HashMap<>();
         executionFlow.put("alias", executionToImport.getFlowAlias());
@@ -348,8 +342,8 @@ public class ExecutionFlowsImportService {
             String authenticatorConfigName,
             String flowExecutionId
     ) {
-        AuthenticatorConfigRepresentation authenticatorConfig = realmImport
-                .getAuthenticatorConfig()
+        AuthenticatorConfigRepresentation authenticatorConfig = Optional.ofNullable(realmImport.getAuthenticatorConfig())
+                .orElse(List.of())
                 .stream()
                 .filter(x -> Objects.equals(x.getAlias(), authenticatorConfigName))
                 .findAny()
