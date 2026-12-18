@@ -47,6 +47,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.PathMatcher;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.AbstractConstruct;
+import org.yaml.snakeyaml.constructor.Constructor;
+import org.yaml.snakeyaml.error.YAMLException;
+import org.yaml.snakeyaml.nodes.Node;
+import org.yaml.snakeyaml.nodes.ScalarNode;
+import org.yaml.snakeyaml.nodes.Tag;
 
 import java.io.File;
 import java.io.IOException;
@@ -326,7 +332,8 @@ public class KeycloakImportProvider {
         LoaderOptions loaderOptions = new LoaderOptions();
         loaderOptions.setCodePointLimit(importConfigProperties.getFiles().getCodePointLimit());
 
-        Yaml yaml = new Yaml(loaderOptions);
+        boolean yamlResource = isYamlResource(resource);
+        Yaml yaml = yamlResource ? new Yaml(new ImportYamlConstructor(loaderOptions)) : new Yaml(loaderOptions);
         Iterable<Object> yamlDocuments = yaml.loadAll(content);
 
         // loadAll() parses lazily and SnakeYAML instances are not reentrant: loading a substituted
@@ -334,7 +341,7 @@ public class KeycloakImportProvider {
         Yaml substitutionYaml = new Yaml(loaderOptions);
 
         for (Object yamlDocument : yamlDocuments) {
-            Object substitutedDocument = isYamlResource(resource)
+            Object substitutedDocument = yamlResource
                     ? substituteYamlValue(yamlDocument, substitutionYaml)
                     : yamlDocument;
             realmImports.add(OBJECT_MAPPER.convertValue(substitutedDocument, RealmImport.class));
@@ -347,7 +354,7 @@ public class KeycloakImportProvider {
         if (value instanceof Map<?, ?> map) {
             Map<Object, Object> substituted = new LinkedHashMap<>();
             map.forEach((key, nestedValue) -> substituted.put(
-                    key instanceof String ? substituteYamlScalar((String) key, yaml) : key,
+                    substituteYamlScalar(key, yaml),
                     substituteYamlValue(nestedValue, yaml)
             ));
             return substituted;
@@ -357,12 +364,19 @@ public class KeycloakImportProvider {
             return list.stream().map(item -> substituteYamlValue(item, yaml)).toList();
         }
 
-        return value instanceof String ? substituteYamlScalar((String) value, yaml) : value;
+        return substituteYamlScalar(value, yaml);
     }
 
-    private Object substituteYamlScalar(String value, Yaml yaml) {
-        String substituted = substituteContent(value);
-        if (substituted.equals(value) || !looksLikeStructuredValue(substituted)) {
+    private Object substituteYamlScalar(Object value, Yaml yaml) {
+        if (value instanceof YamlString string) {
+            return substituteContent(string.value());
+        }
+        if (!(value instanceof String text)) {
+            return value;
+        }
+
+        String substituted = substituteContent(text);
+        if (substituted.equals(text) || !looksLikeStructuredValue(substituted)) {
             return substituted;
         }
 
@@ -376,6 +390,24 @@ public class KeycloakImportProvider {
     private boolean looksLikeStructuredValue(String value) {
         String trimmed = value.trim();
         return trimmed.startsWith("{") || trimmed.startsWith("[");
+    }
+
+    private record YamlString(String value) {
+    }
+
+    private static final class ImportYamlConstructor extends Constructor {
+        private ImportYamlConstructor(LoaderOptions options) {
+            super(options);
+            yamlConstructors.put(new Tag("!string"), new AbstractConstruct() {
+                @Override
+                public Object construct(Node node) {
+                    if (!(node instanceof ScalarNode scalar)) {
+                        throw new YAMLException("!string requires a scalar value");
+                    }
+                    return new YamlString(scalar.getValue());
+                }
+            });
+        }
     }
 
     private String prepareResourceLocation(String location) {
