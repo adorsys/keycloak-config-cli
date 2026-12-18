@@ -1,0 +1,14 @@
+{
+  "realm": "fgap-v2-skip-server-info",
+  "enabled": true,
+  "adminPermissionsEnabled": true,
+  "clients": [
+    {
+      "clientId": "admin-permissions",
+      "enabled": true,
+      "authenticationFlowBindingOverrides": {
+        "browser": "browser"
+      }
+    }
+  ]
+}
