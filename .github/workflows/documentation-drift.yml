@@ -18,8 +18,7 @@ on:
     - cron: '17 5 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: documentation-drift
@@ -30,6 +29,8 @@ jobs:
     name: Compare public documentation with main
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     outputs:
       changed: ${{ steps.hashes.outputs.changed }}
       changed-files: ${{ steps.hashes.outputs.changed-files }}
@@ -76,9 +77,10 @@ jobs:
             {
               echo "changed=true"
               echo "changed-files=$(echo $changed)"
-              echo "manifest<<EOF_MANIFEST"
+              delimiter="EOF_$(openssl rand -hex 16)"
+              echo "manifest<<$delimiter"
               cat "$manifest"
-              echo "EOF_MANIFEST"
+              echo "$delimiter"
             } >> "$GITHUB_OUTPUT"
             echo "Source documentation changed on main:" >> "$GITHUB_STEP_SUMMARY"
             printf -- '- `%s`\n' $changed >> "$GITHUB_STEP_SUMMARY"
@@ -117,6 +119,7 @@ jobs:
         with:
           ref: feat/documentation
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Push the hashes and open or update the pull request
         env:
@@ -125,6 +128,8 @@ jobs:
           CHANGED_FILES: ${{ needs.validate.outputs.changed-files }}
           MANIFEST: ${{ needs.validate.outputs.manifest }}
         run: |
+          # git uses the token only in this step, through the gh credential helper
+          gh auth setup-git
           git fetch --no-tags origin main:refs/remotes/origin/main
           read -r -a paths <<< "$CHANGED_FILES"
           since=$(git log -1 --format=%cI origin/feat/documentation -- scripts/source-docs.sha256)
@@ -142,7 +147,7 @@ jobs:
           } > "$RUNNER_TEMP/pr-body.md"
 
           # Only a pull request this workflow opened from this repository is reused, never one from a fork.
-          pr=$(gh pr list --head "$BRANCH" --base feat/documentation --state open --author 'app/github-actions' \
+          pr=$(gh pr list --head "$BRANCH" --base feat/documentation --state open --app github-actions \
             --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')
 
           # Keep commits already pushed to an open pull request; otherwise start again from feat/documentation.
