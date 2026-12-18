@@ -31,9 +31,9 @@ invitations.
   the minimum version can be enforced.
 
 Keycloak documents persistent invitation states and lifecycle actions in the
-[26.8.1 invitation-management section](https://www.keycloak.org/docs/26.8.1/server_admin/#managing-invitations).
+[invitation-management section](https://www.keycloak.org/docs/latest/server_admin/#managing-invitations).
 Its exact create behavior and optional `client_id` are documented by the
-[Admin REST invitation endpoint](https://www.keycloak.org/docs-api/26.8.1/rest-api/#_post_adminrealmsrealmorganizationsorg_idmembersinvite_user).
+[Admin REST invitation endpoint](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_post_adminrealmsrealmorganizationsorg_idmembersinvite_user).
 
 ## Prepare the invitation file
 

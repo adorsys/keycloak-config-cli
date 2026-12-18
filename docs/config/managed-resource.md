@@ -80,6 +80,14 @@ The tagged resource table calls out required actions, components,
 sub-components, authentication flows, and the default authorization resource:
 [v6.6.0 supported resources, lines 42–63](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L42-L63).
 
+### Preserve subgroups under a configured parent
+
+Versions that include the [subgroup fix in #1868](https://github.com/adorsys/keycloak-config-cli/pull/1868)
+apply `import.managed.sub-group` independently of `import.managed.group`.
+Keep the top-level parent in the import and set `import.managed.sub-group=no-delete`
+to preserve its existing subgroups that are omitted from the import. Use
+`import.managed.group=no-delete` to preserve an omitted top-level parent.
+
 ## Remote state
 
 `import.remote-state.enabled=true` is the v6.6.0 default. With it enabled,
