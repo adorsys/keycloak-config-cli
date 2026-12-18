@@ -50,6 +50,17 @@ The value read from the file, including its embedded newlines, becomes the `priv
 
 If a substituted YAML string starts with `{` or `[`, keycloak-config-cli attempts to read it as an object or array. Other substituted strings remain strings. For non-YAML resources, substitution still runs on the complete document before it is parsed.
 
+Use the `!string` YAML tag when a field expects text that contains JSON or YAML syntax. The lookup still runs, and its result stays a string. Untagged substitutions still support structured fields such as `redirectUris`.
+
+```yaml
+realm: example
+clients:
+  - clientId: example
+    attributes:
+      jwks.string: !string '$(env:EXAMPLE_JWKS)'
+    redirectUris: '$(env:CLIENT_REDIRECT_URIS)'
+```
+
 Do not commit private keys or other secrets to the configuration repository. Mount them at runtime and reference the mounted path instead.
 
 ## Including YAML list items from a file
