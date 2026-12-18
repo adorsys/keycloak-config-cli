@@ -37,6 +37,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -103,6 +104,23 @@ class OrganizationInvitationServiceTest {
                 "Selecting an invitation client requires Keycloak 26.8.0"));
         verify(repository).validateClient(REALM, "account-console");
         verify(repository, never()).isMember(REALM, ORGANIZATION_ID, "member@example.com");
+    }
+
+    @Test
+    void shouldValidateEveryClientBeforeSendingAnyInvitation() {
+        OrganizationInvitationOperation batch = new OrganizationInvitationOperation(REALM, "acme", List.of(
+                request("first@example.com", null),
+                request("second@example.com", null, "missing-client")));
+        doThrow(new KeycloakRepositoryException("Client 'missing-client' not found"))
+                .when(repository).validateClient(REALM, "missing-client");
+
+        KeycloakRepositoryException error = assertThrows(KeycloakRepositoryException.class,
+                () -> service.execute(batch));
+
+        assertThat(error.getMessage(), is("Client 'missing-client' not found"));
+        verify(repository).validateClient(REALM, "account-console");
+        verify(repository, never()).invite(
+                REALM, ORGANIZATION_ID, "first@example.com", "New", "Member", "account-console");
     }
 
     @Test
