@@ -66,22 +66,26 @@ public class OrganizationImportService {
     private static final String AUTO_MEMBERSHIP = "autoMembership";
     private static final String MEMBERSHIP_TYPE = "membershipType";
     private static final String IDP_LINK_SETTINGS_MIN_VERSION = "26.8";
+    private static final String INVITATIONS_MIN_VERSION = "26.5";
 
     private final OrganizationRepository organizationRepository;
     private final UserRepository userRepository;
     private final ImportConfigProperties importConfigProperties;
     private final KeycloakProvider keycloakProvider;
+    private final OrganizationInvitationLock invitationLock;
 
     public OrganizationImportService(
             OrganizationRepository organizationRepository,
             UserRepository userRepository,
             ImportConfigProperties importConfigProperties,
-            KeycloakProvider keycloakProvider
+            KeycloakProvider keycloakProvider,
+            OrganizationInvitationLock invitationLock
     ) {
         this.organizationRepository = organizationRepository;
         this.userRepository = userRepository;
         this.importConfigProperties = importConfigProperties;
         this.keycloakProvider = keycloakProvider;
+        this.invitationLock = invitationLock;
     }
 
     public void doImport(RealmImport realmImport) {
@@ -214,9 +218,22 @@ public class OrganizationImportService {
             List<OrganizationImport> organizations,
             List<OrganizationRepresentation> existingOrganizations
     ) {
+        boolean supportsInvitations = VersionUtil.ge(keycloakProvider.getKeycloakVersion(), INVITATIONS_MIN_VERSION);
         for (OrganizationRepresentation existingOrganization : existingOrganizations) {
-            if (!hasOrganizationWithAlias(organizations, existingOrganization.getAlias())) {
-                logger.debug("Delete organization '{}' in realm '{}'", existingOrganization.getAlias(), realmName);
+            if (hasOrganizationWithAlias(organizations, existingOrganization.getAlias())) {
+                continue;
+            }
+            if (supportsInvitations) {
+                invitationLock.withLock(existingOrganization.getId(), () -> {
+                    if (organizationRepository.hasInvitations(realmName, existingOrganization.getId())) {
+                        logger.warn("Keeping omitted organization '{}' in realm '{}' because it has invitations",
+                                existingOrganization.getAlias(), realmName);
+                    } else {
+                        organizationRepository.delete(realmName, existingOrganization);
+                    }
+                    return null;
+                });
+            } else {
                 organizationRepository.delete(realmName, existingOrganization);
             }
         }

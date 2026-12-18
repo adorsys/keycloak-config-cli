@@ -46,9 +46,14 @@ public class OrganizationInvitationService {
     private static final String CLIENT_SELECTION_MINIMUM_VERSION = "26.8.0";
 
     private final OrganizationInvitationRepository repository;
+    private final OrganizationInvitationLock invitationLock;
 
-    public OrganizationInvitationService(OrganizationInvitationRepository repository) {
+    public OrganizationInvitationService(
+            OrganizationInvitationRepository repository,
+            OrganizationInvitationLock invitationLock
+    ) {
         this.repository = repository;
+        this.invitationLock = invitationLock;
     }
 
     public Result execute(OrganizationInvitationOperation operation) {
@@ -70,11 +75,20 @@ public class OrganizationInvitationService {
                     realm);
         }
 
+        return invitationLock.withLock(
+                organization.getId(), () -> sendInvitations(operation, organization, keycloakVersion));
+    }
+
+    private Result sendInvitations(
+            OrganizationInvitationOperation operation,
+            OrganizationInvitationOrganizationRepresentation organization,
+            String keycloakVersion
+    ) {
         int created = 0;
         int skipped = 0;
         for (OrganizationInvitationRequest invitation : operation.invitations()) {
-            validateClient(realm, invitation.clientId(), keycloakVersion);
-            Outcome outcome = executeInvitation(realm, organization, invitation);
+            validateClient(operation.realm(), invitation.clientId(), keycloakVersion);
+            Outcome outcome = executeInvitation(operation.realm(), organization, invitation);
             if (outcome == Outcome.CREATED) {
                 created++;
             } else {

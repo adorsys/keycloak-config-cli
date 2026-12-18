@@ -30,6 +30,7 @@ import de.adorsys.keycloak.config.repository.OrganizationRepository;
 import de.adorsys.keycloak.config.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.keycloak.representations.idm.IdentityProviderRepresentation;
@@ -38,6 +39,7 @@ import org.keycloak.representations.idm.OrganizationDomainRepresentation;
 import org.keycloak.representations.idm.OrganizationRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -63,6 +65,9 @@ import static org.mockito.Mockito.when;
 
 class OrganizationImportServiceTest {
 
+    @TempDir
+    private Path lockDirectory;
+
     private OrganizationRepository organizationRepository;
     private UserRepository userRepository;
     private ImportConfigProperties importConfigProperties;
@@ -84,7 +89,8 @@ class OrganizationImportServiceTest {
         when(keycloakProvider.getKeycloakVersion()).thenReturn("26.8.1");
 
         service = new OrganizationImportService(
-                organizationRepository, userRepository, importConfigProperties, keycloakProvider);
+                organizationRepository, userRepository, importConfigProperties, keycloakProvider,
+                new OrganizationInvitationLock(lockDirectory.toString()));
     }
 
     @Test
@@ -123,8 +129,14 @@ class OrganizationImportServiceTest {
 
         OrganizationRepresentation existing = new OrganizationRepresentation();
         existing.setAlias("org-to-delete");
+        existing.setId("org-to-delete-id");
 
-        when(organizationRepository.getAll("test")).thenReturn(List.of(existing));
+        OrganizationRepresentation withInvitations = new OrganizationRepresentation();
+        withInvitations.setAlias("org-with-invitations");
+        withInvitations.setId("org-with-invitations-id");
+
+        when(organizationRepository.getAll("test")).thenReturn(List.of(existing, withInvitations));
+        when(organizationRepository.hasInvitations("test", withInvitations.getId())).thenReturn(true);
         when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
 
         OrganizationRepresentation created = new OrganizationRepresentation();
@@ -138,6 +150,7 @@ class OrganizationImportServiceTest {
         service.doImport(realmImport);
 
         verify(organizationRepository, times(1)).delete(eq("test"), eq(existing));
+        verify(organizationRepository, never()).delete(eq("test"), eq(withInvitations));
         verify(organizationRepository, times(1)).create(eq("test"), any(OrganizationRepresentation.class));
     }
 
