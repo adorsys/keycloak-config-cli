@@ -1,6 +1,6 @@
 # Updating a hash means the corresponding source change was reviewed against
 # the public guides, use cases, reference, and limitations pages.
-da2cd476379219a7091093285585dd531f75b9c9db7ae22494488d8955b844ba  README.md
+fe79acf61ca220c1f3e6b82174f72c7ad08acda9863c29b21edf5bed84d74341  README.md
 582841c492accbab5c67176fe47e26f091c160bb595438a4887c0b3667133d8b  docs/FEATURES.md
 7031a6533d1429c1c4ec04f3f688af6b754f47c66f052b3bbcc5de6e071c1208  docs/ORGANIZATION_INVITATIONS.md
 ba4fb6ead044a025d3beda36ecd165e9d2d76b79dc0c7a1f1c1652cc390e5888  docs/IMPORT.md
