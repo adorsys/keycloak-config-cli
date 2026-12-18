@@ -28,6 +28,7 @@ import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.repository.OrganizationRepository;
 import de.adorsys.keycloak.config.repository.UserRepository;
+import de.adorsys.keycloak.config.util.JsonUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -131,7 +132,7 @@ class OrganizationImportServiceTest {
         service.doImport(realmImport);
 
         // Keycloak before 26.6 rejects the property; groups go through the organization groups API
-        verify(organizationRepository).create(eq("test"), argThat(organization -> organization.getGroups() == null));
+        verify(organizationRepository).create(eq("test"), argThat(organization -> !JsonUtil.toJson(organization).contains("\"groups\":[")));
     }
 
     @Test
