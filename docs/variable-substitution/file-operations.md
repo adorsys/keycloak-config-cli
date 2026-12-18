@@ -66,6 +66,32 @@ $(file:ENCODING:PATH)
 }
 ```
 
+### Including YAML list items from a file
+
+In a YAML file, a file substitution that stands on its own line can add list items to a list, for example environment-specific authentication flows next to shared ones:
+
+```yaml
+realm: demo
+authenticationFlows:
+  $(file:UTF-8:config/fragments/flows-$(env:STAGE).yml)
+  - alias: shared-flow
+    providerId: basic-flow
+    topLevel: true
+    builtIn: false
+    authenticationExecutions: []
+```
+
+```yaml
+# config/fragments/flows-dev.yml
+- alias: dev-only-flow
+  providerId: basic-flow
+  topLevel: true
+  builtIn: false
+  authenticationExecutions: []
+```
+
+The file is included before the YAML is parsed when the substitution is the only content of its line, isn't inside a block scalar (`|` or `>`, also with a trailing comment such as `|- # note`), and the file content is a YAML sequence: its first line that isn't blank or a comment starts with `- `. The included lines are re-indented to the column of the substitution, so the file can use any indentation. Every other substitution is applied to the parsed values, so multi-line values such as PEM keys below a block scalar keep their content.
+
 ---
 
 ## Properties File
