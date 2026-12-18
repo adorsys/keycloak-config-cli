@@ -150,6 +150,13 @@ The generic Authorization Services update endpoint is not used to replace the
 internal client. This distinction allows declarative permission imports without
 attempting to manage Keycloak's internal client representation.
 
+If the import lists the `admin-permissions` client, for example in a realm
+export, keycloak-config-cli skips it: it neither updates nor deletes the client,
+and does not set its authentication flow binding overrides. Keycloak 26.8.2 and
+later answer `403 Forbidden` to any update of this client. With
+`adminPermissionsEnabled: true` in the import, the client is skipped even when
+the CLI cannot read the server information.
+
 ## Verify the result in Keycloak
 
 After a successful import:
