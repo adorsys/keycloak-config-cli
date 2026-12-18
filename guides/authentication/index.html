@@ -2896,6 +2896,8 @@
       
         
       
+        
+      
     
     
     
@@ -3017,6 +3019,34 @@
     
   
     Member Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../organizations/groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Groups
   
 
     
@@ -5671,6 +5701,13 @@ realm-management roles to its service account, then use:</p>
 <p>Pass the original secret value. Do not percent-encode it; the CLI performs the
 OAuth form encoding. Keycloak explains service-account setup in
 <a href="https://www.keycloak.org/docs/latest/server_admin/#_service_accounts">Using a service account</a>.</p>
+<p>On Keycloak 26.8.2 and later, the Admin REST API accepts tokens only from clients
+that have the built-in <code>kc-admin-api</code> client scope. On upgrade Keycloak assigns it
+to <code>admin-cli</code> and <code>security-admin-console</code> only, so add <code>kc-admin-api</code> as a
+default client scope to any other client the CLI logs in with, including clients
+that use a signed JWT. Without it, every Admin API call fails with
+<code>HTTP 401 Unauthorized</code>. See "Admin REST API now enforces an audience check" in
+Keycloak's <a href="https://www.keycloak.org/docs/latest/upgrading/index.html">Upgrading Guide</a>.</p>
 <h2 id="pre-acquired-bearer-token">Pre-acquired bearer token</h2>
 <p>Set <code>KEYCLOAK_AUTHORIZATION</code> to a raw token, without the <code>Bearer</code> prefix. This
 bypasses grant-based login. The CLI does not refresh it, so it must remain valid

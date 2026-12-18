@@ -1434,6 +1434,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#assigning-realm-management-roles-http-403" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assigning realm-management roles (HTTP 403)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#missing-resource-or-policy-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2951,6 +2962,8 @@
       
         
       
+        
+      
     
     
     
@@ -3069,6 +3082,34 @@
     
   
     Member Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../organizations/groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Groups
   
 
     
@@ -3847,6 +3888,17 @@
     <span class="md-ellipsis">
       
         Duplicate policy name (HTTP 409)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assigning-realm-management-roles-http-403" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assigning realm-management roles (HTTP 403)
       
     </span>
   </a>
@@ -5901,6 +5953,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#assigning-realm-management-roles-http-403" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assigning realm-management roles (HTTP 403)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#missing-resource-or-policy-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6155,6 +6218,12 @@ permission.</p>
 <p>The generic Authorization Services update endpoint is not used to replace the
 internal client. This distinction allows declarative permission imports without
 attempting to manage Keycloak's internal client representation.</p>
+<p>If the import lists the <code>admin-permissions</code> client, for example in a realm
+export, keycloak-config-cli skips it: it neither updates nor deletes the client,
+and does not set its authentication flow binding overrides. Keycloak 26.8.2 and
+later answer <code>403 Forbidden</code> to any update of this client. With
+<code>adminPermissionsEnabled: true</code> in the import, the client is skipped even when
+the CLI cannot read the server information.</p>
 <h2 id="verify-the-result-in-keycloak">Verify the result in Keycloak</h2>
 <p>After a successful import:</p>
 <ol>
@@ -6182,6 +6251,22 @@ matching declaration.</p>
 <p>check the complete imported configuration for two policy or permission entries
 with the same name. Policy and permission names share the authorization model's
 name constraints. Remove or rename the duplicate, then run the import again.</p>
+<h3 id="assigning-realm-management-roles-http-403">Assigning realm-management roles (HTTP 403)</h3>
+<p>In a realm with <code>adminPermissionsEnabled: true</code>, Keycloak lets only a server
+admin (role <code>admin</code> in the admin realm, usually <code>master</code>) or a realm admin (role
+<code>realm-admin</code> of the realm's <code>realm-management</code> client) assign or remove the
+admin roles of <code>realm-management</code>, such as <code>view-users</code>, <code>manage-clients</code> or
+<code>query-clients</code>. Composite roles that contain one of them are refused as well.
+A delegated administrator with <code>manage-users</code> but without <code>realm-admin</code> gets
+<code>403 Forbidden</code>, and the import fails with an error that names the user, the
+roles and this rule:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Cannot assign the roles [...] of client 'realm-management' for user '...'
+</span></code></pre></div>
+<p>If the import assigns <code>realm-management</code> roles to users or service accounts in
+such a realm, log in as a server admin or with an account that has <code>realm-admin</code>
+in that realm. Keycloak describes the rule under "Roles and Permission
+relationship" in the
+<a href="https://www.keycloak.org/docs/latest/server_admin/#_fine_grained_permissions">Server Administration Guide</a>.</p>
 <h3 id="missing-resource-or-policy-reference">Missing resource or policy reference</h3>
 <p>If a resource or <code>applyPolicies</code> reference cannot be resolved:</p>
 <ul>
