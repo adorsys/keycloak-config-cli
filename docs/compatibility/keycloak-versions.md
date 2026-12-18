@@ -23,7 +23,7 @@ that every possible extension or realm configuration has been certified.
 | `26.5.5` | pre-Keycloak 26.7 compatibility |
 | `26.6.2` | pre-Keycloak 26.7 compatibility |
 | `26.7.4` | current feature set |
-| `26.8.2` | current feature set and default matrix target |
+| `26.8.3` | current feature set and default matrix target |
 
 The authoritative list and profile-selection rules are in the source
 [`ci.yaml`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/.github/workflows/ci.yaml#L30-L94).
