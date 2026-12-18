@@ -71,16 +71,16 @@ Windows:
 
 Troubleshooting:
 - Integration tests use Testcontainers and require a working Docker environment.
-- If your Docker environment has issues with internal DNS, see the README hints (e.g. `JUNIT_LDAP_HOST`).
+- If your Docker environment has issues with internal DNS, see the hints in [Development](docs/DEVELOPMENT.md#build-this-project) (e.g. `JUNIT_LDAP_HOST`).
 
 ### Run against a real Keycloak (manual testing)
 
 This project is often validated by running the built JAR against a Keycloak instance.
 
 See:
-- [Run this Project](README.md#run-this-project)
-- [Docker](README.md#docker)
-- [Helm](README.md#helm)
+- [Run this Project](docs/DEVELOPMENT.md#run-this-project)
+- [Docker](docs/DOCKER.md#docker)
+- [Helm](docs/DOCKER.md#helm)
 
 ## Architecture overview (high level)
 
