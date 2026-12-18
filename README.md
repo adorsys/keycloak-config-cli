@@ -16,7 +16,7 @@
 
 # keycloak-config-cli
 
-keycloak-config-cli provides declarative, idempotent configuration for Keycloak via the Admin API—version-controlled and CI/CD-ready—covering realms, clients, roles, flows, identity providers, and more.
+keycloak-config-cli provides declarative, idempotent configuration for Keycloak via the Admin API, version-controlled and CI/CD-ready, covering realms, clients, roles, flows, identity providers, and more.
 
 It is a Keycloak utility to ensure the desired configuration state for a realm based on a JSON/YAML file. The format of the JSON/YAML file is based on the Keycloak realm export format. Store and manage configuration files in Git just like normal code. A Keycloak restart isn't required to apply the configuration.
 
@@ -58,12 +58,6 @@ java -jar ./target/keycloak-config-cli.jar \
 The config files are based on the keycloak export files. You can use them to re-import your settings. But keep your files as small as possible. Remove all UUIDs and all stuff which is default set by keycloak.
 
 [moped.json](./contrib/example-config/moped.json) is a full working example file you can consider. Other examples are located in the [test resources](./src/test/resources/import-files).
-
-## Variable Substitution
-
-keycloak-config-cli supports variable substitution of config files. This could be enabled by `import.var-substitution.enabled=true` (**disabled by default**).
-
-See [Variable substitution](docs/VARIABLE_SUBSTITUTION.md) for the available lookups, multiline values and YAML list includes in YAML files, JavaScript evaluation, and arrays from environment variables.
 
 # Compatibility with keycloak
 
