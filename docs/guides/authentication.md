@@ -42,6 +42,14 @@ Pass the original secret value. Do not percent-encode it; the CLI performs the
 OAuth form encoding. Keycloak explains service-account setup in
 [Using a service account](https://www.keycloak.org/docs/latest/server_admin/#_service_accounts).
 
+On Keycloak 26.8.2 and later, the Admin REST API accepts tokens only from clients
+that have the built-in `kc-admin-api` client scope. On upgrade Keycloak assigns it
+to `admin-cli` and `security-admin-console` only, so add `kc-admin-api` as a
+default client scope to any other client the CLI logs in with, including clients
+that use a signed JWT. Without it, every Admin API call fails with
+`HTTP 401 Unauthorized`. See "Admin REST API now enforces an audience check" in
+Keycloak's [Upgrading Guide](https://www.keycloak.org/docs/latest/upgrading/index.html).
+
 ## Pre-acquired bearer token
 
 Set `KEYCLOAK_AUTHORIZATION` to a raw token, without the `Bearer ` prefix. This
