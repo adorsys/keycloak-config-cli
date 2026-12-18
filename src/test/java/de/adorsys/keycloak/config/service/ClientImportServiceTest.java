@@ -35,6 +35,7 @@ import org.keycloak.representations.idm.ProtocolMapperRepresentation;
 import org.keycloak.representations.idm.authorization.ResourceServerRepresentation;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import jakarta.ws.rs.ForbiddenException;
@@ -45,6 +46,7 @@ import static de.adorsys.keycloak.config.service.ClientImportService.REALM_MANAG
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -216,6 +218,104 @@ class ClientImportServiceTest {
         realmImport.setClients(List.of(imported));
 
         assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+    }
+
+    @Test
+    void shouldNotReadSecretOfRealmManagementClient() {
+        givenExistingClient("app-realm", REALM_MANAGEMENT_CLIENT_ID);
+
+        service.doImport(realmImportWithClient("app-realm", REALM_MANAGEMENT_CLIENT_ID));
+
+        verify(clientRepository, never()).getClientSecret(anyString(), anyString());
+        verify(clientRepository, never()).update(anyString(), any());
+    }
+
+    @Test
+    void shouldNotReadSecretOfRealmClientInMasterRealm() {
+        givenExistingClient("master", "master-realm");
+        givenExistingClient("master", "app-realm-realm");
+
+        service.doImport(realmImportWithClient("master", "app-realm-realm"));
+
+        verify(clientRepository, never()).getClientSecret(anyString(), anyString());
+        verify(clientRepository, never()).update(anyString(), any());
+    }
+
+    @Test
+    void shouldNotReadSecretOfRealmClientInCustomizedAdminRealm() {
+        givenExistingClient("admin", "admin-realm");
+        givenExistingClient("admin", "app-realm-realm");
+
+        service.doImport(realmImportWithClient("admin", "app-realm-realm"));
+
+        verify(clientRepository, never()).getClientSecret(anyString(), anyString());
+        verify(clientRepository, never()).update(anyString(), any());
+    }
+
+    @Test
+    void shouldStillFailWhenSecretOfRegularClientIsForbidden() {
+        givenExistingClient("app-realm", "my-client");
+        when(clientRepository.getClientSecret("app-realm", "my-client")).thenThrow(new ForbiddenException());
+
+        RealmImport realmImport = realmImportWithClient("app-realm", "my-client");
+
+        assertThrows(ForbiddenException.class, () -> service.doImport(realmImport));
+    }
+
+    @Test
+    void shouldStillReadSecretOfClientEndingWithRealmOutsideAdminRealm() {
+        givenExistingClient("app-realm", REALM_MANAGEMENT_CLIENT_ID);
+        givenExistingClient("app-realm", "app-realm-realm");
+        when(clientRepository.getClientSecret("app-realm", "app-realm-realm")).thenReturn("**********");
+
+        service.doImport(realmImportWithClient("app-realm", "app-realm-realm"));
+
+        verify(clientRepository).getClientSecret("app-realm", "app-realm-realm");
+    }
+
+    @Test
+    void shouldNotUpdateClientWhenFlowBindingOverridesAreNotDeclaredAndEmpty() {
+        ClientRepresentation existing = new ClientRepresentation();
+        existing.setClientId("app-realm-realm");
+        existing.setAuthenticationFlowBindingOverrides(Map.of());
+        when(clientRepository.getByClientId("admin", "app-realm-realm")).thenReturn(existing);
+
+        service.doImportDependencies(realmImportWithClient("admin", "app-realm-realm"));
+
+        verify(clientRepository, never()).update(anyString(), any());
+    }
+
+    @Test
+    void shouldStillClearDeclaredFlowBindingOverridesWhenImportOmitsThem() {
+        ClientRepresentation existing = new ClientRepresentation();
+        existing.setClientId("app");
+        existing.setAuthenticationFlowBindingOverrides(Map.of("browser", "flow-id"));
+        when(clientRepository.getByClientId("app-realm", "app")).thenReturn(existing);
+
+        service.doImportDependencies(realmImportWithClient("app-realm", "app"));
+
+        verify(clientRepository).update(eq("app-realm"), argThat(client ->
+                client.getAuthenticationFlowBindingOverrides().containsKey("browser")
+                        && client.getAuthenticationFlowBindingOverrides().get("browser") == null));
+    }
+
+    private void givenExistingClient(String realmName, String clientId) {
+        ClientRepresentation client = new ClientRepresentation();
+        client.setClientId(clientId);
+        client.setSecret("**********");
+        client.setDefaultClientScopes(List.of());
+        client.setOptionalClientScopes(List.of());
+        when(clientRepository.searchByClientId(realmName, clientId)).thenReturn(Optional.of(client));
+    }
+
+    private static RealmImport realmImportWithClient(String realmName, String clientId) {
+        ClientRepresentation client = new ClientRepresentation();
+        client.setClientId(clientId);
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm(realmName);
+        realmImport.setClients(List.of(client));
+        return realmImport;
     }
 
     private static ClientRepresentation realmManagementClient(String description) {
