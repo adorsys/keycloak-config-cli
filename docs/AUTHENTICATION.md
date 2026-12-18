@@ -12,6 +12,10 @@ KEYCLOAK_CLIENTSECRET=abc+def
 
 The decoded Basic credentials contain `abc%2Bdef`; pre-encoding the value as `abc%2Bdef` would encode the percent sign again and authenticate with the wrong secret. This behavior applies to client-secret token acquisition and the server-version check. It does not apply when `keycloak.client-assertion-file` is configured, because client assertions override `keycloak.client-secret`.
 
+## Logging in with your own client on Keycloak 26.8.2+
+
+Keycloak 26.8.2 accepts Admin REST API tokens only from clients that have the built-in `kc-admin-api` client scope ([Keycloak upgrading guide](https://www.keycloak.org/docs/latest/upgrading/index.html), "Admin REST API now enforces an audience check"). On upgrade Keycloak assigns it to `admin-cli` and `security-admin-console` only. If `keycloak.client-id` names another client (for example a service-account client with `keycloak.grant-type=client_credentials`), assign `kc-admin-api` to that client as a default client scope, or every Admin API call fails with `HTTP 401 Unauthorized`.
+
 ## Signed JWT client authentication
 
 Set `keycloak.client-assertion-file` to use **Signed JWT** or **Signed JWT - Federated** authentication. The file overrides `keycloak.client-secret`, is read for every authentication request, and is never cached.
