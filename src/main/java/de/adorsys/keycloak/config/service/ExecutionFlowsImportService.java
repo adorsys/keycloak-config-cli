@@ -342,8 +342,8 @@ public class ExecutionFlowsImportService {
             String authenticatorConfigName,
             String flowExecutionId
     ) {
-        AuthenticatorConfigRepresentation authenticatorConfig = realmImport
-                .getAuthenticatorConfig()
+        AuthenticatorConfigRepresentation authenticatorConfig = Optional.ofNullable(realmImport.getAuthenticatorConfig())
+                .orElse(List.of())
                 .stream()
                 .filter(x -> Objects.equals(x.getAlias(), authenticatorConfigName))
                 .findAny()

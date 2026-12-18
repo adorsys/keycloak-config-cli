@@ -1462,6 +1462,63 @@ class ImportAuthenticationFlowsIT extends AbstractImportIT {
     }
 
     @Test
+    @Order(71)
+    void shouldRestoreFlowBoundAsFirstBrokerLoginFlowAtRealmLevelWhenAuthenticatorConfigIsNotDefined() throws Exception {
+        // firstBrokerLoginFlow at realm level is only available in Keycloak 24+
+        assumeFalse(VersionUtil.lt(KEYCLOAK_VERSION, "24"));
+
+        List<String> executionsBefore = getExecutionSummary("my realm first broker login");
+
+        RealmImport foundImport = getFirstImport(
+                "71_try_to_update_realm__change_first_broker_login_flow_with_not_existing_authenticator_config.json");
+
+        ImportProcessingException thrown = assertThrows(ImportProcessingException.class,
+                () -> realmImportService.doImport(foundImport));
+
+        assertThat(thrown.getMessage(), is("Authenticator config 'not-existing-config' definition not found"));
+        assertFlowBoundAsFirstBrokerLoginFlowRestored(executionsBefore);
+    }
+
+    @Test
+    @Order(72)
+    void shouldRestoreFlowBoundAsFirstBrokerLoginFlowAtRealmLevelWhenRequirementIsInvalid() throws Exception {
+        // firstBrokerLoginFlow at realm level is only available in Keycloak 24+
+        assumeFalse(VersionUtil.lt(KEYCLOAK_VERSION, "24"));
+
+        List<String> executionsBefore = getExecutionSummary("my realm first broker login");
+
+        RealmImport foundImport = getFirstImport(
+                "72_try_to_update_realm__change_first_broker_login_flow_with_not_existing_requirement.json");
+
+        ImportProcessingException thrown = assertThrows(ImportProcessingException.class,
+                () -> realmImportService.doImport(foundImport));
+
+        assertThat(thrown.getMessage(), is(
+                "Cannot create execution-flow 'idp-auto-link' for top-level-flow 'my realm first broker login' in realm 'realmWithFlow'"));
+        assertFlowBoundAsFirstBrokerLoginFlowRestored(executionsBefore);
+    }
+
+    private List<String> getExecutionSummary(String flowAlias) {
+        RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM_NAME).partialExport(true, true);
+
+        return getAuthenticationFlow(realm, flowAlias).getAuthenticationExecutions().stream()
+                .map(execution -> execution.getAuthenticator() + ":" + execution.getRequirement() + ":" + execution.getPriority())
+                .toList();
+    }
+
+    private void assertFlowBoundAsFirstBrokerLoginFlowRestored(List<String> executionsBefore) throws Exception {
+        RealmRepresentation realm = keycloakProvider.getInstance().realm(REALM_NAME).partialExport(true, true);
+
+        String firstBrokerLoginFlow = (String) RealmRepresentation.class.getMethod("getFirstBrokerLoginFlow")
+                .invoke(realm);
+        assertThat(firstBrokerLoginFlow, is("my realm first broker login"));
+        assertThat(executionsBefore, hasSize(4));
+        assertThat(getExecutionSummary("my realm first broker login"), is(executionsBefore));
+        assertThat(realm.getAuthenticationFlows().stream()
+                .noneMatch(f -> "TEMPORARY_CREATED_AUTH_FLOW".equals(f.getAlias())), is(true));
+    }
+
+    @Test
     void shouldChangeSubFlowOfFirstBrokerLoginFlow() throws IOException {
         doImport("init_custom_first-broker-login-flow.json");
         doImport("updated_custom_first-broker-login-flow.json");

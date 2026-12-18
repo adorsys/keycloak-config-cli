@@ -20,8 +20,10 @@
 
 package de.adorsys.keycloak.config.service;
 
+import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.exception.InvalidImportException;
 import de.adorsys.keycloak.config.factory.UsedAuthenticationFlowWorkaroundFactory;
+import de.adorsys.keycloak.config.model.AuthenticationFlowImport;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportManagedProperties.ImportManagedPropertiesValues;
@@ -46,6 +48,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -403,6 +406,7 @@ public class AuthenticationFlowsImportService {
         }
 
         validateAuthenticators(realmImport, topLevelFlowToImport);
+        RealmImport previousState = getFlowState(realmImport.getRealm());
 
         UsedAuthenticationFlowWorkaroundFactory.UsedAuthenticationFlowWorkaround workaround = workaroundFactory.buildFor(realmImport);
         workaround.disableTopLevelFlowIfNeeded(topLevelFlowToImport.getAlias());
@@ -418,6 +422,9 @@ public class AuthenticationFlowsImportService {
                     realmImport.getRealm(), topLevelFlowToImport.getAlias()
             );
             executionFlowsImportService.createExecutionsAndExecutionFlows(realmImport, topLevelFlowToImport, createdTopLevelFlow);
+        } catch (RuntimeException error) {
+            restorePreviousFlow(previousState, topLevelFlowToImport.getAlias(), error);
+            throw error;
         } finally {
             try {
                 workaround.restoreClientOverrides(overrides);
@@ -443,6 +450,51 @@ public class AuthenticationFlowsImportService {
         }
     }
 
+
+    /**
+     * The authentication flows and authenticator configs of the realm as they are now, in the form the import uses.
+     */
+    private RealmImport getFlowState(String realmName) {
+        RealmRepresentation realmExport = realmRepository.partialExport(realmName, false, false);
+
+        RealmImport flowState = new RealmImport();
+        flowState.setRealm(realmName);
+        flowState.setAuthenticatorConfig(realmExport.getAuthenticatorConfig());
+        flowState.setAuthenticationFlowImports(realmExport.getAuthenticationFlows().stream()
+                .map(flow -> CloneUtil.deepClone(flow, AuthenticationFlowImport.class))
+                .toList());
+
+        return flowState;
+    }
+
+    /**
+     * Puts the flow back as it was before a failed recreation, so the realm, identity provider and client
+     * bindings that are reset afterwards point to a working flow again. The flow keeps its id.
+     */
+    private void restorePreviousFlow(RealmImport previousState, String flowAlias, RuntimeException error) {
+        String realmName = previousState.getRealm();
+        logger.warn("Recreating flow '{}' in realm '{}' failed, restoring the previous flow", flowAlias, realmName);
+
+        try {
+            AuthenticationFlowRepresentation previousFlow = AuthenticationFlowUtil.getTopLevelFlows(previousState).stream()
+                    .filter(flow -> Objects.equals(flow.getAlias(), flowAlias))
+                    .findFirst()
+                    .orElseThrow(() -> new ImportProcessingException("Previous state of flow '" + flowAlias + "' not found"));
+
+            Optional<AuthenticationFlowRepresentation> partialFlow = authenticationFlowRepository.searchByAlias(realmName, flowAlias);
+            if (partialFlow.isPresent()) {
+                authenticatorConfigImportService.deleteAuthenticationConfigs(previousState, partialFlow.get());
+                authenticationFlowRepository.delete(realmName, partialFlow.get().getId());
+            }
+
+            authenticationFlowRepository.createTopLevel(realmName, previousFlow);
+            AuthenticationFlowRepresentation restoredFlow = authenticationFlowRepository.getByAlias(realmName, flowAlias);
+            executionFlowsImportService.createExecutionsAndExecutionFlows(previousState, previousFlow, restoredFlow);
+        } catch (RuntimeException restoreError) {
+            error.addSuppressed(restoreError);
+            logger.error("Could not restore flow '{}' in realm '{}'", flowAlias, realmName, restoreError);
+        }
+    }
 
     /**
      * The flow is deleted before it is recreated, so an execution Keycloak refuses would leave it
