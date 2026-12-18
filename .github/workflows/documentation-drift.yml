@@ -104,15 +104,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # Runs only git and gh, never code from the repository, because it holds a write token.
+  # Opening the pull request is left to a person: the summary of the run links to it.
   refresh-hashes:
-    name: Open a pull request with the refreshed hashes
+    name: Push the refreshed hashes to a branch
     needs: validate
     if: ${{ !cancelled() && needs.validate.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
-      pull-requests: write
     steps:
       - name: Check out the documentation site
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -121,7 +121,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Push the hashes and open or update the pull request
+      - name: Push the hashes to bot/refresh-source-doc-hashes
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: bot/refresh-source-doc-hashes
@@ -132,26 +132,11 @@ jobs:
           gh auth setup-git
           git fetch --no-tags origin main:refs/remotes/origin/main
           read -r -a paths <<< "$CHANGED_FILES"
-          since=$(git log -1 --format=%cI origin/feat/documentation -- scripts/source-docs.sha256)
-          {
-            echo "Source documentation on \`main\` changed since the hashes were last refreshed ($since)."
-            echo "Review the docs site pages that cover these files, push any content changes to this branch, then merge."
-            echo
-            echo "## Changed files"
-            echo
-            printf -- '- `%s`\n' "${paths[@]}"
-            echo
-            echo "## Commits on main"
-            echo
-            git log --no-merges --since="$since" --format="- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H) %s" origin/main -- "${paths[@]}"
-          } > "$RUNNER_TEMP/pr-body.md"
 
-          # Only a pull request this workflow opened from this repository is reused, never one from a fork.
-          pr=$(gh pr list --head "$BRANCH" --base feat/documentation --state open --app github-actions \
-            --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')
-
-          # Keep commits already pushed to an open pull request; otherwise start again from feat/documentation.
-          if [ -n "$pr" ] && git fetch --quiet origin "$BRANCH"; then
+          # Keep commits on the branch that are not merged into feat/documentation yet;
+          # otherwise start again from feat/documentation.
+          if git fetch --quiet origin "$BRANCH" \
+            && ! git merge-base --is-ancestor FETCH_HEAD origin/feat/documentation; then
             git checkout --detach FETCH_HEAD; force=
           else
             force=--force
@@ -164,9 +149,19 @@ jobs:
             git push $force origin "HEAD:refs/heads/$BRANCH"
           fi
 
-          if [ -z "$pr" ]; then
-            gh pr create --base feat/documentation --head "$BRANCH" \
-              --title "docs: review source documentation changes from main" --body-file "$RUNNER_TEMP/pr-body.md"
-          else
-            gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr-body.md"
-          fi
+          since=$(git log -1 --format=%cI origin/feat/documentation -- scripts/source-docs.sha256)
+          {
+            echo "## Docs site review needed"
+            echo
+            echo "Source documentation on \`main\` changed since the hashes were last refreshed ($since)."
+            echo "Review the docs site pages that cover these files, push any content changes to \`$BRANCH\`, then"
+            echo "[open the pull request](https://github.com/${GITHUB_REPOSITORY}/compare/feat/documentation...${BRANCH}?expand=1) and merge it."
+            echo
+            echo "### Changed files"
+            echo
+            printf -- '- `%s`\n' "${paths[@]}"
+            echo
+            echo "### Commits on main"
+            echo
+            git log --no-merges --since="$since" --format="- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H) %s" origin/main -- "${paths[@]}"
+          } >> "$GITHUB_STEP_SUMMARY"
