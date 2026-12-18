@@ -28,7 +28,7 @@
         <link rel="alternate" type="application/rss+xml" title="RSS feed of updated content" href="../../feed_rss_updated.xml">
       
       <link rel="icon" href="../../static/images/logo-profile.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -60,7 +60,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
   
@@ -1060,6 +1060,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="When a resource family is managed">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#preserve-subgroups-under-a-configured-parent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preserve subgroups under a configured parent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5546,6 +5563,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="When a resource family is managed">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#preserve-subgroups-under-a-configured-parent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preserve subgroups under a configured parent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5735,6 +5769,12 @@ the CLI cannot always distinguish them from administrator-created resources.
 The tagged resource table calls out required actions, components,
 sub-components, authentication flows, and the default authorization resource:
 <a href="https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/docs/MANAGED.md#L42-L63">v6.6.0 supported resources, lines 42–63</a>.</p>
+<h3 id="preserve-subgroups-under-a-configured-parent">Preserve subgroups under a configured parent</h3>
+<p>Versions that include the <a href="https://github.com/adorsys/keycloak-config-cli/pull/1868">subgroup fix in #1868</a>
+apply <code>import.managed.sub-group</code> independently of <code>import.managed.group</code>.
+Keep the top-level parent in the import and set <code>import.managed.sub-group=no-delete</code>
+to preserve its existing subgroups that are omitted from the import. Use
+<code>import.managed.group=no-delete</code> to preserve an omitted top-level parent.</p>
 <h2 id="remote-state">Remote state</h2>
 <p><code>import.remote-state.enabled=true</code> is the v6.6.0 default. With it enabled,
 keycloak-config-cli documents that purging is limited to resources it created
@@ -5923,7 +5963,7 @@ event data. Read the exact official warning in
           </form>
         </aside>
       </div>
-      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout((function(){document.querySelector("[data-md-component=consent]").hidden=!1}),250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,(function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map((function(e){return[e,!0]})))),location.hash="",location.reload()}))</script>
+      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout(function(){document.querySelector("[data-md-component=consent]").hidden=!1},250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map(function(e){return[e,!0]}))),location.hash="",location.reload()})</script>
     
     
       
