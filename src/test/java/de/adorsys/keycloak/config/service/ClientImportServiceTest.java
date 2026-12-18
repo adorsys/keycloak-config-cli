@@ -240,6 +240,71 @@ class ClientImportServiceTest {
     }
 
     @Test
+    void shouldSkipExplicitSystemClientFlowOverrideWithoutServerInfo() {
+        ClientRepresentation systemClient = new ClientRepresentation();
+        systemClient.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+        systemClient.setAuthenticationFlowBindingOverrides(Map.of("browser", "browser"));
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setAdminPermissionsEnabled(true);
+        realmImport.setClients(List.of(systemClient));
+
+        service.doImportDependencies(realmImport);
+
+        verifyNoInteractions(clientRepository, authenticationFlowRepository);
+    }
+
+    @Test
+    void shouldSkipAdminPermissionsClientWhenRealmEnablesAdminPermissionsWithoutServerInfo() {
+        ClientRepresentation systemClient = new ClientRepresentation();
+        systemClient.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+        systemClient.setDescription("changed description");
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setAdminPermissionsEnabled(true);
+        realmImport.setClients(List.of(systemClient));
+
+        service.doImport(realmImport);
+
+        verifyNoInteractions(clientRepository);
+    }
+
+    @Test
+    void shouldNotDeleteAdminPermissionsClientWhenRealmEnablesAdminPermissionsWithoutServerInfo() {
+        when(managedProperties.getClient()).thenReturn(FULL);
+        ClientRepresentation systemClient = new ClientRepresentation();
+        systemClient.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+        when(clientRepository.getAll("test-realm")).thenReturn(List.of(systemClient));
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setAdminPermissionsEnabled(true);
+        realmImport.setClients(List.of());
+
+        service.doImport(realmImport);
+
+        verify(clientRepository, never()).remove(anyString(), any());
+    }
+
+    @Test
+    void shouldNotSkipClientWhoseDisplayNameIsAdminPermissions() {
+        when(keycloakProvider.isFgapV2Active()).thenReturn(true);
+        ClientRepresentation client = new ClientRepresentation();
+        client.setClientId("my-client");
+        client.setName(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setClients(List.of(client));
+
+        service.doImport(realmImport);
+
+        verify(clientRepository).searchByClientId("test-realm", "my-client");
+    }
+
+    @Test
     void shouldSkipAdminPermissionsFlowOverrideWhenFgapV2IsNotDetectedAndKeycloakForbidsIt() {
         ClientRepresentation existing = new ClientRepresentation();
         existing.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);

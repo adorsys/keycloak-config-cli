@@ -147,8 +147,7 @@ public class ClientImportService {
                         && !importedClients.contains(client.getClientId())
                         && (!isState || stateClients.contains(client.getClientId()))
                         && !isKeycloakInternalClient(isAdminRealm, client.getClientId())
-                        && !(ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getClientId())
-                                && keycloakProvider.isFgapV2Active())
+                        && !isSystemManagedAdminPermissionsClient(realmImport, client)
                 )
                 .toList();
 
@@ -164,9 +163,9 @@ public class ClientImportService {
     ) {
         String realmName = realmImport.getRealm();
 
-        if (isSystemManagedAdminPermissionsClient(client)) {
+        if (isSystemManagedAdminPermissionsClient(realmImport, client)) {
             logger.info("Skipping 'admin-permissions' client in realm '{}' - "
-                    + "FGAP V2 is active and this client is system-managed by Keycloak. "
+                    + "FGAP V2 is active (or enabled by 'adminPermissionsEnabled') and this client is system-managed by Keycloak. "
                     + "Remove it from your import configuration and use 'adminPermissionsEnabled: true' at realm level instead.",
                     realmName);
             return;
@@ -206,7 +205,8 @@ public class ClientImportService {
         } else {
             // Don't create system clients - they should already exist
             if (REALM_MANAGEMENT_CLIENT_ID.equals(client.getClientId())
-                    || ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getClientId()) || ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getName())) {
+                    || ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getClientId())
+                    || (client.getClientId() == null && ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getName()))) {
                 throw new ImportProcessingException(
                         "Cannot create system client '%s' in realm '%s': System clients should be auto-created by Keycloak",
                         getClientIdentifier(client), realmName
@@ -434,10 +434,15 @@ public class ClientImportService {
         }
     }
 
-    private boolean isSystemManagedAdminPermissionsClient(ClientRepresentation client) {
+    /**
+     * FGAP V2 manages 'admin-permissions' itself. 'adminPermissionsEnabled: true' in the import marks the realm as FGAP V2
+     * even when the server info cannot be read; the name only identifies the client when no clientId is given.
+     */
+    private boolean isSystemManagedAdminPermissionsClient(RealmImport realmImport, ClientRepresentation client) {
         boolean isAdminPermissionsClient = ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getClientId())
-                || ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getName());
-        return isAdminPermissionsClient && keycloakProvider.isFgapV2Active();
+                || (client.getClientId() == null && ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getName()));
+        return isAdminPermissionsClient
+                && (TRUE.equals(realmImport.getAdminPermissionsEnabled()) || keycloakProvider.isFgapV2Active());
     }
 
     private void updateClientAuthenticationFlowBindingOverrides(
@@ -448,7 +453,7 @@ public class ClientImportService {
 
         for (ClientRepresentation client : clients) {
             // Keycloak 26.8.2+ answers 403 (before: 400) to any update of the system-managed client
-            if (isSystemManagedAdminPermissionsClient(client)) {
+            if (isSystemManagedAdminPermissionsClient(realmImport, client)) {
                 continue;
             }
 
