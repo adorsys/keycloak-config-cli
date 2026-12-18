@@ -1435,7 +1435,7 @@ import org.keycloak.representations.userprofile.config.UPConfig;</token>
                 </property>
             </activation>
             <properties>
-                <keycloak.version>26.8.2</keycloak.version>
+                <keycloak.version>26.8.3</keycloak.version>
             </properties>
         </profile>
         <profile>
