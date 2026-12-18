@@ -35,8 +35,9 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
+
+import jakarta.validation.Validator;
 
 @Component
 @ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "ORGANIZATION_INVITATIONS")
@@ -49,13 +50,16 @@ public class OrganizationInvitationFileProvider {
 
     private final OrganizationInvitationProperties properties;
     private final PathMatchingResourcePatternResolver patternResolver;
+    private final Validator validator;
 
     public OrganizationInvitationFileProvider(
             OrganizationInvitationProperties properties,
-            PathMatchingResourcePatternResolver patternResolver
+            PathMatchingResourcePatternResolver patternResolver,
+            Validator validator
     ) {
         this.properties = properties;
         this.patternResolver = patternResolver;
+        this.validator = validator;
     }
 
     public OrganizationInvitationOperation read() {
@@ -80,7 +84,7 @@ public class OrganizationInvitationFileProvider {
         return location.contains(":") ? location : "file:" + location;
     }
 
-    private static void validate(OrganizationInvitationOperation operation) {
+    private void validate(OrganizationInvitationOperation operation) {
         if (operation == null) {
             throw new IllegalArgumentException("operation must not be empty");
         }
@@ -95,14 +99,17 @@ public class OrganizationInvitationFileProvider {
         }
 
         Set<String> emails = new HashSet<>();
-        for (OrganizationInvitationRequest invitation : operation.invitations()) {
+        for (int index = 0; index < operation.invitations().size(); index++) {
+            OrganizationInvitationRequest invitation = operation.invitations().get(index);
             if (invitation == null || isBlank(invitation.email())) {
-                throw new IllegalArgumentException("invitation email must not be blank");
+                throw new IllegalArgumentException("invitation email must not be blank at entry " + (index + 1));
             }
-            String normalizedEmail = invitation.email().trim().toLowerCase(Locale.ROOT);
-            if (!emails.add(normalizedEmail)) {
+            if (!validator.validateProperty(invitation, "email").isEmpty()) {
+                throw new IllegalArgumentException("invalid email format at invitation entry " + (index + 1));
+            }
+            if (!emails.add(invitation.email())) {
                 throw new IllegalArgumentException(
-                        "duplicate invitation email '" + normalizedEmail + "'");
+                        "duplicate invitation email '" + invitation.email() + "'");
             }
         }
     }

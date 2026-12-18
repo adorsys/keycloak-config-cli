@@ -20,14 +20,24 @@
 
 package de.adorsys.keycloak.config.model;
 
+import java.util.Locale;
+
+import jakarta.validation.constraints.Email;
+
 public record OrganizationInvitationRequest(
-        String email,
+        @Email String email,
         String firstName,
         String lastName,
         String clientId,
         ExistingInvitationPolicy existing,
         ExpiredInvitationPolicy expired
 ) {
+    public OrganizationInvitationRequest {
+        if (email != null) {
+            email = email.trim().toLowerCase(Locale.ROOT);
+        }
+    }
+
     public ExistingInvitationPolicy effectiveExistingPolicy() {
         return existing == null ? ExistingInvitationPolicy.SKIP : existing;
     }

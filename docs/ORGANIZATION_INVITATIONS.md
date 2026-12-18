@@ -64,6 +64,8 @@ case-folding.
 
 The command exits non-zero when the realm or organization does not exist, organizations are disabled, the
 organization is disabled, the client is invalid, email delivery fails, or Keycloak rejects the request.
+The CLI validates email addresses and configured clients for the whole file before sending any invitations. If sending fails
+after validation, invitations that were already sent still remain.
 
 ## Compatibility
 
