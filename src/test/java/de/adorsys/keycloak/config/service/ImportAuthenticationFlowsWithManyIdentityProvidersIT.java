@@ -73,6 +73,8 @@ class ImportAuthenticationFlowsWithManyIdentityProvidersIT extends AbstractImpor
     @Test
     @Order(1)
     void shouldRecreateTopLevelFlowUsedByMoreIdentityProvidersThanOnePage() throws IOException {
+        // This import file has no identityProviders key, so full-managed deletion is skipped and the
+        // identity providers survive for the assertions below. Adding that key would delete them.
         doImport("01_update_realm__change_custom_broker-login-flow.json");
 
         AuthenticationFlowRepresentation flow = keycloakProvider.getInstance().realm(REALM_NAME).flows().getFlows()
@@ -87,6 +89,17 @@ class ImportAuthenticationFlowsWithManyIdentityProvidersIT extends AbstractImpor
         assertThat(identityProviders, hasSize(IDENTITY_PROVIDER_COUNT));
         assertThat(identityProviders, everyItem(hasProperty("firstBrokerLoginFlowAlias", is(FLOW_ALIAS))));
         assertThat(identityProviders, everyItem(hasProperty("postBrokerLoginFlowAlias", is(FLOW_ALIAS))));
+    }
+
+    @Test
+    @Order(2)
+    void shouldDeleteIdentityProvidersBeyondFirstPageMissingInImport() throws IOException {
+        doImport("02_update_realm__keep_single_identity_provider.json");
+
+        List<IdentityProviderRepresentation> identityProviders = identityProviderRepository.getAll(REALM_NAME);
+
+        assertThat(identityProviders, hasSize(1));
+        assertThat(identityProviders.get(0).getAlias(), is("oidc-000"));
     }
 
     private static IdentityProviderRepresentation identityProvider(String alias) {

@@ -1,0 +1,39 @@
+{
+  "enabled": true,
+  "realm": "realmWithFlowUsedByManyIdentityProviders",
+  "authenticationFlows": [
+    {
+      "alias": "my-broker-login",
+      "description": "custom changed broker login",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "idp-review-profile",
+          "requirement": "DISABLED",
+          "priority": 10,
+          "userSetupAllowed": false,
+          "authenticatorFlow": false
+        }
+      ]
+    }
+  ],
+  "identityProviders": [
+    {
+      "alias": "oidc-000",
+      "providerId": "oidc",
+      "enabled": true,
+      "firstBrokerLoginFlowAlias": "my-broker-login",
+      "postBrokerLoginFlowAlias": "my-broker-login",
+      "config": {
+        "clientId": "example-client-id",
+        "clientSecret": "example-client-secret",
+        "authorizationUrl": "https://example.com/protocol/openid-connect/auth",
+        "tokenUrl": "https://example.com/protocol/openid-connect/token",
+        "clientAuthMethod": "client_secret_post",
+        "syncMode": "IMPORT"
+      }
+    }
+  ]
+}

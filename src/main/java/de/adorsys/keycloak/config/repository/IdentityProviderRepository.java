@@ -89,20 +89,14 @@ public class IdentityProviderRepository {
         Map<String, IdentityProviderRepresentation> identityProviders = new LinkedHashMap<>();
 
         int first = 0;
-        while (true) {
-            List<IdentityProviderRepresentation> page = resource.find(realmName, false, first, PAGE_SIZE);
-            if (page == null || page.isEmpty()) {
-                break;
-            }
-
-            int sizeBefore = identityProviders.size();
+        int sizeBefore;
+        List<IdentityProviderRepresentation> page;
+        do {
+            page = resource.find(realmName, false, first, PAGE_SIZE);
+            sizeBefore = identityProviders.size();
             page.forEach(identityProvider -> identityProviders.putIfAbsent(identityProvider.getAlias(), identityProvider));
-
-            if (page.size() < PAGE_SIZE || identityProviders.size() == sizeBefore) {
-                break;
-            }
             first += page.size();
-        }
+        } while (page.size() == PAGE_SIZE && identityProviders.size() > sizeBefore);
 
         return new ArrayList<>(identityProviders.values());
     }
