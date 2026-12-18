@@ -34,6 +34,7 @@ import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.ProtocolMapperRepresentation;
 import org.keycloak.representations.idm.authorization.ResourceServerRepresentation;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -232,8 +233,8 @@ class ClientImportServiceTest {
 
     @Test
     void shouldNotReadSecretOfRealmClientInMasterRealm() {
-        givenExistingClient("master", "master-realm");
-        givenExistingClient("master", "app-realm-realm");
+        givenRealmClient("master", "master-realm", "true");
+        givenRealmClient("master", "app-realm-realm", "true");
 
         service.doImport(realmImportWithClient("master", "app-realm-realm"));
 
@@ -243,13 +244,43 @@ class ClientImportServiceTest {
 
     @Test
     void shouldNotReadSecretOfRealmClientInCustomizedAdminRealm() {
-        givenExistingClient("admin", "admin-realm");
-        givenExistingClient("admin", "app-realm-realm");
+        givenRealmClient("admin", "admin-realm", "true");
+        givenRealmClient("admin", "app-realm-realm", "true");
 
         service.doImport(realmImportWithClient("admin", "app-realm-realm"));
 
         verify(clientRepository, never()).getClientSecret(anyString(), anyString());
         verify(clientRepository, never()).update(anyString(), any());
+    }
+
+    @Test
+    void shouldReadSecretOfOrdinaryRealmManagementClientInAdminRealm() {
+        givenRealmClient("ops", "ops-realm", "true");
+        givenRealmClient("ops", REALM_MANAGEMENT_CLIENT_ID, "false");
+        givenRealmClient("ops", "audit-realm", "true");
+        when(clientRepository.getClientSecret("ops", REALM_MANAGEMENT_CLIENT_ID)).thenReturn("old-secret");
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("ops");
+        realmImport.setClients(List.of(
+                clientWithSecret(REALM_MANAGEMENT_CLIENT_ID, "new-secret"),
+                clientWithSecret("audit-realm", "**********")));
+
+        service.doImport(realmImport);
+
+        verify(clientRepository).update(eq("ops"), argThat(client -> REALM_MANAGEMENT_CLIENT_ID.equals(client.getClientId())
+                && "new-secret".equals(client.getSecret())));
+        verify(clientRepository, never()).getClientSecret("ops", "audit-realm");
+    }
+
+    @Test
+    void shouldTreatMasterAsAdminRealmWhenKeycloakDoesNotReportRealmClients() {
+        givenExistingClient("master", "master-realm");
+        givenExistingClient("master", "app-realm-realm");
+
+        service.doImport(realmImportWithClient("master", "app-realm-realm"));
+
+        verify(clientRepository, never()).getClientSecret(anyString(), anyString());
     }
 
     @Test
@@ -264,8 +295,8 @@ class ClientImportServiceTest {
 
     @Test
     void shouldStillReadSecretOfClientEndingWithRealmOutsideAdminRealm() {
-        givenExistingClient("app-realm", REALM_MANAGEMENT_CLIENT_ID);
-        givenExistingClient("app-realm", "app-realm-realm");
+        givenRealmClient("app-realm", REALM_MANAGEMENT_CLIENT_ID, "true");
+        givenRealmClient("app-realm", "app-realm-realm", "false");
         when(clientRepository.getClientSecret("app-realm", "app-realm-realm")).thenReturn("**********");
 
         service.doImport(realmImportWithClient("app-realm", "app-realm-realm"));
@@ -276,7 +307,7 @@ class ClientImportServiceTest {
     @Test
     void shouldNotDeleteRealmClientsOfCustomizedAdminRealm() {
         when(managedProperties.getClient()).thenReturn(FULL);
-        givenExistingClient("ops", "ops-realm");
+        givenRealmClient("ops", "ops-realm", "true");
 
         ClientRepresentation appRealmClient = new ClientRepresentation();
         appRealmClient.setClientId("app-realm-realm");
@@ -320,13 +351,26 @@ class ClientImportServiceTest {
                         && client.getAuthenticationFlowBindingOverrides().get("browser") == null));
     }
 
-    private void givenExistingClient(String realmName, String clientId) {
+    private void givenRealmClient(String realmName, String clientId, String realmClient) {
+        ClientRepresentation client = givenExistingClient(realmName, clientId);
+        client.setAttributes(new HashMap<>(Map.of("realm_client", realmClient)));
+    }
+
+    private static ClientRepresentation clientWithSecret(String clientId, String secret) {
+        ClientRepresentation client = new ClientRepresentation();
+        client.setClientId(clientId);
+        client.setSecret(secret);
+        return client;
+    }
+
+    private ClientRepresentation givenExistingClient(String realmName, String clientId) {
         ClientRepresentation client = new ClientRepresentation();
         client.setClientId(clientId);
         client.setSecret("**********");
         client.setDefaultClientScopes(List.of());
         client.setOptionalClientScopes(List.of());
         when(clientRepository.searchByClientId(realmName, clientId)).thenReturn(Optional.of(client));
+        return client;
     }
 
     private static RealmImport realmImportWithClient(String realmName, String clientId) {
