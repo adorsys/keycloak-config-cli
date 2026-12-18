@@ -9,10 +9,7 @@
 
 - [Quick start](#quick-start)
 - [Help and community](#help-and-community)
-- [Organization invitations](#organization-invitations)
 - [Config Files](#config-files)
-- [Supported Features](#supported-features)
-- [Use cases](#use-cases)
 - [Compatibility with Keycloak](#compatibility-with-keycloak)
 - [Documentation](#documentation)
 - [Commercial Support](#commercial-support)
@@ -26,7 +23,7 @@ It is a Keycloak utility to ensure the desired configuration state for a realm b
 
 ## Help and community
 
-- Documentation: see `DOCUMENTATION.md` and `docs/FEATURES.md`
+- Documentation: see [Documentation](#documentation) and [DOCUMENTATION.md](DOCUMENTATION.md)
 - Report an issue: https://github.com/adorsys/keycloak-config-cli/issues
 - Security vulnerability? Please follow `SECURITY.md`
 - Code of Conduct: `CODE_OF_CONDUCT.md`
@@ -56,23 +53,6 @@ java -jar ./target/keycloak-config-cli.jar \
   --import.files.locations=./contrib/example-config/moped.json
 ```
 
-## Organization invitations
-
-Organization invitations are an explicitly selected operation because creating or renewing one sends email.
-They never run during an ordinary realm import:
-
-```bash
-java -jar ./target/keycloak-config-cli.jar \
-  --run.operation=ORGANIZATION_INVITATIONS \
-  --organization-invitations.file=./organization-invitations.yaml \
-  --keycloak.url=http://localhost:8080 \
-  --keycloak.user=admin \
-  --keycloak.password=admin123
-```
-
-See [Organization invitations](docs/ORGANIZATION_INVITATIONS.md) for the input format, safe repeat behavior,
-version requirements, and side-effect boundaries.
-
 # Config files
 
 The config files are based on the keycloak export files. You can use them to re-import your settings. But keep your files as small as possible. Remove all UUIDs and all stuff which is default set by keycloak.
@@ -84,15 +64,6 @@ The config files are based on the keycloak export files. You can use them to re-
 keycloak-config-cli supports variable substitution of config files. This could be enabled by `import.var-substitution.enabled=true` (**disabled by default**).
 
 See [Variable substitution](docs/VARIABLE_SUBSTITUTION.md) for the available lookups, multiline values and YAML list includes in YAML files, JavaScript evaluation, and arrays from environment variables.
-
-# Supported features
-
-See: [docs/FEATURES.md](./docs/FEATURES.md)
-
-# Use cases
-
-Practical configuration examples and guidance for common keycloak-config-cli
-scenarios are collected in the [use-case documentation](./docs/use-cases/README.md).
 
 # Compatibility with keycloak
 
@@ -117,12 +88,20 @@ A Docker image is published for each tested version, see [Docker](docs/DOCKER.md
 
 # Documentation
 
+- [Supported features](docs/FEATURES.md): every resource type keycloak-config-cli imports, and the release that added it
+- [Use cases](docs/use-cases/README.md): common scenarios with small, copyable configuration examples
 - [Configuration](docs/CONFIGURATION.md): Keycloak, import and Spring Boot options, configuration through files, and logging
 - [Authentication](docs/AUTHENTICATION.md): client-secret and signed JWT client authentication, including Kubernetes service account tokens
-- [Variable substitution](docs/VARIABLE_SUBSTITUTION.md)
-- [Import files](docs/IMPORT.md)
-- [Managed resources](docs/MANAGED.md)
-- [Docker and Helm](docs/DOCKER.md)
+- [Import files](docs/IMPORT.md): file locations, Ant-style path patterns, and remote or zipped files
+- [Variable substitution](docs/VARIABLE_SUBSTITUTION.md): lookups, multiline values and YAML list includes in YAML files, JavaScript evaluation, and arrays from environment variables
+- [JavaScript substitution](docs/javascript-substitution.md): JavaScript evaluation in config files
+- [Managed resources](docs/MANAGED.md): how keycloak-config-cli tracks resources and when it deletes them
+- [Organization invitations](docs/ORGANIZATION_INVITATIONS.md): sending organization invitations as a separate operation, outside the realm import
+- [Realm normalization](docs/NORMALIZE.md): turning a full realm export into a minimal config file
+- [Skip server info](docs/SKIP_SERVER_INFO.md): importing without access to `/admin/serverinfo`, for example when logging in to a realm other than `master`
+- [JSON schema](docs/SCHEMA_USAGE.md): validating config files in the IDE and in CI with the import schema
+- [Red Hat SSO](docs/RHSSO.md): building keycloak-config-cli against Red Hat SSO
+- [Docker and Helm](docs/DOCKER.md): Docker images, tags, and the Helm chart
 - [Development](docs/DEVELOPMENT.md): build, tests, running locally, and releases
 
 # Commercial support

@@ -30,16 +30,21 @@ import de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportProtec
 import de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportProtectedRolesProperties.ProtectedRolesMode;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.keycloak.representations.idm.RoleRepresentation;
 
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class ProtectedRoleResolverTest {
+
+    private static final boolean ADMIN_REALM = true;
+    private static final boolean APP_REALM = false;
 
     private static ProtectedRoleResolver resolverFor(ImportProtectedRolesProperties protectedRolesProperties) {
         ImportConfigProperties importConfigProperties = mock(ImportConfigProperties.class);
@@ -57,13 +62,13 @@ class ProtectedRoleResolverTest {
 
         @Test
         void isRealmRoleProtected_shouldProtectBuiltInDefaultRealmRoles() {
-            assertTrue(resolver.isRealmRoleProtected("admin"));
-            assertTrue(resolver.isRealmRoleProtected("create-realm"));
+            assertTrue(resolver.isRealmRoleProtected(ADMIN_REALM, "admin"));
+            assertTrue(resolver.isRealmRoleProtected(ADMIN_REALM, "create-realm"));
         }
 
         @Test
         void isRealmRoleProtected_shouldNotProtectArbitraryRole() {
-            assertFalse(resolver.isRealmRoleProtected("my_custom_role"));
+            assertFalse(resolver.isRealmRoleProtected(ADMIN_REALM, "my_custom_role"));
         }
 
         @Test
@@ -81,7 +86,7 @@ class ProtectedRoleResolverTest {
         void isRealmRoleProtected_shouldNotMatchClientRoleNameAsRealmRole() {
             // Requirement B.6: namespace separation - "manage-users" is a protected CLIENT role
             // of realm-management, but must never match a REALM role of the same name.
-            assertFalse(resolver.isRealmRoleProtected("manage-users"));
+            assertFalse(resolver.isRealmRoleProtected(ADMIN_REALM, "manage-users"));
         }
     }
 
@@ -99,13 +104,13 @@ class ProtectedRoleResolverTest {
 
         @Test
         void isRealmRoleProtected_shouldStillProtectBuiltInDefaults() {
-            assertTrue(resolver.isRealmRoleProtected("admin"));
-            assertTrue(resolver.isRealmRoleProtected("create-realm"));
+            assertTrue(resolver.isRealmRoleProtected(ADMIN_REALM, "admin"));
+            assertTrue(resolver.isRealmRoleProtected(ADMIN_REALM, "create-realm"));
         }
 
         @Test
         void isRealmRoleProtected_shouldAlsoProtectConfiguredRole() {
-            assertTrue(resolver.isRealmRoleProtected("my_custom_protected_role"));
+            assertTrue(resolver.isRealmRoleProtected(ADMIN_REALM, "my_custom_protected_role"));
         }
 
         @Test
@@ -138,13 +143,13 @@ class ProtectedRoleResolverTest {
 
         @Test
         void isRealmRoleProtected_shouldNotProtectBuiltInDefaults() {
-            assertFalse(resolver.isRealmRoleProtected("admin"));
-            assertFalse(resolver.isRealmRoleProtected("create-realm"));
+            assertFalse(resolver.isRealmRoleProtected(ADMIN_REALM, "admin"));
+            assertFalse(resolver.isRealmRoleProtected(ADMIN_REALM, "create-realm"));
         }
 
         @Test
         void isRealmRoleProtected_shouldProtectOnlyConfiguredRole() {
-            assertTrue(resolver.isRealmRoleProtected("my_only_protected_role"));
+            assertTrue(resolver.isRealmRoleProtected(ADMIN_REALM, "my_only_protected_role"));
         }
 
         @Test
@@ -167,8 +172,8 @@ class ProtectedRoleResolverTest {
 
         @Test
         void isRealmRoleProtected_shouldProtectNothing() {
-            assertFalse(resolver.isRealmRoleProtected("admin"));
-            assertFalse(resolver.isRealmRoleProtected("create-realm"));
+            assertFalse(resolver.isRealmRoleProtected(ADMIN_REALM, "admin"));
+            assertFalse(resolver.isRealmRoleProtected(ADMIN_REALM, "create-realm"));
         }
 
         @Test
@@ -249,7 +254,7 @@ class ProtectedRoleResolverTest {
 
         @Test
         void isRealmRoleProtected_shouldReturnFalseForNull() {
-            assertFalse(resolver.isRealmRoleProtected(null));
+            assertFalse(resolver.isRealmRoleProtected(ADMIN_REALM, null));
         }
 
         @Test
@@ -260,6 +265,71 @@ class ProtectedRoleResolverTest {
         @Test
         void isClientRoleProtected_shouldReturnFalseForNullRoleName() {
             assertFalse(resolver.isClientRoleProtected("realm-management", null));
+        }
+    }
+
+    // Issue #1861: the built-in "admin" and "create-realm" realm roles only exist in the server
+    // admin realm. A custom realm role with the same name in an application realm is an ordinary
+    // role and must be reconciled (updated, composites synced, deleted) like any other.
+    @Nested
+    class BuiltInRealmRolesScopedToAdminRealm {
+        private final ProtectedRoleResolver resolver = resolverFor(
+                new ImportProtectedRolesProperties(ProtectedRolesMode.ADD, List.of(), Map.of())
+        );
+
+        @Test
+        void isRealmRoleProtected_shouldProtectBuiltInRolesInAdminRealm() {
+            assertTrue(resolver.isRealmRoleProtected(ADMIN_REALM, "admin"));
+            assertTrue(resolver.isRealmRoleProtected(ADMIN_REALM, "create-realm"));
+        }
+
+        @Test
+        void isRealmRoleProtected_shouldNotProtectCustomAdminRoleInApplicationRealm() {
+            assertFalse(resolver.isRealmRoleProtected(APP_REALM, "admin"));
+            assertFalse(resolver.isRealmRoleProtected(APP_REALM, "create-realm"));
+        }
+
+        @Test
+        void isClientRoleProtected_shouldStillProtectRealmManagementInApplicationRealm() {
+            // realm-management exists in every realm except the admin realm, so its protection is realm-independent
+            assertTrue(resolver.isClientRoleProtected("realm-management", "manage-users"));
+        }
+
+        @Test
+        void filterUnprotectedRealmRoles_shouldKeepCustomAdminRoleInApplicationRealm() {
+            RoleRepresentation admin = new RoleRepresentation();
+            admin.setName("admin");
+            RoleRepresentation appReader = new RoleRepresentation();
+            appReader.setName("app-reader");
+
+            List<RoleRepresentation> filtered = resolver.filterUnprotectedRealmRoles(APP_REALM, List.of(admin, appReader));
+
+            assertEquals(List.of(admin, appReader), filtered);
+        }
+
+        @Test
+        void filterUnprotectedRealmRoles_shouldDropBuiltInAdminRoleInAdminRealm() {
+            RoleRepresentation admin = new RoleRepresentation();
+            admin.setName("admin");
+            RoleRepresentation appReader = new RoleRepresentation();
+            appReader.setName("app-reader");
+
+            List<RoleRepresentation> filtered = resolver.filterUnprotectedRealmRoles(ADMIN_REALM, List.of(admin, appReader));
+
+            assertEquals(List.of(appReader), filtered);
+        }
+    }
+
+    @Nested
+    class ConfiguredRealmRolesApplyToEveryRealm {
+        private final ProtectedRoleResolver resolver = resolverFor(
+                new ImportProtectedRolesProperties(ProtectedRolesMode.ADD, List.of("admin", "my_role"), Map.of())
+        );
+
+        @Test
+        void isRealmRoleProtected_shouldProtectExplicitlyConfiguredRoleInApplicationRealm() {
+            assertTrue(resolver.isRealmRoleProtected(APP_REALM, "admin"));
+            assertTrue(resolver.isRealmRoleProtected(APP_REALM, "my_role"));
         }
     }
 }

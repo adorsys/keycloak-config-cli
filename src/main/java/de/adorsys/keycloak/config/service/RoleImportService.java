@@ -23,6 +23,7 @@ package de.adorsys.keycloak.config.service;
 import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
+import de.adorsys.keycloak.config.repository.ClientRepository;
 import de.adorsys.keycloak.config.repository.RoleRepository;
 import de.adorsys.keycloak.config.service.role.ProtectedRoleResolver;
 import de.adorsys.keycloak.config.service.rolecomposites.client.ClientRoleCompositeImportService;
@@ -32,6 +33,7 @@ import de.adorsys.keycloak.config.util.CloneUtil;
 import de.adorsys.keycloak.config.util.KeycloakUtil;
 import de.adorsys.keycloak.config.util.ParallelUtil;
 import org.apache.commons.lang3.ArrayUtils;
+import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.RolesRepresentation;
 import org.slf4j.Logger;
@@ -60,6 +62,7 @@ public class RoleImportService {
     private final ClientRoleCompositeImportService clientRoleCompositeImport;
 
     private final RoleRepository roleRepository;
+    private final ClientRepository clientRepository;
     private final ImportConfigProperties importConfigProperties;
     private final StateService stateService;
     private final ProtectedRoleResolver protectedRoleResolver;
@@ -69,11 +72,13 @@ public class RoleImportService {
             RealmRoleCompositeImportService realmRoleCompositeImportService,
             ClientRoleCompositeImportService clientRoleCompositeImportService,
             RoleRepository roleRepository,
+            ClientRepository clientRepository,
             ImportConfigProperties importConfigProperties, StateService stateService,
             ProtectedRoleResolver protectedRoleResolver) {
         this.realmRoleCompositeImport = realmRoleCompositeImportService;
         this.clientRoleCompositeImport = clientRoleCompositeImportService;
         this.roleRepository = roleRepository;
+        this.clientRepository = clientRepository;
         this.importConfigProperties = importConfigProperties;
         this.stateService = stateService;
         this.protectedRoleResolver = protectedRoleResolver;
@@ -90,9 +95,11 @@ public class RoleImportService {
 
         List<RoleRepresentation> existingRealmRoles = null;
         Map<String, List<RoleRepresentation>> existingClientRoles = null;
+        boolean adminRealm = false;
 
         if (realmRoleInImport) {
             existingRealmRoles = roleRepository.getRealmRoles(realmName);
+            adminRealm = isAdminRealm(realmName);
         }
         if (clientRoleInImport) {
             existingClientRoles = roleRepository.getClientRoles(realmName);
@@ -100,7 +107,7 @@ public class RoleImportService {
 
         if (importConfigProperties.getManaged().getRole() == ImportConfigProperties.ImportManagedProperties.ImportManagedPropertiesValues.FULL) {
             if (realmRoleInImport) {
-                deleteRealmRolesMissingInImport(realmName, roles.getRealm(), existingRealmRoles);
+                deleteRealmRolesMissingInImport(realmName, adminRealm, roles.getRealm(), existingRealmRoles);
             }
             if (clientRoleInImport) {
                 deleteClientRolesMissingInImport(realmName, roles.getClient(), existingClientRoles);
@@ -109,7 +116,7 @@ public class RoleImportService {
 
 
         if (realmRoleInImport) {
-            createOrUpdateRealmRoles(realmName, roles.getRealm(), existingRealmRoles);
+            createOrUpdateRealmRoles(realmName, adminRealm, roles.getRealm(), existingRealmRoles);
         }
         if (clientRoleInImport) {
             createOrUpdateClientRoles(realmName, roles.getClient(), existingClientRoles);
@@ -117,19 +124,27 @@ public class RoleImportService {
 
 
         if (realmRoleInImport) {
-            realmRoleCompositeImport.update(realmName, protectedRoleResolver.filterUnprotectedRealmRoles(roles.getRealm()));
+            realmRoleCompositeImport.update(realmName, protectedRoleResolver.filterUnprotectedRealmRoles(adminRealm, roles.getRealm()));
         }
         if (clientRoleInImport) {
             clientRoleCompositeImport.update(realmName, protectedRoleResolver.filterUnprotectedClientRoles(roles.getClient()));
         }
     }
 
+    private boolean isAdminRealm(String realmName) {
+        ClientRepresentation ownRealmClient = clientRepository
+                .searchByClientId(realmName, realmName + KeycloakUtil.REALM_CLIENT_SUFFIX)
+                .orElse(null);
+        return KeycloakUtil.isAdminRealm(realmName, ownRealmClient);
+    }
+
     private void createOrUpdateRealmRoles(
             String realmName,
+            boolean adminRealm,
             List<RoleRepresentation> rolesToImport,
             List<RoleRepresentation> existingRealmRoles
     ) {
-        Consumer<RoleRepresentation> loop = role -> createOrUpdateRealmRole(realmName, role, existingRealmRoles);
+        Consumer<RoleRepresentation> loop = role -> createOrUpdateRealmRole(realmName, adminRealm, role, existingRealmRoles);
         if (importConfigProperties.isParallel()) {
             ParallelUtil.forEach(rolesToImport, loop);
         } else {
@@ -139,6 +154,7 @@ public class RoleImportService {
 
     private void createOrUpdateRealmRole(
             String realmName,
+            boolean adminRealm,
             RoleRepresentation roleToImport,
             List<RoleRepresentation> existingRoles
     ) {
@@ -149,7 +165,7 @@ public class RoleImportService {
                 .findFirst().orElse(null);
 
         if (existingRole != null) {
-            if (protectedRoleResolver.isRealmRoleProtected(roleName)) {
+            if (protectedRoleResolver.isRealmRoleProtected(adminRealm, roleName)) {
                 logProtectedRoleSkip("update", "updates", roleName, null, realmName);
                 return;
             }
@@ -259,6 +275,7 @@ public class RoleImportService {
 
     private void deleteRealmRolesMissingInImport(
             String realmName,
+            boolean adminRealm,
             List<RoleRepresentation> importedRoles,
             List<RoleRepresentation> existingRoles
     ) {
@@ -276,12 +293,13 @@ public class RoleImportService {
                 .collect(Collectors.toSet());
 
         for (RoleRepresentation existingRole : existingRoles) {
-            deleteRealmRoleIfNotProtected(realmName, existingRole, importedRealmRoles);
+            deleteRealmRoleIfNotProtected(realmName, adminRealm, existingRole, importedRealmRoles);
         }
     }
 
     private void deleteRealmRoleIfNotProtected(
             String realmName,
+            boolean adminRealm,
             RoleRepresentation existingRole,
             Set<String> importedRealmRoles
     ) {
@@ -289,7 +307,7 @@ public class RoleImportService {
             return;
         }
 
-        if (protectedRoleResolver.isRealmRoleProtected(existingRole.getName())) {
+        if (protectedRoleResolver.isRealmRoleProtected(adminRealm, existingRole.getName())) {
             logProtectedRoleSkip("delete", "deletion", existingRole.getName(), null, realmName);
             return;
         }
