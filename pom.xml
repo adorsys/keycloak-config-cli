@@ -118,7 +118,7 @@
         <javax.ws.rs-api.version>2.1.1</javax.ws.rs-api.version>
         <assertj.version>3.27.7</assertj.version>
         <nimbus-jose-jwt.version>10.10</nimbus-jose-jwt.version>
-        <rhino.version>1.8.1</rhino.version>
+        <rhino.version>1.9.2</rhino.version>
 
         <sonar.projectKey>keycloak-config-cli</sonar.projectKey>
         <sonar.organization>adorsys</sonar.organization>
