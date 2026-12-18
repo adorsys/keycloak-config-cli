@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "realm": "realmWithFlowUsedByManyIdentityProviders",
+  "authenticationFlows": [
+    {
+      "alias": "my-broker-login",
+      "description": "custom broker login",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "idp-review-profile",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false,
+          "authenticatorFlow": false
+        }
+      ]
+    }
+  ]
+}
