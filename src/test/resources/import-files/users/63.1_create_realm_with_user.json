@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "realm": "realmWithStaleUserId",
+  "users": [
+    {
+      "username": "carol",
+      "firstName": "Carol",
+      "lastName": "Jones",
+      "email": "carol.jones@example.org",
+      "enabled": true
+    }
+  ]
+}

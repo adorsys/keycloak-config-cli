@@ -197,7 +197,7 @@ services:
       - ./config:/config:ro
 ```
 
-In `config/realm.json`, reference the variables without quotes as shown in [Arrays from environment variables](../README.md#arrays-from-environment-variables). For a comma-separated `env_file` value instead, enable `IMPORT_VARSUBSTITUTION_SCRIPTEVALUATIONENABLED` and use the unquoted JavaScript `split(',')` expression from that example.
+In `config/realm.json`, reference the variables without quotes as shown in [Arrays from environment variables](VARIABLE_SUBSTITUTION.md#arrays-from-environment-variables). For a comma-separated `env_file` value instead, enable `IMPORT_VARSUBSTITUTION_SCRIPTEVALUATIONENABLED` and use the unquoted JavaScript `split(',')` expression from that example.
 
 ### 4. In Helm
 

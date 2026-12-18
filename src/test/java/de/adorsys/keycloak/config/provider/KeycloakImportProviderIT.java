@@ -135,6 +135,61 @@ class KeycloakImportProviderIT extends AbstractImportTest {
     }
 
     @Test
+    void shouldIncludeYamlListItemsFromFileSubstitution() throws IOException {
+        Path fragmentFile = Files.createTempFile("keycloak-config-cli-flows-fragment", ".yml");
+        Files.writeString(fragmentFile, """
+                # fragment for dev
+                  - alias: dev-only-flow
+                    providerId: basic-flow
+                    topLevel: true
+                    builtIn: false
+                    authenticationExecutions: []
+                """);
+
+        Path importFile = Files.createTempFile("keycloak-config-cli-flows-shared", ".yml");
+        Files.writeString(importFile, """
+                realm: yaml-file-fragment-1797
+                authenticationFlows:
+                  $(file:UTF-8:%s)
+                  - alias: shared-flow
+                    providerId: basic-flow
+                    topLevel: true
+                    builtIn: false
+                    authenticationExecutions: []
+                """.formatted(fragmentFile));
+
+        String location = "file:" + importFile.toAbsolutePath();
+        KeycloakImport keycloakImport = keycloakImportProvider.readFromLocations(location);
+        var realmImport = keycloakImport.getRealmImports().get(location).values().iterator().next().get(0);
+
+        assertThat(realmImport.getAuthenticationFlows(), hasSize(2));
+        assertThat(realmImport.getAuthenticationFlows().get(0).getAlias(), is("dev-only-flow"));
+        assertThat(realmImport.getAuthenticationFlows().get(1).getAlias(), is("shared-flow"));
+    }
+
+    @Test
+    void shouldKeepFileSubstitutionInBlockScalarWithCommentedHeaderAsText() throws IOException {
+        // the content looks like list items, but it is the value of a block scalar and must be kept as it is
+        String fragment = "  - first point\n  - second point\n";
+        Path fragmentFile = Files.createTempFile("keycloak-config-cli-block-scalar-fragment", ".txt");
+        Files.writeString(fragmentFile, fragment);
+
+        Path importFile = Files.createTempFile("keycloak-config-cli-block-scalar-comment", ".yml");
+        Files.writeString(importFile, """
+                realm: yaml-block-scalar-comment-1797
+                attributes:
+                  note: |- # kept as text
+                    $(file:UTF-8:%s)
+                """.formatted(fragmentFile));
+
+        String location = "file:" + importFile.toAbsolutePath();
+        RealmImport realmImport = keycloakImportProvider.readFromLocations(location)
+                .getRealmImports().get(location).values().iterator().next().get(0);
+
+        assertThat(realmImport.getAttributes().get("note"), is(fragment));
+    }
+
+    @Test
     void shouldReadLocalFile() {
         String location = "classpath:import-files/import/single/0_create_realm.json";
         KeycloakImport keycloakImport = keycloakImportProvider.readFromLocations(location);

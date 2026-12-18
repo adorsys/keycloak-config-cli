@@ -207,6 +207,13 @@ public class KeycloakImportProvider {
     private ImportResource substituteImportResource(ImportResource importResource) {
         if (!isYamlResource(importResource)) {
             importResource.setValue(substituteContent(importResource.getValue()));
+        } else if (importConfigProperties.getVarSubstitution().isEnabled()) {
+            // file substitutions that add list items must be expanded before the YAML is parsed (#1797)
+            importResource.setValue(YamlFragmentIncludes.expand(
+                    importResource.getValue(),
+                    importConfigProperties.getVarSubstitution().getPrefix(),
+                    importConfigProperties.getVarSubstitution().getSuffix(),
+                    interpolator::replace));
         }
 
         return importResource;
