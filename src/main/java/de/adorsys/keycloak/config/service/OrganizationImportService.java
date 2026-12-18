@@ -27,6 +27,7 @@ import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
+import de.adorsys.keycloak.config.repository.OrganizationInvitationRepository;
 import de.adorsys.keycloak.config.repository.OrganizationRepository;
 import de.adorsys.keycloak.config.repository.UserRepository;
 import de.adorsys.keycloak.config.util.CloneUtil;
@@ -69,6 +70,7 @@ public class OrganizationImportService {
     private static final String INVITATIONS_MIN_VERSION = "26.5";
 
     private final OrganizationRepository organizationRepository;
+    private final OrganizationInvitationRepository invitationRepository;
     private final UserRepository userRepository;
     private final ImportConfigProperties importConfigProperties;
     private final KeycloakProvider keycloakProvider;
@@ -76,12 +78,14 @@ public class OrganizationImportService {
 
     public OrganizationImportService(
             OrganizationRepository organizationRepository,
+            OrganizationInvitationRepository invitationRepository,
             UserRepository userRepository,
             ImportConfigProperties importConfigProperties,
             KeycloakProvider keycloakProvider,
             OrganizationInvitationLock invitationLock
     ) {
         this.organizationRepository = organizationRepository;
+        this.invitationRepository = invitationRepository;
         this.userRepository = userRepository;
         this.importConfigProperties = importConfigProperties;
         this.keycloakProvider = keycloakProvider;
@@ -225,7 +229,7 @@ public class OrganizationImportService {
             }
             if (supportsInvitations) {
                 invitationLock.withLock(existingOrganization.getId(), () -> {
-                    if (organizationRepository.hasInvitations(realmName, existingOrganization.getId())) {
+                    if (invitationRepository.hasInvitations(realmName, existingOrganization.getId())) {
                         logger.warn("Keeping omitted organization '{}' in realm '{}' because it has invitations",
                                 existingOrganization.getAlias(), realmName);
                     } else {

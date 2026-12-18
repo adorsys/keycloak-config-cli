@@ -29,7 +29,6 @@ import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.resource.OrganizationDomainsResource;
 import de.adorsys.keycloak.config.resource.OrganizationIdentityProviderLinkResource;
-import de.adorsys.keycloak.config.resource.OrganizationInvitationResource;
 import de.adorsys.keycloak.config.util.ResponseUtil;
 import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.admin.client.resource.OrganizationIdentityProviderResource;
@@ -129,11 +128,6 @@ public class OrganizationRepository {
             requireSuccess(response, "delete organization '%s' in realm '%s'", organization.getAlias(), realmName);
             logger.debug("Deleted organization '{}'", organization.getAlias());
         }
-    }
-
-    public boolean hasInvitations(String realmName, String organizationId) {
-        return !keycloakProvider.getCustomApiProxy(OrganizationInvitationResource.class)
-                .searchInvitations(realmName, organizationId, null, 0, 1).isEmpty();
     }
 
     public List<IdentityProviderRepresentation> getIdentityProviders(String realmName, String organizationId) {

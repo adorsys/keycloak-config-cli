@@ -27,7 +27,7 @@ import de.adorsys.keycloak.config.model.OrganizationInvitationRepresentation;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.resource.OrganizationInvitationResource;
 import org.keycloak.representations.idm.ClientRepresentation;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -36,7 +36,8 @@ import java.util.Locale;
 import jakarta.ws.rs.core.Response;
 
 @Service
-@ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "ORGANIZATION_INVITATIONS")
+@ConditionalOnExpression("'${run.operation:IMPORT}' == 'IMPORT' || "
+        + "'${run.operation:IMPORT}' == 'ORGANIZATION_INVITATIONS'")
 public class OrganizationInvitationRepository {
 
     private static final int ORGANIZATION_PAGE_SIZE = 100;
@@ -115,6 +116,10 @@ public class OrganizationInvitationRepository {
                 .filter(invitation -> normalizedEmail.equals(normalizeEmail(invitation.getEmail())))
                 .findFirst()
                 .orElse(null);
+    }
+
+    public boolean hasInvitations(String realmName, String organizationId) {
+        return !invitationResource().searchInvitations(realmName, organizationId, null, 0, 1).isEmpty();
     }
 
     public void invite(

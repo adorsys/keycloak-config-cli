@@ -26,6 +26,7 @@ import de.adorsys.keycloak.config.model.OrganizationIdentityProviderLinkRepresen
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
+import de.adorsys.keycloak.config.repository.OrganizationInvitationRepository;
 import de.adorsys.keycloak.config.repository.OrganizationRepository;
 import de.adorsys.keycloak.config.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,6 +70,7 @@ class OrganizationImportServiceTest {
     private Path lockDirectory;
 
     private OrganizationRepository organizationRepository;
+    private OrganizationInvitationRepository invitationRepository;
     private UserRepository userRepository;
     private ImportConfigProperties importConfigProperties;
     private ImportConfigProperties.ImportManagedProperties managedProperties;
@@ -79,6 +81,7 @@ class OrganizationImportServiceTest {
     @BeforeEach
     void setUp() {
         organizationRepository = mock(OrganizationRepository.class);
+        invitationRepository = mock(OrganizationInvitationRepository.class);
         userRepository = mock(UserRepository.class);
         importConfigProperties = mock(ImportConfigProperties.class);
         managedProperties = mock(ImportConfigProperties.ImportManagedProperties.class);
@@ -89,7 +92,7 @@ class OrganizationImportServiceTest {
         when(keycloakProvider.getKeycloakVersion()).thenReturn("26.8.1");
 
         service = new OrganizationImportService(
-                organizationRepository, userRepository, importConfigProperties, keycloakProvider,
+                organizationRepository, invitationRepository, userRepository, importConfigProperties, keycloakProvider,
                 new OrganizationInvitationLock(lockDirectory.toString()));
     }
 
@@ -136,7 +139,7 @@ class OrganizationImportServiceTest {
         withInvitations.setId("org-with-invitations-id");
 
         when(organizationRepository.getAll("test")).thenReturn(List.of(existing, withInvitations));
-        when(organizationRepository.hasInvitations("test", withInvitations.getId())).thenReturn(true);
+        when(invitationRepository.hasInvitations("test", withInvitations.getId())).thenReturn(true);
         when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
 
         OrganizationRepresentation created = new OrganizationRepresentation();
