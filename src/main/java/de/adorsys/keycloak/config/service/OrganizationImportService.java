@@ -27,6 +27,7 @@ import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.model.RoutedOrganizationDomainRepresentation;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
+import de.adorsys.keycloak.config.repository.OrganizationInvitationRepository;
 import de.adorsys.keycloak.config.repository.OrganizationRepository;
 import de.adorsys.keycloak.config.repository.UserRepository;
 import de.adorsys.keycloak.config.util.CloneUtil;
@@ -67,25 +68,32 @@ public class OrganizationImportService {
     private static final String AUTO_MEMBERSHIP = "autoMembership";
     private static final String MEMBERSHIP_TYPE = "membershipType";
     private static final String IDP_LINK_SETTINGS_MIN_VERSION = "26.8";
+    private static final String INVITATIONS_MIN_VERSION = "26.5";
 
     private final OrganizationRepository organizationRepository;
+    private final OrganizationInvitationRepository invitationRepository;
     private final UserRepository userRepository;
     private final ImportConfigProperties importConfigProperties;
     private final KeycloakProvider keycloakProvider;
     private final OrganizationGroupImportService organizationGroupImportService;
+    private final OrganizationInvitationLock invitationLock;
 
     public OrganizationImportService(
             OrganizationRepository organizationRepository,
+            OrganizationInvitationRepository invitationRepository,
             UserRepository userRepository,
             ImportConfigProperties importConfigProperties,
             KeycloakProvider keycloakProvider,
-            OrganizationGroupImportService organizationGroupImportService
+            OrganizationGroupImportService organizationGroupImportService,
+            OrganizationInvitationLock invitationLock
     ) {
         this.organizationRepository = organizationRepository;
+        this.invitationRepository = invitationRepository;
         this.userRepository = userRepository;
         this.importConfigProperties = importConfigProperties;
         this.keycloakProvider = keycloakProvider;
         this.organizationGroupImportService = organizationGroupImportService;
+        this.invitationLock = invitationLock;
     }
 
     public void doImport(RealmImport realmImport) {
@@ -221,12 +229,46 @@ public class OrganizationImportService {
             List<OrganizationImport> organizations,
             List<OrganizationRepresentation> existingOrganizations
     ) {
-        for (OrganizationRepresentation existingOrganization : existingOrganizations) {
-            if (!hasOrganizationWithAlias(organizations, existingOrganization.getAlias())) {
-                logger.debug("Delete organization '{}' in realm '{}'", existingOrganization.getAlias(), realmName);
-                organizationRepository.delete(realmName, existingOrganization);
-            }
+        List<OrganizationRepresentation> omittedOrganizations = existingOrganizations.stream()
+                .filter(existingOrganization -> !hasOrganizationWithAlias(organizations, existingOrganization.getAlias()))
+                .toList();
+        if (!VersionUtil.ge(keycloakProvider.getKeycloakVersion(), INVITATIONS_MIN_VERSION)) {
+            omittedOrganizations.forEach(organization -> deleteOrganization(realmName, organization));
+            return;
         }
+
+        // Keycloak deletes an organization's invitations with it, and ordinary imports never delete invitations.
+        // Check every omitted organization before deleting any, so the import fails without partial cleanup.
+        List<String> aliasesWithInvitations = omittedOrganizations.stream()
+                .filter(organization -> invitationRepository.hasInvitations(realmName, organization.getId()))
+                .map(OrganizationRepresentation::getAlias)
+                .toList();
+        if (!aliasesWithInvitations.isEmpty()) {
+            throw organizationsWithInvitationsError(realmName, aliasesWithInvitations);
+        }
+
+        for (OrganizationRepresentation omittedOrganization : omittedOrganizations) {
+            invitationLock.withLock(omittedOrganization.getId(), () -> {
+                if (invitationRepository.hasInvitations(realmName, omittedOrganization.getId())) {
+                    throw organizationsWithInvitationsError(realmName, List.of(omittedOrganization.getAlias()));
+                }
+                deleteOrganization(realmName, omittedOrganization);
+                return null;
+            });
+        }
+    }
+
+    private void deleteOrganization(String realmName, OrganizationRepresentation organization) {
+        logger.debug("Delete organization '{}' in realm '{}'", organization.getAlias(), realmName);
+        organizationRepository.delete(realmName, organization);
+    }
+
+    private static ImportProcessingException organizationsWithInvitationsError(String realmName, List<String> aliases) {
+        return new ImportProcessingException(
+                "Cannot delete organizations %s in realm '%s': they are missing from the import but have invitations,"
+                        + " which Keycloak would delete with them. Add them to the import, or delete their invitations"
+                        + " in Keycloak and run the import again",
+                aliases, realmName);
     }
 
     /**
