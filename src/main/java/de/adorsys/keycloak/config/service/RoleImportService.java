@@ -124,7 +124,15 @@ public class RoleImportService {
 
 
         if (realmRoleInImport) {
-            realmRoleCompositeImport.update(realmName, protectedRoleResolver.filterUnprotectedRealmRoles(adminRealm, roles.getRealm()));
+            List<RoleRepresentation> unprotectedRoles = protectedRoleResolver.filterUnprotectedRealmRoles(adminRealm, roles.getRealm());
+            if (importConfigProperties.isDryRun()) {
+                Set<String> existingRoleNames = existingRealmRoles.stream().map(RoleRepresentation::getName).collect(Collectors.toSet());
+                // New roles without composites have no associations to check against the server.
+                unprotectedRoles = unprotectedRoles.stream()
+                        .filter(role -> role.getComposites() != null || existingRoleNames.contains(role.getName()))
+                        .toList();
+            }
+            realmRoleCompositeImport.update(realmName, unprotectedRoles);
         }
         if (clientRoleInImport) {
             clientRoleCompositeImport.update(realmName, protectedRoleResolver.filterUnprotectedClientRoles(roles.getClient()));

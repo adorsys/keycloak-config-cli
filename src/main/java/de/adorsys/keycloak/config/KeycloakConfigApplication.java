@@ -24,14 +24,35 @@ import de.adorsys.keycloak.config.properties.RunConfigProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.bind.Binder;
+
+import java.util.Arrays;
 
 @SpringBootApplication(proxyBeanMethods = false)
 @EnableConfigurationProperties(RunConfigProperties.class)
 public class KeycloakConfigApplication {
     public static void main(String[] args) {
         // https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#boot-features-application-exit
-        Runtime.getRuntime().exit(
-                SpringApplication.exit(SpringApplication.run(KeycloakConfigApplication.class, args))
-        );
+        var application = new SpringApplication(KeycloakConfigApplication.class);
+        application.addInitializers(context -> {
+            Binder configuration = Binder.get(context.getEnvironment());
+            boolean dryRun = Boolean.TRUE.equals(configuration.bind("import.dry-run", Boolean.class).orElse(false));
+            var operation = configuration.bind("run.operation", RunConfigProperties.Operation.class)
+                    .orElse(RunConfigProperties.Operation.IMPORT);
+            if (dryRun && operation != RunConfigProperties.Operation.IMPORT) {
+                throw new IllegalArgumentException("Dry-run is only available for realm imports");
+            }
+        });
+        String[] arguments = Arrays.stream(args)
+                .map(KeycloakConfigApplication::normalizeDryRunFlag)
+                .toArray(String[]::new);
+        Runtime.getRuntime().exit(SpringApplication.exit(application.run(arguments)));
+    }
+
+    private static String normalizeDryRunFlag(String argument) {
+        return switch (argument) {
+            case "--dry-run", "--dry-run=", "--import.dry-run", "--import.dry-run=" -> "--import.dry-run=true";
+            default -> argument.startsWith("--dry-run=") ? "--import." + argument.substring(2) : argument;
+        };
     }
 }

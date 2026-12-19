@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "realm": "dry-run-new",
+  "clients": [
+    {
+      "clientId": "dry-run-new-client",
+      "enabled": true
+    }
+  ]
+}

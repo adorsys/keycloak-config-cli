@@ -27,6 +27,7 @@ import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.repository.AuthenticationFlowRepository;
 import de.adorsys.keycloak.config.repository.ClientRepository;
 import de.adorsys.keycloak.config.repository.ClientScopeRepository;
+import de.adorsys.keycloak.config.service.dryrun.DryRunPlan;
 import de.adorsys.keycloak.config.service.state.StateService;
 import de.adorsys.keycloak.config.util.ClientScopeUtil;
 import de.adorsys.keycloak.config.util.CloneUtil;
@@ -109,12 +110,16 @@ public class ClientImportService {
     }
 
     public void doImportDependencies(RealmImport realmImport) {
+        doImportDependencies(realmImport, null);
+    }
+
+    void doImportDependencies(RealmImport realmImport, DryRunPlan dryRunPlan) {
         List<ClientRepresentation> clients = realmImport.getClients();
         if (clients == null) {
             return;
         }
 
-        updateClientAuthenticationFlowBindingOverrides(realmImport, clients);
+        updateClientAuthenticationFlowBindingOverrides(realmImport, clients, dryRunPlan);
     }
 
     private void createOrUpdateClients(
@@ -447,7 +452,8 @@ public class ClientImportService {
 
     private void updateClientAuthenticationFlowBindingOverrides(
             RealmImport realmImport,
-            List<ClientRepresentation> clients
+            List<ClientRepresentation> clients,
+            DryRunPlan dryRunPlan
     ) {
         String realmName = realmImport.getRealm();
 
@@ -457,11 +463,14 @@ public class ClientImportService {
                 continue;
             }
 
+            Map<String, String> overrides = client.getAuthenticationFlowBindingOverrides();
+            if (dryRunPlan != null && (overrides == null || overrides.isEmpty())
+                    && dryRunPlan.hasClientCreation(realmName, client.getClientId())) {
+                continue;
+            }
             ClientRepresentation existingClient = getExistingClient(realmName, client);
 
-            updateAuthenticationFlowBindingOverrides(
-                    realmName, existingClient, client.getAuthenticationFlowBindingOverrides()
-            );
+            updateAuthenticationFlowBindingOverrides(realmName, existingClient, overrides);
         }
     }
 
