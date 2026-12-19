@@ -28,6 +28,7 @@ keycloak.availability-check.timeout=120s
 keycloak.availability-check.retry-delay=2s
 import.validate=true
 import.parallel=false
+import.dry-run=false
 import.files.excludes=""
 import.files.include-hidden-files=false
 import.files.code-point-limit=104857600

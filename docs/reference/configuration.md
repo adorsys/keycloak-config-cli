@@ -75,6 +75,7 @@ The defaults are bound in
 | `import.files.code-point-limit` | `104857600` | Maximum parsed document size in Unicode code points. |
 | `import.validate` | `true` | Validate imported representations. |
 | `import.parallel` | `false` | Enable parallel processing where supported. |
+| `import.dry-run` | `false` | Preview the creates, updates and deletes of a realm import without applying them. See [Dry-run plans](../guides/dry-run.md). |
 | `import.cache.enabled` | `true` | Use checksums to avoid reprocessing unchanged input. |
 | `import.cache.key` | `default` | Logical key used for checksum state. |
 
@@ -192,6 +193,7 @@ full Keycloak export into a smaller configuration, or select
 | `normalization.fallback-version` | — | Baseline version used if the export's version has no bundled baseline. |
 | `normalize.version` | build's Keycloak version | Explicit comparison version. |
 | `organization-invitations.file` | required for the invitation operation | Dedicated YAML or JSON invitation request file. |
+| `organization-lock.directory` | `keycloak-config-cli-organization-locks` under the Java temporary directory | Lock directory shared by jobs that send invitations or remove organizations. See [Organization invitations](../organizations/invitations.md#run-jobs-side-by-side). |
 
 See [Normalize an export](../guides/normalize-export.md) and Keycloak's official
 [realm export documentation](https://www.keycloak.org/server/importExport#_exporting_a_specific_realm).

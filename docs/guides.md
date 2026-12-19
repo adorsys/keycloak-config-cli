@@ -13,7 +13,8 @@ Use these paths to move from a first import to a production operating model.
 2. [Run the quick start](quick-start.md).
 3. [Authenticate to Keycloak](guides/authentication.md).
 4. [Discover and import files](guides/import-files.md).
-5. Read the [complete configuration reference](reference/configuration.md).
+5. [Preview an import with dry-run](guides/dry-run.md).
+6. Read the [complete configuration reference](reference/configuration.md).
 
 ## Build maintainable configuration
 
