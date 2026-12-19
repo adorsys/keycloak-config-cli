@@ -45,6 +45,7 @@ import static org.hamcrest.Matchers.is;
 
         "import.parallel=true",
         "import.validate=false",
+        "import.dry-run=true",
         "import.files.locations=other",
         "import.files.include-hidden-files=true",
         "import.files.excludes=exclude1,exclude2",
@@ -95,6 +96,7 @@ class ImportConfigPropertiesTest {
     void shouldPopulateConfigurationProperties() {
         assertThat(properties.isValidate(), is(false));
         assertThat(properties.isParallel(), is(true));
+        assertThat(properties.isDryRun(), is(true));
         assertThat(properties.getFiles().getLocations(), contains("other"));
         assertThat(properties.getFiles().getExcludes(), contains("exclude1", "exclude2"));
         assertThat(properties.getFiles().isIncludeHiddenFiles(), is(true));

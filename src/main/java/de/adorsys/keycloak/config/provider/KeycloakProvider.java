@@ -24,7 +24,10 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.adorsys.keycloak.config.exception.KeycloakProviderException;
+import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.properties.KeycloakConfigProperties;
+import de.adorsys.keycloak.config.service.dryrun.DryRunClientRequestFilter;
+import de.adorsys.keycloak.config.service.dryrun.DryRunPlan;
 import de.adorsys.keycloak.config.util.ResteasyUtil;
 import de.adorsys.keycloak.config.util.VersionUtil;
 import de.adorsys.keycloak.config.util.resteasy.ClientAssertionFilter;
@@ -84,6 +87,12 @@ public class KeycloakProvider implements AutoCloseable {
     private String version;
     private Boolean fgapV2Active;
 
+    @Autowired(required = false)
+    private ImportConfigProperties importProperties;
+
+    @Autowired(required = false)
+    private DryRunPlan dryRunPlan;
+
     @Autowired
     private KeycloakProvider(KeycloakConfigProperties properties) {
         this.properties = properties;
@@ -99,6 +108,10 @@ public class KeycloakProvider implements AutoCloseable {
         if (keycloak == null || resteasyClient == null || keycloak.isClosed() || resteasyClient.isClosed()) {
             resteasyClient = resteasyClientSupplier.get();
             resteasyClient.register(JacksonProvider.class);
+            if (importProperties != null && importProperties.isDryRun()) {
+                resteasyClient.register(new DryRunClientRequestFilter(
+                        properties.getUrl(), properties.getLoginRealm(), dryRunPlan), Priorities.AUTHENTICATION - 100);
+            }
             if (properties.hasClientAssertionFile()) {
                 // Runs after the admin client's BasicAuthFilter (Priorities.USER), so it can remove its header
                 resteasyClient.register(new ClientAssertionFilter(

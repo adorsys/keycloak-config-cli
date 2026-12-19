@@ -21,11 +21,13 @@
 package de.adorsys.keycloak.config.service;
 
 import de.adorsys.keycloak.config.exception.ImportProcessingException;
+import de.adorsys.keycloak.config.exception.KeycloakRepositoryException;
 import de.adorsys.keycloak.config.model.RealmImport;
 import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.repository.RealmRepository;
 import de.adorsys.keycloak.config.service.checksum.ChecksumService;
+import de.adorsys.keycloak.config.service.dryrun.DryRunPlan;
 import de.adorsys.keycloak.config.service.state.StateService;
 import de.adorsys.keycloak.config.util.CloneUtil;
 import org.keycloak.representations.idm.RealmRepresentation;
@@ -41,6 +43,8 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
+
+import jakarta.ws.rs.NotFoundException;
 
 @Service
 @ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "IMPORT", matchIfMissing = true)
@@ -105,6 +109,7 @@ public class RealmImportService {
 
     private final ChecksumService checksumService;
     private final StateService stateService;
+    private final DryRunPlan dryRunPlan;
 
     @Autowired
     public RealmImportService(
@@ -132,7 +137,8 @@ public class RealmImportService {
             WorkflowImportService workflowImportService,
             OtpPolicyImportService otpPolicyImportService,
             ChecksumService checksumService,
-            StateService stateService) {
+            StateService stateService,
+            DryRunPlan dryRunPlan) {
         this.importProperties = importProperties;
         this.keycloakProvider = keycloakProvider;
         this.realmRepository = realmRepository;
@@ -158,10 +164,18 @@ public class RealmImportService {
         this.otpPolicyImportService = otpPolicyImportService;
         this.checksumService = checksumService;
         this.stateService = stateService;
+        this.dryRunPlan = dryRunPlan;
     }
 
     public void doImport(RealmImport realmImport) {
-        boolean realmExists = realmRepository.exists(realmImport.getRealm());
+        String realmName = realmImport.getRealm();
+        boolean realmExists = realmRepository.exists(realmName);
+        if (importProperties.isDryRun() && dryRunPlan.hasChangesInRealm(realmName)) {
+            dryRunPlan.markRepeatedRealm(realmName);
+            if (!realmExists) {
+                return;
+            }
+        }
 
         if (realmExists) {
             updateRealmIfNecessary(realmImport);
@@ -171,7 +185,7 @@ public class RealmImportService {
     }
 
     private void updateRealmIfNecessary(RealmImport realmImport) {
-        if (!importProperties.getCache().isEnabled() || checksumService.hasToBeUpdated(realmImport)) {
+        if (importProperties.isDryRun() || !importProperties.getCache().isEnabled() || checksumService.hasToBeUpdated(realmImport)) {
             setEventsEnabledWorkaround(realmImport);
             updateRealm(realmImport);
         } else {
@@ -198,6 +212,9 @@ public class RealmImportService {
         RealmRepresentation realm = CloneUtil.deepClone(realmImport, RealmRepresentation.class,
                 ignoredPropertiesForRealmImport);
         realmRepository.create(realm);
+        if (importProperties.isDryRun()) {
+            return;
+        }
 
         // refresh the access token to update the scopes. See:
         // https://github.com/adorsys/keycloak-config-cli/issues/339
@@ -222,7 +239,9 @@ public class RealmImportService {
         otpPolicyImportService.updateOtpPolicy(realmImport.getRealm(), realm);
         stateService.loadState(realm);
 
-        realmRepository.update(realm);
+        if (!importProperties.isDryRun() || !CloneUtil.deepEquals(existingRealm, CloneUtil.patch(existingRealm, realm))) {
+            realmRepository.update(realm);
+        }
 
         configureRealm(realmImport, realm);
     }
@@ -237,33 +256,64 @@ public class RealmImportService {
     }
 
     private void configureRealm(RealmImport realmImport, RealmRepresentation existingRealm) {
-        importOtpPolicy(realmImport);
-        clientScopeImportService.doImport(realmImport);
-        clientScopeImportService.updateDefaultClientScopes(realmImport, existingRealm);
-        clientPoliciesImportService.doImport(realmImport);
-        clientImportService.doImport(realmImport);
-        roleImportService.doImport(realmImport);
-        groupImportService.importGroups(realmImport);
-        defaultGroupsImportService.doImport(realmImport);
-        componentImportService.doImport(realmImport);
-        userProfileImportService.doImport(realmImport);
-        userImportService.doImport(realmImport);
-        requiredActionsImportService.doImport(realmImport);
-        authenticationFlowsImportService.doImport(realmImport);
-        authenticatorConfigImportService.doImport(realmImport);
-        clientImportService.doImportDependencies(realmImport);
-        clientScopeImportService.updateDefaultClientScopes(realmImport, existingRealm);
-        identityProviderImportService.doImport(realmImport);
-        invokeOrganizationImportIfAvailable(realmImport);
-        clientAuthorizationImportService.doImport(realmImport);
-        scopeMappingImportService.doImport(realmImport);
-        clientScopeMappingImportService.doImport(realmImport);
-        clientScopeImportService.doRemoveOrphan(realmImport);
-        messageBundleImportService.doImport(realmImport);
-        workflowImportService.doImport(realmImport);
+        String realmName = realmImport.getRealm();
+        runImportStage(realmName, "otp-policy", () -> importOtpPolicy(realmImport));
+        runImportStage(realmName, "client-scopes", () -> clientScopeImportService.doImport(realmImport));
+        runImportStage(realmName, "default-client-scopes", () -> clientScopeImportService.updateDefaultClientScopes(realmImport, existingRealm));
+        runImportStage(realmName, "client-policies", () -> clientPoliciesImportService.doImport(realmImport));
+        runImportStage(realmName, "clients", () -> clientImportService.doImport(realmImport));
+        runImportStage(realmName, "roles", () -> roleImportService.doImport(realmImport));
+        runImportStage(realmName, "groups", () -> groupImportService.importGroups(realmImport));
+        runImportStage(realmName, "default-groups", () -> defaultGroupsImportService.doImport(realmImport));
+        runImportStage(realmName, "components", () -> componentImportService.doImport(realmImport));
+        runImportStage(realmName, "user-profile", () -> userProfileImportService.doImport(realmImport));
+        runImportStage(realmName, "users", () -> userImportService.doImport(realmImport));
+        runImportStage(realmName, "required-actions", () -> requiredActionsImportService.doImport(realmImport));
+        runImportStage(realmName, "authentication-flows", () -> authenticationFlowsImportService.doImport(realmImport));
+        runImportStage(realmName, "authenticator-configs", () -> authenticatorConfigImportService.doImport(realmImport));
+        runImportStage(realmName, "client-dependencies", () ->
+                clientImportService.doImportDependencies(realmImport, importProperties.isDryRun() ? dryRunPlan : null));
+        runImportStage(realmName, "default-client-scopes", () -> clientScopeImportService.updateDefaultClientScopes(realmImport, existingRealm));
+        runImportStage(realmName, "identity-providers", () -> identityProviderImportService.doImport(realmImport));
+        runImportStage(realmName, "organizations", () -> invokeOrganizationImportIfAvailable(realmImport));
+        runImportStage(realmName, "client-authorization", () -> clientAuthorizationImportService.doImport(realmImport));
+        runImportStage(realmName, "scope-mappings", () -> scopeMappingImportService.doImport(realmImport));
+        runImportStage(realmName, "client-scope-mappings", () -> clientScopeMappingImportService.doImport(realmImport));
+        runImportStage(realmName, "client-scope-orphans", () -> clientScopeImportService.doRemoveOrphan(realmImport));
+        runImportStage(realmName, "message-bundles", () -> messageBundleImportService.doImport(realmImport));
+        runImportStage(realmName, "workflows", () -> workflowImportService.doImport(realmImport));
+
+        if (importProperties.isDryRun()) {
+            logger.debug("Dry-run: skipping state and checksum updates for realm '{}'", realmImport.getRealm());
+            return;
+        }
 
         stateService.doImport(realmImport);
         checksumService.doImport(realmImport);
+    }
+
+    private void runImportStage(String realm, String stageName, Runnable stage) {
+        try {
+            stage.run();
+        } catch (RuntimeException error) {
+            if (!importProperties.isDryRun() || !dryRunPlan.hasCreationInRealm(realm) || !isMissingResource(error)) {
+                throw error;
+            }
+            dryRunPlan.markIncomplete(realm, stageName);
+        }
+    }
+
+    private static boolean isMissingResource(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof NotFoundException) {
+                return true;
+            }
+            if ((cause instanceof KeycloakRepositoryException || cause instanceof ImportProcessingException)
+                    && cause.getMessage() != null && cause.getMessage().startsWith("Cannot find ")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void invokeOrganizationImportIfAvailable(RealmImport realmImport) {

@@ -26,6 +26,7 @@ import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.properties.KeycloakConfigProperties;
 import de.adorsys.keycloak.config.provider.KeycloakImportProvider;
 import de.adorsys.keycloak.config.service.RealmImportService;
+import de.adorsys.keycloak.config.service.dryrun.DryRunPlan;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +57,7 @@ public class KeycloakConfigRunner implements CommandLineRunner, ExitCodeGenerato
     private final KeycloakImportProvider keycloakImportProvider;
     private final RealmImportService realmImportService;
     private final ImportConfigProperties importConfigProperties;
+    private final DryRunPlan dryRunPlan;
 
     private int exitCode = 0;
 
@@ -63,10 +65,12 @@ public class KeycloakConfigRunner implements CommandLineRunner, ExitCodeGenerato
     public KeycloakConfigRunner(
             KeycloakImportProvider keycloakImportProvider,
             RealmImportService realmImportService,
-            ImportConfigProperties importConfigProperties) {
+            ImportConfigProperties importConfigProperties,
+            DryRunPlan dryRunPlan) {
         this.keycloakImportProvider = keycloakImportProvider;
         this.realmImportService = realmImportService;
         this.importConfigProperties = importConfigProperties;
+        this.dryRunPlan = dryRunPlan;
     }
 
     @Override
@@ -77,6 +81,11 @@ public class KeycloakConfigRunner implements CommandLineRunner, ExitCodeGenerato
     @Override
     public void run(String... args) {
         try {
+            if (importConfigProperties.isDryRun()) {
+                dryRunPlan.clear();
+                logger.info("Dry-run mode is enabled: no changes will be applied to Keycloak.");
+            }
+
             Collection<String> importLocations = importConfigProperties.getFiles().getLocations();
             KeycloakImport keycloakImport = keycloakImportProvider.readFromLocations(importLocations);
 
@@ -90,7 +99,12 @@ public class KeycloakConfigRunner implements CommandLineRunner, ExitCodeGenerato
                     }
                 }
             }
+
+            if (importConfigProperties.isDryRun() && dryRunPlan.isIncomplete()) {
+                exitCode = 2;
+            }
         } catch (NullPointerException e) {
+            exitCode = 1;
             throw e;
         } catch (Exception e) {
             logger.error("Error during Keycloak import: {}", e.getMessage(), e);
@@ -109,6 +123,9 @@ public class KeycloakConfigRunner implements CommandLineRunner, ExitCodeGenerato
                 throw e;
             }
         } finally {
+            if (importConfigProperties.isDryRun()) {
+                dryRunPlan.logSummary(exitCode == 1);
+            }
             long totalTime = System.currentTimeMillis() - START_TIME;
             String formattedTime = new SimpleDateFormat("mm:ss.SSS").format(new Date(totalTime));
             logger.info("keycloak-config-cli ran in {}.", formattedTime);

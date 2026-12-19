@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "realm": "dry-run",
+  "loginTheme": "keycloak",
+  "clients": [
+    {
+      "clientId": "dry-run-client",
+      "enabled": true
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "dry-run-role",
+        "description": "realm role that must not be created in dry-run mode"
+      }
+    ]
+  }
+}
