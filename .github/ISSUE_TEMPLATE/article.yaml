@@ -1,8 +1,8 @@
 name: Article proposal
 description: Propose or update an evidence-backed keycloak-config-cli article
-title: "docs: article — "
+title: "docs(article): "
 labels:
-  - documentation
+  - docs
 body:
   - type: markdown
     attributes:
@@ -33,7 +33,7 @@ body:
     id: keycloak-version
     attributes:
       label: Keycloak version
-      placeholder: 26.8.1
+      placeholder: 26.8.3
     validations:
       required: true
   - type: textarea
