@@ -2261,6 +2261,8 @@
       
         
       
+        
+      
     
     
     
@@ -2354,6 +2356,34 @@
     
   
     Import Files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/dry-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dry-Run Plans
   
 
     
@@ -5984,6 +6014,11 @@ production and configure trust explicitly rather than disabling verification.</p
 <td>Enable parallel processing where supported.</td>
 </tr>
 <tr>
+<td><code>import.dry-run</code></td>
+<td><code>false</code></td>
+<td>Preview the creates, updates and deletes of a realm import without applying them. See <a href="../../guides/dry-run/">Dry-run plans</a>.</td>
+</tr>
+<tr>
 <td><code>import.cache.enabled</code></td>
 <td><code>true</code></td>
 <td>Use checksums to avoid reprocessing unchanged input.</td>
@@ -6330,6 +6365,11 @@ full Keycloak export into a smaller configuration, or select
 <td><code>organization-invitations.file</code></td>
 <td>required for the invitation operation</td>
 <td>Dedicated YAML or JSON invitation request file.</td>
+</tr>
+<tr>
+<td><code>organization-lock.directory</code></td>
+<td><code>keycloak-config-cli-organization-locks</code> under the Java temporary directory</td>
+<td>Lock directory shared by jobs that send invitations or remove organizations. See <a href="../../organizations/invitations/#run-jobs-side-by-side">Organization invitations</a>.</td>
 </tr>
 </tbody>
 </table>
