@@ -105,6 +105,27 @@ deployment platform rather than committing literal values.
 - An invitation absent from the input is never deleted.
 - The operation does not claim ownership of invitations created elsewhere.
 
+Keycloak deletes an organization's invitations together with the organization.
+So with `import.managed.organization=full`, a realm import fails without
+deleting anything when an omitted organization has pending or expired
+invitations, and the error names those organizations. Add them to the import, or
+delete their invitations in Keycloak first. Omitted organizations without
+invitations are still removed.
+
+## Run jobs side by side
+
+Keycloak sends the invitation email before it rejects a duplicate, so two jobs
+inviting the same address at the same time can send two emails. CLI processes
+that share a lock directory take turns per organization, both for invitation
+batches and for full-managed organization cleanup.
+
+The default directory is `keycloak-config-cli-organization-locks` under the Java
+temporary directory. The CLI creates it readable only by its own user and
+refuses it if another user owns it. For separate containers or hosts, set
+`ORGANIZATION_LOCK_DIRECTORY` to the same mounted directory on a filesystem that
+supports cross-process file locks, or run the jobs one after another. Direct
+Keycloak actions and other invitation tools don't take this lock.
+
 This is deliberately not ordinary desired-state reconciliation. Keycloak's
 documented resend and delete actions have email and irreversible lifecycle
 effects, while the kccli operation supports only safe `skip` policies. See the

@@ -156,6 +156,7 @@ nav:
       - Task Guides:
           - Authentication: guides/authentication.md
           - Import Files: guides/import-files.md
+          - Dry-Run Plans: guides/dry-run.md
           - Multiple Environments: guides/multi-environment.md
           - Normalize an Export: guides/normalize-export.md
           - Operations: guides/operations.md
