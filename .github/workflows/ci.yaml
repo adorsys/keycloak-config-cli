@@ -189,10 +189,23 @@ jobs:
           labels: ${{ steps.docker_meta.outputs.labels }}
           tags: ${{ steps.docker_meta.outputs.tags }}
 
-      - name: Create Checksum
+      - name: Prepare JARs and report sizes
+        env:
+          KEYCLOAK_VERSION: ${{ matrix.env.KEYCLOAK_VERSION }}
         run: |
-          cp target/keycloak-config-cli.jar keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}.jar
-          sha256sum keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}.jar > keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}.jar.sha256
+          for suffix in "" "-slim"; do
+            jar="keycloak-config-cli-${KEYCLOAK_VERSION}${suffix}.jar"
+            cp "target/keycloak-config-cli${suffix}.jar" "$jar"
+            sha256sum "$jar" > "$jar.sha256"
+            bytes=$(stat -c %s "$jar")
+            printf '%s — %s bytes\n' "$jar" "$bytes" >> "$GITHUB_STEP_SUMMARY"
+            # Allow headroom above the current sizes of about 97 and 30 MiB.
+            limit=105
+            if [[ "$suffix" == "-slim" ]]; then limit=40; fi
+            if (( bytes > limit * 1024 * 1024 )); then
+              echo "::warning::$jar exceeds $limit MiB. Check BOOT-INF/lib for new dependencies."
+            fi
+          done
 
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -201,6 +214,8 @@ jobs:
           path: |
             keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}.jar
             keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}.jar.sha256
+            keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}-slim.jar
+            keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}-slim.jar.sha256
 
   build-pom-version:
     runs-on: ubuntu-latest
