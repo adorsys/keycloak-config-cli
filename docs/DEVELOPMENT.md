@@ -37,6 +37,31 @@ is required.
 mvnw.cmd verify
 ```
 
+### Checking the integration test reports
+
+After a full `./mvnw clean verify`, check the Failsafe XML for the same Keycloak
+version. The default build targets 26.8.3. For 25.0.1, use the matching server,
+admin client and `pre-keycloak26` profile from [CI](../.github/workflows/ci.yaml).
+
+```sh
+python3 .github/scripts/check_failsafe.py 26.8.3
+python3 -m unittest discover -s .github/scripts
+```
+
+The checker reads `target/failsafe-reports/TEST-*.xml`. To inspect a saved run,
+pass the reports directory as the second argument. A focused run may be missing
+required scenarios. The checker lists test names, outcomes and retries without
+printing the XML properties or captured server output.
+
+The two matrix rows marked `CHECK_FAILSAFE` run this check even if Maven fails.
+Review the named scenarios in [the policy](../.github/scripts/check_failsafe.py)
+when changing either row. A version-specific JUnit skip must appear in the
+reports. A class excluded by the Maven profile is listed as not applicable.
+A missing required test, unexpected skip, stale exception, test failure or
+invalid report fails the check. For temporary exceptions, include the tracking
+issue and when to remove the exception. Test the change with the sample reports
+and a real run before changing the policy.
+
 ## Run this project
 
 Start a local keycloak on port 8080:
