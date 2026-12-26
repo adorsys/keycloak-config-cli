@@ -15,7 +15,10 @@ VIRTUAL_PAGE_DESCRIPTIONS = {
 
 def on_page_context(context, page, config, nav):
     """Add page-specific descriptions to generated archive and taxonomy pages."""
-    description = VIRTUAL_PAGE_DESCRIPTIONS.get(page.url)
+    # Paginated author and archive pages share their first page's description.
+    url, separator, number = page.url.rstrip("/").rpartition("/page/")
+    key = f"{url}/" if separator and number.isdecimal() else page.url
+    description = VIRTUAL_PAGE_DESCRIPTIONS.get(key)
     if description:
         page.meta["description"] = description
     return context
