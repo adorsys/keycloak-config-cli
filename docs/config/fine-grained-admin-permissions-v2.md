@@ -212,7 +212,7 @@ If the import assigns `realm-management` roles to users or service accounts in
 such a realm, log in as a server admin or with an account that has `realm-admin`
 in that realm. Keycloak describes the rule under "Roles and Permission
 relationship" in the
-[Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/#_fine_grained_permissions).
+[Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/#fine_grained_permissions).
 
 ### Missing resource or policy reference
 
@@ -256,7 +256,7 @@ operations.
 
 ## Official Keycloak documentation
 
-- [Delegating realm administration using permissions](https://www.keycloak.org/docs/latest/server_admin/#_fine_grained_permissions)
+- [Delegating realm administration using permissions](https://www.keycloak.org/docs/latest/server_admin/#fine_grained_permissions)
 - [Keycloak upgrading guide](https://www.keycloak.org/docs/latest/upgrading/)
 - [Keycloak release notes](https://www.keycloak.org/docs/latest/release_notes/)
 

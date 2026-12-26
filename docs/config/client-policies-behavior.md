@@ -266,4 +266,4 @@ If you were forced to use single-file configurations due to this issue:
 
 ## Additional Resources
 
-- [Keycloak Client Policies Documentation](https://www.keycloak.org/docs/latest/server_admin/#_client_policies)
+- [Keycloak Client Policies Documentation](https://www.keycloak.org/docs/latest/server_admin/#client_policies)

@@ -27,7 +27,7 @@ can imply protection that the active conditions never enforce.
 
 Keycloak documents profiles, executors, policies, conditions, and the events
 that trigger them in
-[Client Policies](https://www.keycloak.org/docs/latest/server_admin/#_client_policies).
+[Client Policies](https://www.keycloak.org/docs/latest/server_admin/#client_policies).
 Executor and condition availability can change by Keycloak version, so verify
 the official section for the target server rather than copying an old export.
 
@@ -102,7 +102,7 @@ application owners have verified compatibility.
 
 ## Evidence
 
-- [Keycloak client policies](https://www.keycloak.org/docs/latest/server_admin/#_client_policies)
+- [Keycloak client policies](https://www.keycloak.org/docs/latest/server_admin/#client_policies)
 - [Keycloak Admin REST API: Realms Admin](https://www.keycloak.org/docs-api/latest/rest-api/index.html#_realms_admin)
 - [kccli v6.6.0 client-policy fixture, exact lines](https://github.com/adorsys/keycloak-config-cli/blob/v6.6.0/src/test/resources/import-files/client-policies/01_create_realm_with_client_policies.json#L1-L44)
 - [Project client-policy behavior guide](../../config/client-policies-behavior.md)
@@ -115,4 +115,4 @@ application owners have verified compatibility.
 - [Upgrade compatibility](2027-02-18-compatibility-testing-before-keycloak-upgrade.md)
 
 [Review client-policy behavior](../../config/client-policies-behavior.md){ .md-button .md-button--primary data-analytics-event="article_cta" data-analytics-label="client_policies_guide" }
-[Open Keycloak client-policy docs](https://www.keycloak.org/docs/latest/server_admin/#_client_policies){ .md-button data-analytics-event="source_open" data-analytics-label="client_policies_keycloak" }
+[Open Keycloak client-policy docs](https://www.keycloak.org/docs/latest/server_admin/#client_policies){ .md-button data-analytics-event="source_open" data-analytics-label="client_policies_keycloak" }
