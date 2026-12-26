@@ -46,6 +46,7 @@ jobs:
             KEYCLOAK_CLIENT_VERSION: 24.0.5
             MAJOR_ALIAS: true
           - KEYCLOAK_VERSION: 25.0.1
+            CHECK_FAILSAFE: true
             KEYCLOAK_CLIENT_VERSION: 25.0.1
             MAJOR_ALIAS: true
           - KEYCLOAK_VERSION: 26.0.5
@@ -59,6 +60,7 @@ jobs:
           - KEYCLOAK_VERSION: 26.7.4
             KEYCLOAK_CLIENT_VERSION: 26.0.13
           - KEYCLOAK_VERSION: 26.8.3
+            CHECK_FAILSAFE: true
             KEYCLOAK_CLIENT_VERSION: 26.0.13
             MAJOR_ALIAS: true
     steps:
@@ -111,6 +113,10 @@ jobs:
 
       - name: Build & Test
         run: ./mvnw ${MAVEN_CLI_OPTS} -Dkeycloak.version=${{ matrix.env.KEYCLOAK_VERSION }} -Dkeycloak.client.version=${{ matrix.env.KEYCLOAK_CLIENT_VERSION }} ${ADJUSTED_RESTEASY_VERSION} clean verify -Pcoverage ${COMPATIBILITY_PROFILE}
+
+      - name: Check required integration tests and skips
+        if: ${{ !cancelled() && matrix.env.CHECK_FAILSAFE }}
+        run: python3 .github/scripts/check_failsafe.py "${{ matrix.env.KEYCLOAK_VERSION }}"
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7.1.1
@@ -232,6 +238,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
+
+      - name: Test the Failsafe report checker
+        run: python3 -m unittest discover -s .github/scripts
 
       - name: Lint .github/workflows/*.yaml files
         uses: ibiqlik/action-yamllint@v3.1.1
