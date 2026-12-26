@@ -19,7 +19,9 @@ Include the environment lookup and the script evaluation failure.
 In [#1901](https://github.com/adorsys/keycloak-config-cli/discussions/1901),
 ask people who run the JAR directly whether they need JavaScript expressions
 or only environment variables. Link to the packaging PR and the measured
-builds in the [guide](https://adorsys.github.io/keycloak-config-cli/blog/choosing-a-cli-jar/?utm_source=github&utm_medium=discussion&utm_campaign=choosing_a_cli_jar).
+builds in the [guide](../../blog/posts/2026-12-26-choosing-a-cli-jar.md).
+Append `?utm_source=github&utm_medium=discussion&utm_campaign=choosing_a_cli_jar`
+to the canonical URL when posting.
 
 ## LinkedIn
 
@@ -29,13 +31,17 @@ targeting Keycloak 26.8.3. Keeping those test dependencies out saved 20.81 MiB.
 A second build without GraalJS still resolved environment variables. Here is
 how we checked the archives and verified the imported realms.
 
-https://adorsys.github.io/keycloak-config-cli/blog/choosing-a-cli-jar/?utm_source=linkedin&utm_medium=social&utm_campaign=choosing_a_cli_jar
+Append `?utm_source=linkedin&utm_medium=social&utm_campaign=choosing_a_cli_jar`
+to the canonical URL when posting.
 
 ## Slack
 
 If you run keycloak-config-cli as a JAR, would you use a smaller build without
-JavaScript? The [walkthrough](https://adorsys.github.io/keycloak-config-cli/blog/choosing-a-cli-jar/?utm_source=slack&utm_medium=community&utm_campaign=choosing_a_cli_jar)
+JavaScript? The [walkthrough](../../blog/posts/2026-12-26-choosing-a-cli-jar.md)
 shows which substitutions still work and how to test them on a disposable realm.
+
+Append `?utm_source=slack&utm_medium=community&utm_campaign=choosing_a_cli_jar`
+to the canonical URL when posting.
 
 ## Contributor notes
 
