@@ -24,7 +24,7 @@ and its primary evidence. It targets keycloak-config-cli source commit
 | Supported realm resources | [Supported features](../config/supported-features.md) | [`FEATURES.md`](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/docs/FEATURES.md) | Covered |
 | Keycloak compatibility and known limitations | [Compatibility](../compatibility/overview.md), [Limitations](../compatibility/limitations.md) | [CI matrix](https://github.com/adorsys/keycloak-config-cli/blob/16ac25d601bea7da6710d068db19f0b8dd8b25cb/.github/workflows/ci.yaml) | Covered |
 | Organizations and version-specific resources | [Organizations](../organizations/overview.md) | Keycloak [Organizations](https://www.keycloak.org/docs/latest/server_admin/#_managing_organizations) | Covered, version-sensitive |
-| Fine-grained admin permissions and authorization | [FGAP v2](../config/fine-grained-admin-permissions-v2.md), [Authorization import](../config/authorization-config-import.md) | Keycloak [Fine-grained admin permissions](https://www.keycloak.org/docs/latest/server_admin/#_fine_grained_permissions) | Covered, version-sensitive |
+| Fine-grained admin permissions and authorization | [FGAP v2](../config/fine-grained-admin-permissions-v2.md), [Authorization import](../config/authorization-config-import.md) | Keycloak [Fine-grained admin permissions](https://www.keycloak.org/docs/latest/server_admin/#fine_grained_permissions) | Covered, version-sensitive |
 
 ## Accuracy rules
 
