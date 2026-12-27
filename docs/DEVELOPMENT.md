@@ -56,11 +56,16 @@ printing the XML properties or captured server output.
 The two matrix rows marked `CHECK_FAILSAFE` run this check even if Maven fails.
 Review the named scenarios in [the policy](../.github/scripts/check_failsafe.py)
 when changing either row. A version-specific JUnit skip must appear in the
-reports. A class excluded by the Maven profile is listed as not applicable.
+reports. The passkey and organization tests are required on 26.8.3. On 25.0.1
+the `pre-keycloak26` profile excludes both classes at compile time, so the
+checker lists their tests as not applicable.
+
 A missing required test, unexpected skip, stale exception, test failure or
-invalid report fails the check. For temporary exceptions, include the tracking
-issue and when to remove the exception. Test the change with the sample reports
-and a real run before changing the policy.
+invalid report fails the check. An empty suite fails even when other reports
+contain tests, unless Failsafe recorded tests in a nested class of that suite.
+For temporary exceptions, include the tracking issue and when to remove the
+exception. Test the change with the sample reports and a real run before
+changing the policy.
 
 ## Run this project
 
