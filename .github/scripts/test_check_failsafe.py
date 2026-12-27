@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from check_failsafe import CURRENT, LEGACY, check, policy
+from check_failsafe import CURRENT, LEGACY, SERVICE, check, policy
 
 
 # Keep reports synthetic. Real Failsafe XML includes properties, logs and credentials.
@@ -17,10 +17,12 @@ LEGACY_CASE = "ExampleIT#legacy"
 
 
 class FailsafeTest(unittest.TestCase):
-    def run_check(self, xml, *expected, failed=True):
+    def run_check(self, xml, *expected, failed=True, extra_reports=None):
         with TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()) as output:
             if xml is not None:
                 Path(root, "TEST-ExampleIT.xml").write_text(xml)
+            for filename, report in (extra_reports or {}).items():
+                Path(root, filename).write_text(report)
             result = check(Path(root), CURRENT, {CREATE}, {LEGACY_CASE: "legacy only"}, {"OldIT#old": "excluded"})
         self.assertEqual(failed, result, output.getvalue())
         for text in expected:
@@ -59,10 +61,38 @@ class FailsafeTest(unittest.TestCase):
             with self.subTest(xml=xml):
                 self.run_check(xml, "invalid-report")
 
+    def test_empty_suite_alongside_valid_report(self):
+        self.run_check(SAMPLE, "invalid-report TEST-Example.xml", extra_reports={
+            "TEST-Example.xml": '<testsuite name="Example" tests="0"/>',
+        })
+
+    def test_empty_parent_needs_a_matching_nested_test(self):
+        reports = {
+            "TEST-OuterIT.xml": '<testsuite name="OuterIT" tests="0"/>',
+            "TEST-OuterIT$Inner.xml": """<testsuite name="OuterIT$Inner" tests="1">
+                <testcase classname="OuterIT$Inner" name="nested"/>
+            </testsuite>""",
+        }
+        self.run_check(SAMPLE, "pass OuterIT$Inner#nested", failed=False, extra_reports=reports)
+        reports["TEST-OuterIT$Inner.xml"] = '<testsuite name="OuterIT$Inner" tests="0"/>'
+        self.run_check(SAMPLE, "invalid-report TEST-OuterIT.xml", "invalid-report TEST-OuterIT$Inner.xml",
+                       extra_reports=reports)
+
+    def test_missing_organization_report(self):
+        required, _, _ = policy(CURRENT)
+        organizations = {name for name in required if name.startswith(f"{SERVICE}ImportOrganizationsIT#")}
+        with TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()) as output:
+            Path(root, "TEST-ExampleIT.xml").write_text(SAMPLE)
+            failed = check(Path(root), CURRENT, organizations, {LEGACY_CASE: "legacy only"}, {})
+        self.assertTrue(failed)
+        self.assertIn("missing=7", output.getvalue())
+        self.assertIn(f"missing {SERVICE}ImportOrganizationsIT#shouldImportOrganizations", output.getvalue())
+
     def test_compile_time_exclusion_is_version_specific(self):
         current, _, _ = policy(CURRENT)
         legacy, _, excluded = policy(LEGACY)
-        self.assertTrue(excluded)
+        self.assertEqual(7, sum(name.startswith(f"{SERVICE}ImportOrganizationsIT#") for name in excluded))
+        self.assertEqual(3, sum(name.startswith(f"{SERVICE}ImportRealmWithPasskeyPropertiesIT#") for name in excluded))
         self.assertTrue(excluded.keys() <= current)
         self.assertTrue(legacy.isdisjoint(excluded))
         with self.assertRaises(ValueError):
