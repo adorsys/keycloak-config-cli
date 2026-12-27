@@ -35,6 +35,15 @@ def policy(version):
         shouldImportRealmWithPasskeysDisabled
         shouldPreservePasskeySettingsWhenUpdatingRealm
     """)
+    organizations = scenarios("ImportOrganizationsIT", """
+        shouldImportOrganizations
+        shouldImportManyOrganizationsWithPagination
+        shouldImportAndKeepOrganizationDomainRouting
+        shouldImportIndependentLinkSettingsForSharedIdentityProviderIdempotently
+        shouldManageOrganizationMembersBeyondFirstPage
+        shouldFailImportWhenKeycloakRefusesAnOrganizationChange
+        shouldImportOrganizationGroups
+    """)
 
     for suite in ("DefaultChecksumKeyIT", "PerResourceChecksumKeyIT", "FailWhenChecksumChangedIT"):
         methods = ("hasToBeUpdated_with_multiple_files_fails" if suite == "FailWhenChecksumChangedIT"
@@ -46,7 +55,7 @@ def policy(version):
             expect_skip("#1909 cross-realm fixture, review when the guard is removed or 26.8.3 changes", cases)
 
     if version == CURRENT:
-        required.update(passkeys)
+        required.update(passkeys, organizations)
         old_authz = scenarios("ImportClientsIT", """
             shouldAddAuthzPoliciesForRealmManagement
             shouldUpdateAuthzPoliciesForRealmManagement
@@ -63,6 +72,7 @@ def policy(version):
                     old_authz | scenarios("ImportExportedRealmIT", "shouldImportExportedRealm"))
     elif version == LEGACY:
         excluded.update(dict.fromkeys(passkeys, "Pre-26 profile excludes passkey settings introduced in 26.7"))
+        excluded.update(dict.fromkeys(organizations, "pre-keycloak26 excludes ImportOrganizationsIT at compile time"))
         expect_skip("keycloak/keycloak#40689, review when moving off 25.0.1",
                     scenarios("ImportParallelImportIT", "shouldUpdateRealm"))
         expect_skip("Profile default values require 26.4", scenarios("ImportUserProfileIT", "shouldCreateRealmWithDefaultValue"))
@@ -105,6 +115,7 @@ def read_report(path):
     for tag, attr in (("skipped", "skipped"), ("failure", "failures"), ("error", "errors")):
         if attr in suite.attrib and int(suite.get(attr)) != len(suite.findall(f"testcase/{tag}")):
             raise ValueError(f"inconsistent {attr} count")
+    results = []
     for case in cases:
         if not case.get("classname", "").strip() or not case.get("name", "").strip():
             raise ValueError("unnamed testcase")
@@ -115,11 +126,13 @@ def read_report(path):
         retries = sum(node.tag in ("flakyFailure", "flakyError", "rerunFailure", "rerunError") for node in case)
         if not outcomes and (case.find("rerunError") is not None or case.find("rerunFailure") is not None):
             raise ValueError("failed retry without an initial failure")
-        yield name, outcomes[0] if outcomes else "pass", retries
+        results.append((name, outcomes[0] if outcomes else "pass", retries))
+    return suite.get("name"), results
 
 
 def check(directory, version, required, skips, excluded):
     seen = set()
+    empty_suites = {}
     counts = Counter()
 
     def report(status, name, detail=""):
@@ -128,7 +141,10 @@ def check(directory, version, required, skips, excluded):
 
     for path in sorted(directory.glob("TEST-*.xml")):
         try:
-            for name, outcome, retries in read_report(path):
+            suite, results = read_report(path)
+            if not results:
+                empty_suites[path.name] = suite
+            for name, outcome, retries in results:
                 seen.add(name)
                 if retries:
                     report("retries", name, str(retries))
@@ -141,7 +157,11 @@ def check(directory, version, required, skips, excluded):
         except (ET.ParseError, OSError, ValueError) as exc:
             report("invalid-report", path.name, str(exc))
 
-    if not seen:
+    # Failsafe can write an empty parent report when JUnit runs tests in Outer$Nested.
+    for filename, suite in empty_suites.items():
+        if not suite or not any(name.startswith(f"{suite}$") for name in seen):
+            report("invalid-report", filename, "empty test suite")
+    if not seen and not counts["invalid-report"]:
         report("invalid-report", "No Failsafe test cases found")
     for name in sorted(required - seen):
         report("missing", name)
