@@ -43,7 +43,15 @@ docker run --rm \
   adorsys/keycloak-config-cli:latest
 ```
 
-Using the JAR (after building or downloading a release):
+### Choosing a JAR
+
+The standard JAR includes [JavaScript substitution](docs/javascript-substitution.md).
+If you only use regular imports or lookups such as `$(env:NAME)`, you can use the smaller
+`keycloak-config-cli-slim.jar`. Both JARs use the same command line. The Docker image uses the standard JAR.
+
+Run `./mvnw clean package` to build both JARs in `target/`. When downloading a release, choose
+`keycloak-config-cli-<keycloak-version>.jar` or `keycloak-config-cli-<keycloak-version>-slim.jar`
+and adjust the filename below.
 
 ```bash
 java -jar ./target/keycloak-config-cli.jar \

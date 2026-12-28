@@ -794,7 +794,21 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <!-- Give each Boot execution its own plain JAR so the slim build never
+                         repackages the standard executable and its launcher. -->
+                    <execution>
+                        <id>slim-jar</id>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                        <configuration>
+                            <classifier>slim</classifier>
+                        </configuration>
+                    </execution>
+                </executions>
                 <configuration>
+                    <forceCreation>true</forceCreation>
                     <archive>
                         <manifestEntries>
                             <!--suppress UnresolvedMavenProperty -->
@@ -812,7 +826,22 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <layout>ZIP</layout>
+                    <!-- MockServer needs Netty in tests. Its BOM-managed native classifiers
+                         can resolve with runtime scope even under the test dependency. -->
+                    <excludeGroupIds>io.netty</excludeGroupIds>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>repackage-slim</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                        <configuration>
+                            <classifier>slim</classifier>
+                            <excludeGroupIds>io.netty,org.graalvm.js,org.graalvm.polyglot,org.graalvm.regex,org.graalvm.sdk,org.graalvm.shadowed,org.graalvm.truffle</excludeGroupIds>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>

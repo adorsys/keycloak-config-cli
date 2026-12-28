@@ -45,6 +45,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ClassUtils;
 import org.springframework.util.PathMatcher;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -98,6 +99,10 @@ public class KeycloakImportProvider {
         }
 
         if (importConfigProperties.getVarSubstitution().isScriptEvaluationEnabled()) {
+            if (!ClassUtils.isPresent("org.graalvm.polyglot.Context", getClass().getClassLoader())) {
+                throw new InvalidImportException("JavaScript evaluation requires the standard JAR. "
+                        + "Use the standard JAR or disable import.var-substitution.script-evaluation-enabled.");
+            }
             this.scriptEvaluator = new JavaScriptEvaluator();
         }
     }

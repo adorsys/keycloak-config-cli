@@ -15,6 +15,10 @@ The legacy `$(script:javascript: ... )` syntax is part of the standard Apache Co
 
 ## Enabling the Feature
 
+Use the standard JAR or the Docker image for JavaScript expressions. The slim JAR omits GraalJS.
+If you enable script evaluation with the slim JAR, the import stops before contacting Keycloak.
+Ordinary variable substitution still works with either JAR.
+
 This is an **opt-in** feature and is **disabled by default** for security reasons.
 
 To enable it, you must set the following properties:
