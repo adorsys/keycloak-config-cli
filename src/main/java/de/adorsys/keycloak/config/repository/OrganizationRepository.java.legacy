@@ -66,7 +66,7 @@ public class OrganizationRepository {
     }
 
     public List<OrganizationRepresentation> getAll(String realmName) {
-        return getOrganizationsResource(realmName).getAll();
+        return findAll(realmName, 100);
     }
 
     public Optional<OrganizationRepresentation> search(String realmName, String alias) {
@@ -203,6 +203,24 @@ public class OrganizationRepository {
             requireSuccess(response, "remove user '%s' from organization '%s' in realm '%s'", userId, organizationId, realmName);
             logger.debug("Removed member '{}' from organization '{}' (status={})", userId, organizationId, response.getStatus());
         }
+    }
+
+    // Keycloak returns only the first 10 organizations without first/max. search(null, null, first, max) is used because
+    // list(first, max) does not exist in the 26.0.2 admin client.
+    private List<OrganizationRepresentation> findAll(String realmName, int pageSize) {
+        OrganizationsResource organizationsResource = getOrganizationsResource(realmName);
+        List<OrganizationRepresentation> allOrganizations = new ArrayList<>(pageSize);
+
+        int loop = 0;
+        var onePage = organizationsResource.search(null, null, 0, pageSize);
+        while (onePage.size() == pageSize) {
+            loop++;
+            allOrganizations.addAll(onePage);
+            onePage = organizationsResource.search(null, null, pageSize * loop, pageSize);
+        }
+        allOrganizations.addAll(onePage);
+
+        return allOrganizations;
     }
 
     // Keycloak returns only the first 10 members without first/max. search(null, null, first, max) is used because

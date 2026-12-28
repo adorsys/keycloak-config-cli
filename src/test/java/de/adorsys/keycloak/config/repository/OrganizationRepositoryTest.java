@@ -74,6 +74,26 @@ class OrganizationRepositoryTest {
     }
 
     @Test
+    void getAll_shouldReadAllPages() {
+        // OrganizationRepository pages with list(first, max) and its legacy variant with search(null, null, first, max),
+        // so the mock answers any call by its last two arguments. Without paging parameters only 10 are returned.
+        OrganizationsResource pagedResource = mock(OrganizationsResource.class, invocation -> {
+            Object[] arguments = invocation.getArguments();
+            int first = arguments.length < 2 ? 0 : (Integer) arguments[arguments.length - 2];
+            int max = arguments.length < 2 ? 10 : (Integer) arguments[arguments.length - 1];
+            return organizations(first, Math.max(0, Math.min(max, 205 - first)));
+        });
+        RealmRepository realmRepository = mock(RealmRepository.class, RETURNS_DEEP_STUBS);
+        when(realmRepository.getResource(REALM).organizations()).thenReturn(pagedResource);
+        OrganizationRepository pagedRepository = new OrganizationRepository(realmRepository, mock(KeycloakProvider.class));
+
+        List<OrganizationRepresentation> organizations = pagedRepository.getAll(REALM);
+
+        assertThat(organizations, hasSize(205));
+        assertThat(organizations.get(204).getAlias(), is("organization-204"));
+    }
+
+    @Test
     void getMembers_shouldReadAllPages() {
         when(membersResource.search(null, null, 0, 100)).thenReturn(members(0, 100));
         when(membersResource.search(null, null, 100, 100)).thenReturn(members(100, 100));
@@ -173,6 +193,16 @@ class OrganizationRepositoryTest {
         when(response.getStatusInfo()).thenReturn(Response.Status.fromStatusCode(status));
         when(response.readEntity(String.class)).thenReturn(body);
         return response;
+    }
+
+    private static List<OrganizationRepresentation> organizations(int from, int count) {
+        return IntStream.range(from, from + count)
+                .mapToObj(i -> {
+                    OrganizationRepresentation organization = new OrganizationRepresentation();
+                    organization.setAlias(String.format("organization-%03d", i));
+                    return organization;
+                })
+                .toList();
     }
 
     private static List<MemberRepresentation> members(int from, int count) {
