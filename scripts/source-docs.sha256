@@ -1,6 +1,6 @@
 # Updating a hash means the corresponding source change was reviewed against
 # the public guides, use cases, reference, and limitations pages.
-cb5a4dc11b34dacde1fa641c60b5edd4c8dd05d88d3849d3f42d8d50a352e5b2  README.md
+cba52e00b7a59e2c0a0a19bbcd40d53326546858bf288b33f18ce6e4a3b1653f  README.md
 fa8a17322df8b3ad08be9469c0aca89fb04d9762206d00ab6701c9cdff3fa551  contrib/charts/keycloak-config-cli/templates/job.yaml
 ae99b5114c7ad967e997033117807e99f4ad6d1e0e2e5e46651ca99b7b7344b2  contrib/charts/keycloak-config-cli/values.yaml
 628eb20449c3e48436d680195654732c71709767e8abc123c6bae91cc9cc6ee0  docs/AUTHENTICATION.md
@@ -18,6 +18,6 @@ e9ac5988f03d34a673bec93f9b24e9e37c3210316b14d51e7383de722e79d8a4  docs/RHSSO.md
 ebf99d235da278a3e0c671c81e67343455e85abc9988a278c4a0730265fe3100  docs/SCHEMA_USAGE.md
 4767dedae948791d1b35324d7971ef039bcde4118fba75a3f04018be5ee66886  docs/SKIP_SERVER_INFO.md
 f8730b89ec174b37413d9d887c51ee316febaa2a5ea040f34980fc8410d3c8b8  docs/VARIABLE_SUBSTITUTION.md
-d137d68d8335a00b678288ca5ebcf96927ee0537ba9bef52000d3492c697d99e  docs/javascript-substitution.md
+54658eaaf2da4d6f52eab1bbb98521f8376e215b7b43c93dbe1a9ccb00b97bce  docs/javascript-substitution.md
 2241cb15c30fdb572b6ad3071c526248befa157c52f2ec5b5692dffeed7c569d  docs/use-cases/README.md
 6e387fdf4ca1cb191ba13fdd6dbaf3daa254561f92f0bd18eae21d7f210413f3  docs/use-cases/arrays-handling.md
