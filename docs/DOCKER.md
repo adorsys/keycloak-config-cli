@@ -40,6 +40,8 @@ docker run \
     adorsys/keycloak-config-cli:latest
 ```
 
+If no `import.files.locations` is configured, the image reads `file:/config/*`.
+
 To use a private or internal CA with the Docker image, mount PEM certificates
 with a `.crt` extension under `/certificates` and enable Temurin's system CA
 processing:

@@ -26,7 +26,7 @@ RUN ./mvnw ${MAVEN_CLI_OPTS} clean package -DskipTests \
 FROM ${RUNTIME_IMAGE}
 
 ARG JAR=./target/keycloak-config-cli.jar
-ENV JAVA_OPTS="" KEYCLOAK_SSL_VERIFY=true IMPORT_FILES_LOCATIONS=file:/config/*
+ENV JAVA_OPTS="" KEYCLOAK_SSL_VERIFY=true DEFAULT_IMPORT_FILES_LOCATIONS=file:/config/*
 
 # Let the Temurin entrypoint import certificates mounted in /certificates into
 # the JVM truststore before starting keycloak-config-cli. The final `--` keeps
