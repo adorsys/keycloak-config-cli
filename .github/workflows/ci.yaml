@@ -80,36 +80,10 @@ jobs:
           key: ${{ runner.os }}-maven-${{ matrix.env.KEYCLOAK_VERSION }}-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-maven-${{ matrix.env.KEYCLOAK_VERSION }}
 
-      # These steps overwrite COMPATIBILITY_PROFILE; the last matching one wins, so the broadest
-      # (highest) version threshold must come first and narrower thresholds override it below.
-      # A matrix entry that matches no step (Keycloak >= 26.7) builds with no compatibility
-      # profile, i.e. the full feature set. This is intentional: it makes a newer Keycloak entry
-      # fail loudly on a real incompatibility instead of silently dropping features.
-      - name: Adapt sources for Keycloak versions < 26.7.0 (skip passkey IT, server too old)
-        if: ${{ matrix.env.KEYCLOAK_VERSION < '26.7.0' }}
-        run: |
-          echo "COMPATIBILITY_PROFILE=-Ppre-keycloak26-7" >> $GITHUB_ENV
-
-      - name: Adapt sources for Keycloak versions < 26.4.0
-        if: ${{ matrix.env.KEYCLOAK_VERSION < '26.4.0' }}
-        run: |
-          echo "COMPATIBILITY_PROFILE=-Ppre-keycloak26-4" >> $GITHUB_ENV
-
-      - name: Adapt sources for Keycloak versions < 26.0.0
-        if: ${{ matrix.env.KEYCLOAK_VERSION < '26.0.0' }}
-        run: |
-          echo "COMPATIBILITY_PROFILE=-Ppre-keycloak26" >> $GITHUB_ENV
-
-      - name: Adapt sources for Keycloak versions < 23.0.0
-        if: ${{ matrix.env.KEYCLOAK_VERSION < '23.0.0' }}
-        run: |
-          echo "COMPATIBILITY_PROFILE=-Ppre-keycloak23" >> $GITHUB_ENV
-
-      - name: Adapt sources for Keycloak versions < 22.0.0 (jakarta -> javax)
-        if: ${{ matrix.env.KEYCLOAK_VERSION < '22.0.0' }}
-        run: |
-          echo "COMPATIBILITY_PROFILE=-Ppre-keycloak22" >> $GITHUB_ENV
-          echo "ADJUSTED_RESTEASY_VERSION=-Dresteasy.version=4.7.7.Final" >> $GITHUB_ENV
+      - name: Select Keycloak compatibility profile
+        env:
+          KEYCLOAK_VERSION: ${{ matrix.env.KEYCLOAK_VERSION }}
+        run: python3 .github/scripts/select_compatibility_profile.py "$KEYCLOAK_VERSION" >> "$GITHUB_ENV"
 
       - name: Build & Test
         run: ./mvnw ${MAVEN_CLI_OPTS} -Dkeycloak.version=${{ matrix.env.KEYCLOAK_VERSION }} -Dkeycloak.client.version=${{ matrix.env.KEYCLOAK_CLIENT_VERSION }} ${ADJUSTED_RESTEASY_VERSION} clean verify -Pcoverage ${COMPATIBILITY_PROFILE}
@@ -254,7 +228,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - name: Test the Failsafe report checker
+      - name: Test CI helper scripts
         run: python3 -m unittest discover -s .github/scripts
 
       - name: Lint .github/workflows/*.yaml files
