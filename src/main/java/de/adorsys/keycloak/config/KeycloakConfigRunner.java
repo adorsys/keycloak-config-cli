@@ -27,6 +27,7 @@ import de.adorsys.keycloak.config.properties.KeycloakConfigProperties;
 import de.adorsys.keycloak.config.provider.KeycloakImportProvider;
 import de.adorsys.keycloak.config.service.RealmImportService;
 import de.adorsys.keycloak.config.service.dryrun.DryRunPlan;
+import de.adorsys.keycloak.config.service.report.ImportReport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +59,7 @@ public class KeycloakConfigRunner implements CommandLineRunner, ExitCodeGenerato
     private final RealmImportService realmImportService;
     private final ImportConfigProperties importConfigProperties;
     private final DryRunPlan dryRunPlan;
+    private final ImportReport importReport;
 
     private int exitCode = 0;
 
@@ -66,11 +68,13 @@ public class KeycloakConfigRunner implements CommandLineRunner, ExitCodeGenerato
             KeycloakImportProvider keycloakImportProvider,
             RealmImportService realmImportService,
             ImportConfigProperties importConfigProperties,
-            DryRunPlan dryRunPlan) {
+            DryRunPlan dryRunPlan,
+            ImportReport importReport) {
         this.keycloakImportProvider = keycloakImportProvider;
         this.realmImportService = realmImportService;
         this.importConfigProperties = importConfigProperties;
         this.dryRunPlan = dryRunPlan;
+        this.importReport = importReport;
     }
 
     @Override
@@ -86,16 +90,24 @@ public class KeycloakConfigRunner implements CommandLineRunner, ExitCodeGenerato
                 logger.info("Dry-run mode is enabled: no changes will be applied to Keycloak.");
             }
 
+            importReport.prepare();
+
             Collection<String> importLocations = importConfigProperties.getFiles().getLocations();
             KeycloakImport keycloakImport = keycloakImportProvider.readFromLocations(importLocations);
 
             Map<String, Map<String, List<RealmImport>>> realmImports = keycloakImport.getRealmImports();
+            importReport.setRealms(realmImports.values().stream()
+                    .flatMap(locations -> locations.values().stream())
+                    .flatMap(List::stream)
+                    .toList());
 
             for (Map<String, List<RealmImport>> realmImportLocations : realmImports.values()) {
                 for (Map.Entry<String, List<RealmImport>> realmImport : realmImportLocations.entrySet()) {
                     logger.info("Importing file '{}'", realmImport.getKey());
                     for (RealmImport realmImportParts : realmImport.getValue()) {
+                        importReport.startRealm(realmImportParts);
                         realmImportService.doImport(realmImportParts);
+                        importReport.finishRealm();
                     }
                 }
             }
@@ -125,6 +137,9 @@ public class KeycloakConfigRunner implements CommandLineRunner, ExitCodeGenerato
         } finally {
             if (importConfigProperties.isDryRun()) {
                 dryRunPlan.logSummary(exitCode == 1);
+            }
+            if (!importReport.write(exitCode != 0)) {
+                exitCode = 1;
             }
             long totalTime = System.currentTimeMillis() - START_TIME;
             String formattedTime = new SimpleDateFormat("mm:ss.SSS").format(new Date(totalTime));

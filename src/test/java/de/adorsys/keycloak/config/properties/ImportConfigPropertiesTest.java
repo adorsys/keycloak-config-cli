@@ -30,6 +30,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
+
+import java.nio.file.Path;
+
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.aMapWithSize;
 import static org.hamcrest.Matchers.contains;
@@ -46,6 +49,7 @@ import static org.hamcrest.Matchers.is;
         "import.parallel=true",
         "import.validate=false",
         "import.dry-run=true",
+        "import.report.file=reports/import.json",
         "import.files.locations=other",
         "import.files.include-hidden-files=true",
         "import.files.excludes=exclude1,exclude2",
@@ -97,6 +101,7 @@ class ImportConfigPropertiesTest {
         assertThat(properties.isValidate(), is(false));
         assertThat(properties.isParallel(), is(true));
         assertThat(properties.isDryRun(), is(true));
+        assertThat(properties.getReport().getFile(), is(Path.of("reports/import.json")));
         assertThat(properties.getFiles().getLocations(), contains("other"));
         assertThat(properties.getFiles().getExcludes(), contains("exclude1", "exclude2"));
         assertThat(properties.getFiles().isIncludeHiddenFiles(), is(true));

@@ -28,6 +28,7 @@ import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import de.adorsys.keycloak.config.repository.RealmRepository;
 import de.adorsys.keycloak.config.service.checksum.ChecksumService;
 import de.adorsys.keycloak.config.service.dryrun.DryRunPlan;
+import de.adorsys.keycloak.config.service.report.ImportReport;
 import de.adorsys.keycloak.config.service.state.StateService;
 import de.adorsys.keycloak.config.util.CloneUtil;
 import org.keycloak.representations.idm.RealmRepresentation;
@@ -110,6 +111,7 @@ public class RealmImportService {
     private final ChecksumService checksumService;
     private final StateService stateService;
     private final DryRunPlan dryRunPlan;
+    private final ImportReport importReport;
 
     @Autowired
     public RealmImportService(
@@ -138,7 +140,8 @@ public class RealmImportService {
             OtpPolicyImportService otpPolicyImportService,
             ChecksumService checksumService,
             StateService stateService,
-            DryRunPlan dryRunPlan) {
+            DryRunPlan dryRunPlan,
+            ImportReport importReport) {
         this.importProperties = importProperties;
         this.keycloakProvider = keycloakProvider;
         this.realmRepository = realmRepository;
@@ -165,6 +168,7 @@ public class RealmImportService {
         this.checksumService = checksumService;
         this.stateService = stateService;
         this.dryRunPlan = dryRunPlan;
+        this.importReport = importReport;
     }
 
     public void doImport(RealmImport realmImport) {
@@ -193,6 +197,7 @@ public class RealmImportService {
                     "No need to update realm '{}', import checksum same: '{}'",
                     realmImport.getRealm(),
                     realmImport.getChecksum());
+            importReport.skipRealm();
         }
     }
 
@@ -239,8 +244,12 @@ public class RealmImportService {
         otpPolicyImportService.updateOtpPolicy(realmImport.getRealm(), realm);
         stateService.loadState(realm);
 
-        if (!importProperties.isDryRun() || !CloneUtil.deepEquals(existingRealm, CloneUtil.patch(existingRealm, realm))) {
+        boolean unchanged = (importProperties.isDryRun() || importReport.isEnabled())
+                && CloneUtil.deepEquals(existingRealm, CloneUtil.patch(existingRealm, realm));
+        if (!unchanged) {
             realmRepository.update(realm);
+        } else if (!importProperties.isDryRun()) {
+            importReport.ignoreChanges(() -> realmRepository.update(realm));
         }
 
         configureRealm(realmImport, realm);
@@ -288,11 +297,14 @@ public class RealmImportService {
             return;
         }
 
-        stateService.doImport(realmImport);
-        checksumService.doImport(realmImport);
+        importReport.startStage("remote-state");
+        importReport.ignoreChanges(() -> stateService.doImport(realmImport));
+        importReport.startStage("checksum");
+        importReport.ignoreChanges(() -> checksumService.doImport(realmImport));
     }
 
     private void runImportStage(String realm, String stageName, Runnable stage) {
+        importReport.startStage(stageName);
         try {
             stage.run();
         } catch (RuntimeException error) {

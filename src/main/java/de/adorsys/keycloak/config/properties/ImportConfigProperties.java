@@ -24,6 +24,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -75,6 +76,9 @@ public class ImportConfigProperties {
     @Valid
     private final ImportProtectedRolesProperties protectedRoles;
 
+    @Valid
+    private final ImportReportProperties report;
+
     public ImportConfigProperties(@DefaultValue("true") boolean validate,
                                   @DefaultValue("false") boolean parallel,
                                   @DefaultValue("false") boolean dryRun,
@@ -85,7 +89,8 @@ public class ImportConfigProperties {
                                   @DefaultValue ImportManagedProperties managed,
                                   @DefaultValue ImportRemoteStateProperties remoteState,
                                   @DefaultValue ImportUsersProperties users,
-                                  @DefaultValue ImportProtectedRolesProperties protectedRoles
+                                  @DefaultValue ImportProtectedRolesProperties protectedRoles,
+                                  @DefaultValue ImportReportProperties report
     ) {
         this.validate = validate;
         this.parallel = parallel;
@@ -98,6 +103,7 @@ public class ImportConfigProperties {
         this.remoteState = remoteState;
         this.users = users;
         this.protectedRoles = protectedRoles;
+        this.report = report;
     }
 
     public boolean isValidate() {
@@ -142,6 +148,25 @@ public class ImportConfigProperties {
 
     public ImportProtectedRolesProperties getProtectedRoles() {
         return protectedRoles;
+    }
+
+    public ImportReportProperties getReport() {
+        return report;
+    }
+
+    public static class ImportReportProperties {
+        private final Path file;
+
+        public ImportReportProperties(String file) {
+            this.file = file == null || file.isBlank() ? null : Path.of(file);
+        }
+
+        /**
+         * @return where to write the import report, or {@code null} if no report is wanted
+         */
+        public Path getFile() {
+            return file;
+        }
     }
 
     @SuppressWarnings("unused")
