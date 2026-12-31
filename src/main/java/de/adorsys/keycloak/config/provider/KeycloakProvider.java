@@ -28,6 +28,8 @@ import de.adorsys.keycloak.config.properties.ImportConfigProperties;
 import de.adorsys.keycloak.config.properties.KeycloakConfigProperties;
 import de.adorsys.keycloak.config.service.dryrun.DryRunClientRequestFilter;
 import de.adorsys.keycloak.config.service.dryrun.DryRunPlan;
+import de.adorsys.keycloak.config.service.report.ImportReport;
+import de.adorsys.keycloak.config.service.report.ImportReportFilter;
 import de.adorsys.keycloak.config.util.ResteasyUtil;
 import de.adorsys.keycloak.config.util.VersionUtil;
 import de.adorsys.keycloak.config.util.resteasy.ClientAssertionFilter;
@@ -93,6 +95,9 @@ public class KeycloakProvider implements AutoCloseable {
     @Autowired(required = false)
     private DryRunPlan dryRunPlan;
 
+    @Autowired(required = false)
+    private ImportReport importReport;
+
     @Autowired
     private KeycloakProvider(KeycloakConfigProperties properties) {
         this.properties = properties;
@@ -111,6 +116,9 @@ public class KeycloakProvider implements AutoCloseable {
             if (importProperties != null && importProperties.isDryRun()) {
                 resteasyClient.register(new DryRunClientRequestFilter(
                         properties.getUrl(), properties.getLoginRealm(), dryRunPlan), Priorities.AUTHENTICATION - 100);
+            }
+            if (importReport != null && importReport.isEnabled()) {
+                resteasyClient.register(new ImportReportFilter(properties.getUrl(), importReport));
             }
             if (properties.hasClientAssertionFile()) {
                 // Runs after the admin client's BasicAuthFilter (Priorities.USER), so it can remove its header

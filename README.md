@@ -98,6 +98,7 @@ A Docker image is published for each tested version, see [Docker](docs/DOCKER.md
 - [Variable substitution](docs/VARIABLE_SUBSTITUTION.md): lookups, multiline values and YAML list includes in YAML files, JavaScript evaluation, and arrays from environment variables
 - [JavaScript substitution](docs/javascript-substitution.md): JavaScript evaluation in config files
 - [Dry-run plans](docs/DRY_RUN.md): previewing the creates, updates and deletes of a realm import without applying them
+- [Import report](docs/IMPORT_REPORT.md): writing a JSON file that lists what an import created, updated and deleted, also when it failed
 - [Managed resources](docs/MANAGED.md): how keycloak-config-cli tracks resources and when it deletes them
 - [Organization groups](docs/ORGANIZATION_GROUPS.md): groups of an organization, their members and sub-groups, on Keycloak 26.6+
 - [Organization invitations](docs/ORGANIZATION_INVITATIONS.md): sending organization invitations as a separate operation, outside the realm import

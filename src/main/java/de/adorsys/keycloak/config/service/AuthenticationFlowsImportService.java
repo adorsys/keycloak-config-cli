@@ -30,6 +30,7 @@ import de.adorsys.keycloak.config.properties.ImportConfigProperties.ImportManage
 import de.adorsys.keycloak.config.repository.AuthenticationFlowRepository;
 import de.adorsys.keycloak.config.repository.IdentityProviderRepository;
 import de.adorsys.keycloak.config.repository.RealmRepository;
+import de.adorsys.keycloak.config.service.report.ImportReport;
 import de.adorsys.keycloak.config.util.AuthenticationFlowUtil;
 import de.adorsys.keycloak.config.util.CloneUtil;
 import org.keycloak.representations.idm.AuthenticationExecutionExportRepresentation;
@@ -72,6 +73,7 @@ public class AuthenticationFlowsImportService {
     private final AuthenticatorConfigImportService authenticatorConfigImportService;
     private final UsedAuthenticationFlowWorkaroundFactory workaroundFactory;
     private final IdentityProviderRepository identityProviderRepository;
+    private final ImportReport importReport;
 
     private final ImportConfigProperties importConfigProperties;
 
@@ -82,7 +84,8 @@ public class AuthenticationFlowsImportService {
             ExecutionFlowsImportService executionFlowsImportService,
             AuthenticatorConfigImportService authenticatorConfigImportService, UsedAuthenticationFlowWorkaroundFactory workaroundFactory,
             ImportConfigProperties importConfigProperties,
-            IdentityProviderRepository identityProviderRepository
+            IdentityProviderRepository identityProviderRepository,
+            ImportReport importReport
     ) {
         this.realmRepository = realmRepository;
         this.authenticationFlowRepository = authenticationFlowRepository;
@@ -91,6 +94,7 @@ public class AuthenticationFlowsImportService {
         this.workaroundFactory = workaroundFactory;
         this.importConfigProperties = importConfigProperties;
         this.identityProviderRepository = identityProviderRepository;
+        this.importReport = importReport;
     }
 
     /**
@@ -121,7 +125,8 @@ public class AuthenticationFlowsImportService {
 
     private void setupFlowsInRealm(RealmImport realmImport) {
         RealmRepresentation existingRealm = realmRepository.get(realmImport.getRealm());
-        RealmRepresentation realm = importConfigProperties.isDryRun() ? CloneUtil.deepClone(existingRealm) : existingRealm;
+        boolean compare = importConfigProperties.isDryRun() || importReport.isEnabled();
+        RealmRepresentation realm = compare ? CloneUtil.deepClone(existingRealm) : existingRealm;
 
         realm.setBrowserFlow(realmImport.getBrowserFlow());
         realm.setDirectGrantFlow(realmImport.getDirectGrantFlow());
@@ -137,8 +142,11 @@ public class AuthenticationFlowsImportService {
         }
 
         // null flow bindings are ignored by Keycloak on update, so only unset bindings can make this a no-op
-        if (!importConfigProperties.isDryRun() || !CloneUtil.deepEquals(existingRealm, CloneUtil.patch(existingRealm, realm))) {
+        boolean unchanged = compare && CloneUtil.deepEquals(existingRealm, CloneUtil.patch(existingRealm, realm));
+        if (!unchanged) {
             realmRepository.update(realm);
+        } else if (!importConfigProperties.isDryRun()) {
+            importReport.ignoreChanges(() -> realmRepository.update(realm));
         }
     }
 

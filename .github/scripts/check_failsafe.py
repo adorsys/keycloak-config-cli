@@ -19,6 +19,11 @@ def scenarios(suite, methods):
 
 def policy(version):
     required = scenarios("ImportDryRunIT", "shouldPlanChangesWithoutApplyingThem")
+    required |= scenarios("ImportReportIT", """
+        shouldReportAppliedChanges
+        shouldTellACacheSkipFromAnUnchangedImport
+        shouldKeepAppliedChangesOfAFailedImport
+    """)
     skips = {}
     excluded = {}
 

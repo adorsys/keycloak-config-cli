@@ -1,0 +1,32 @@
+{
+  "enabled": true,
+  "realm": "import-report-first",
+  "clients": [
+    {
+      "clientId": "report-client",
+      "name": "report-client",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "report-client-secret",
+      "redirectUris": [
+        "https://report.example.test/*"
+      ],
+      "webOrigins": [
+        "https://report.example.test"
+      ]
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "report-role",
+        "description": "Reported role"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "report-group"
+    }
+  ]
+}

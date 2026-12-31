@@ -1,0 +1,33 @@
+{
+  "enabled": true,
+  "realm": "import-report-failing",
+  "clients": [
+    {
+      "clientId": "applied-client",
+      "name": "applied-client",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "applied-client-secret",
+      "redirectUris": [
+        "https://report.example.test/*"
+      ],
+      "webOrigins": [
+        "https://report.example.test"
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.keys.KeyProvider": [
+      {
+        "name": "unknown-provider",
+        "providerId": "does-not-exist",
+        "subComponents": {},
+        "config": {
+          "priority": [
+            "100"
+          ]
+        }
+      }
+    ]
+  }
+}
