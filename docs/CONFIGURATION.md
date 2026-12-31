@@ -66,6 +66,25 @@ Note: the built-in `admin` and `create-realm` roles only exist in the server adm
 
 Note: on the master realm, Keycloak additionally protects the per-realm `<realm>-realm` clients (e.g. `master-realm`, `myrealm-realm`). These cannot be matched by a literal client identifier in `import.protected-roles.client-roles` and are out of scope of this feature.
 
+### Checksum cache
+
+After an import, the CLI stores a checksum of the import file in the realm. If the next import has the same checksum, the
+CLI skips the realm and exits with `0`. It does not compare the realm with the file, so it does not notice or correct
+changes that someone made in Keycloak in the meantime.
+
+For example, a file sets the `displayName` of a realm to `From file`. After the import, someone changes it to
+`Manual edit` in the Admin Console. The next run then does the following:
+
+| Next run                                            | `displayName` in Keycloak                                       |
+|-----------------------------------------------------|-----------------------------------------------------------------|
+| Same file                                           | `Manual edit`, because the realm is skipped                     |
+| Same file with `--dry-run`                          | `Manual edit`, the [plan](DRY_RUN.md) lists the realm update    |
+| Same file with `--import.cache.enabled=false`       | `From file`                                                     |
+| File changed to `New name`                          | `New name`                                                      |
+
+To correct such changes on every deployment, set `--import.cache.enabled=false`. Each import then compares all resources
+in the file with Keycloak, so it takes longer.
+
 ## Spring boot options
 
 | CLI Option               | ENV Variable             | Description                             | Default | Docs                                                                                                                                                                      |
