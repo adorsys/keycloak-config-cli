@@ -95,7 +95,6 @@ public class KeycloakProvider implements AutoCloseable {
     @Autowired(required = false)
     private DryRunPlan dryRunPlan;
 
-    @Autowired(required = false)
     private ImportReport importReport;
 
     @Autowired
@@ -107,6 +106,12 @@ public class KeycloakProvider implements AutoCloseable {
                 this.properties.getConnectTimeout(),
                 this.properties.getReadTimeout(),
                 this.properties.getTls());
+    }
+
+    /** Only available for imports. */
+    @Autowired(required = false)
+    void setImportReport(ImportReport importReport) {
+        this.importReport = importReport;
     }
 
     public Keycloak getInstance() {

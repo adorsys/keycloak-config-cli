@@ -41,6 +41,8 @@ record AdminWrite(Action action, String type, String parent, String id) {
         PART
     }
 
+    private static final String GROUP = "group";
+    private static final String ROLE_COMPOSITE = "role-composite";
     private static final String OTHER = "other";
 
     /** Resources with their own id: {@code POST <path>} creates one, {@code PUT} and {@code DELETE} use {@code <path>/<id>}. */
@@ -54,8 +56,8 @@ record AdminWrite(Action action, String type, String parent, String id) {
             Map.entry("client-scopes", "client-scope"),
             Map.entry("client-scopes/*/protocol-mappers/models", "protocol-mapper"),
             Map.entry("roles", "realm-role"),
-            Map.entry("groups", "group"),
-            Map.entry("groups/*/children", "group"),
+            Map.entry("groups", GROUP),
+            Map.entry("groups/*/children", GROUP),
             Map.entry("users", "user"),
             Map.entry("components", "component"),
             Map.entry("authentication/flows", "authentication-flow"),
@@ -75,11 +77,11 @@ record AdminWrite(Action action, String type, String parent, String id) {
             Map.entry("clients/*/default-client-scopes", "client-scope-assignment"),
             Map.entry("clients/*/optional-client-scopes", "client-scope-assignment"),
             Map.entry("clients/*/scope-mappings", "scope-mapping"),
-            Map.entry("clients/*/roles/*/composites", "role-composite"),
+            Map.entry("clients/*/roles/*/composites", ROLE_COMPOSITE),
             Map.entry("clients/*/authz/resource-server", "authorization-settings"),
             Map.entry("client-scopes/*/scope-mappings", "scope-mapping"),
-            Map.entry("roles/*/composites", "role-composite"),
-            Map.entry("roles-by-id/*/composites", "role-composite"),
+            Map.entry("roles/*/composites", ROLE_COMPOSITE),
+            Map.entry("roles-by-id/*/composites", ROLE_COMPOSITE),
             Map.entry("groups/*/role-mappings", "group-role-mapping"),
             Map.entry("users/*/role-mappings", "user-role-mapping"),
             Map.entry("users/*/groups", "user-group-membership"),
@@ -146,7 +148,7 @@ record AdminWrite(Action action, String type, String parent, String id) {
 
     AdminWrite withResponse(int status, URI location) {
         // Adding an existing group as a child moves it, which Keycloak answers with 204
-        Action actual = action == Action.CREATE && "group".equals(type) && status == 204 ? Action.UPDATE : action;
+        Action actual = action == Action.CREATE && GROUP.equals(type) && status == 204 ? Action.UPDATE : action;
         if (id != null || location == null || location.getRawPath() == null) {
             return new AdminWrite(actual, type, parent, id);
         }

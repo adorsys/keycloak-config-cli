@@ -20,6 +20,8 @@
 
 package de.adorsys.keycloak.config.service.report;
 
+import org.apache.commons.lang3.StringUtils;
+
 import java.net.URI;
 import java.util.Set;
 
@@ -41,7 +43,7 @@ public final class ImportReportFilter implements ClientRequestFilter, ClientResp
 
     public ImportReportFilter(String serverUrl, ImportReport report) {
         this.report = report;
-        this.adminPath = URI.create(serverUrl).getRawPath().replaceAll("/+$", "") + "/admin/realms";
+        this.adminPath = StringUtils.stripEnd(URI.create(serverUrl).getRawPath(), "/") + "/admin/realms";
     }
 
     @Override
@@ -53,7 +55,7 @@ public final class ImportReportFilter implements ClientRequestFilter, ClientResp
             return;
         }
 
-        AdminWrite write = AdminWrite.of(request.getMethod(), path.substring(adminPath.length()).replaceAll("^/+|/+$", ""));
+        AdminWrite write = AdminWrite.of(request.getMethod(), StringUtils.strip(path.substring(adminPath.length()), "/"));
         request.setProperty(REQUEST_PROPERTY, report.requestSent(write));
     }
 
