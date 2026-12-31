@@ -14,11 +14,9 @@ on:
   push:
     branches:
       - main
-    paths:
-      - '.github/workflows/**'
-      - 'contrib/charts/**'
-      - '!README.md'
-      - '!CHANGELOG.md'
+    paths-ignore:
+      - 'README.md'
+      - 'CHANGELOG.md'
     tags:
       - 'v*'
 
