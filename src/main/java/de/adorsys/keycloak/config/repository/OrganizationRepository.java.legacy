@@ -79,14 +79,22 @@ public class OrganizationRepository {
     public OrganizationRepresentation getByAlias(String realmName, String alias) {
         OrganizationRepresentation org = search(realmName, alias)
                 .orElseThrow(() -> new NotFoundException("Organization with alias '" + alias + "' not found"));
-        return getResourceById(realmName, org.getId()).toRepresentation();
+        return getById(realmName, org.getId());
     }
 
-    public void create(String realmName, OrganizationRepresentation organization) {
+    public OrganizationRepresentation getById(String realmName, String organizationId) {
+        return getResourceById(realmName, organizationId).toRepresentation();
+    }
+
+    /**
+     * @return the id of the new organization
+     */
+    public String create(String realmName, OrganizationRepresentation organization) {
         OrganizationsResource organizationsResource = getOrganizationsResource(realmName);
         try (Response response = organizationsResource.create(organization)) {
             String createdId = CreatedResponseUtil.getCreatedId(response);
             logger.debug("Created organization '{}' with id '{}'", organization.getAlias(), createdId);
+            return createdId;
         } catch (WebApplicationException error) {
             throw new ImportProcessingException(
                     String.format("Cannot create organization '%s' in realm '%s': %s",

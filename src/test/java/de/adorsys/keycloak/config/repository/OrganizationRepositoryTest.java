@@ -24,6 +24,8 @@ import de.adorsys.keycloak.config.exception.ImportProcessingException;
 import de.adorsys.keycloak.config.provider.KeycloakProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.keycloak.admin.client.resource.OrganizationIdentityProvidersResource;
 import org.keycloak.admin.client.resource.OrganizationMembersResource;
 import org.keycloak.admin.client.resource.OrganizationResource;
@@ -34,6 +36,7 @@ import org.keycloak.representations.idm.OrganizationRepresentation;
 import jakarta.ws.rs.core.Response;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -73,24 +76,34 @@ class OrganizationRepositoryTest {
         repository = new OrganizationRepository(realmRepository, mock(KeycloakProvider.class));
     }
 
-    @Test
-    void getAll_shouldReadAllPages() {
+    @ParameterizedTest
+    @CsvSource({
+            // organizations, expected requests: a full last page is followed by an empty one
+            "0,   1",
+            "11,  1",
+            "100, 2",
+            "200, 3",
+            "205, 3",
+    })
+    void getAll_shouldReadAllPages(int total, int expectedRequests) {
         // OrganizationRepository pages with list(first, max) and its legacy variant with search(null, null, first, max),
         // so the mock answers any call by its last two arguments. Without paging parameters only 10 are returned.
+        AtomicInteger requests = new AtomicInteger();
         OrganizationsResource pagedResource = mock(OrganizationsResource.class, invocation -> {
+            requests.incrementAndGet();
             Object[] arguments = invocation.getArguments();
             int first = arguments.length < 2 ? 0 : (Integer) arguments[arguments.length - 2];
             int max = arguments.length < 2 ? 10 : (Integer) arguments[arguments.length - 1];
-            return organizations(first, Math.max(0, Math.min(max, 205 - first)));
+            return organizations(first, Math.max(0, Math.min(max, total - first)));
         });
         RealmRepository realmRepository = mock(RealmRepository.class, RETURNS_DEEP_STUBS);
         when(realmRepository.getResource(REALM).organizations()).thenReturn(pagedResource);
         OrganizationRepository pagedRepository = new OrganizationRepository(realmRepository, mock(KeycloakProvider.class));
 
-        List<OrganizationRepresentation> organizations = pagedRepository.getAll(REALM);
+        List<String> aliases = pagedRepository.getAll(REALM).stream().map(OrganizationRepresentation::getAlias).toList();
 
-        assertThat(organizations, hasSize(205));
-        assertThat(organizations.get(204).getAlias(), is("organization-204"));
+        assertThat(aliases, is(organizations(0, total).stream().map(OrganizationRepresentation::getAlias).toList()));
+        assertThat(requests.get(), is(expectedRequests));
     }
 
     @Test

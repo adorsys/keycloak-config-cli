@@ -896,6 +896,7 @@
                                 <exclude>**/OrganizationGroupImportServiceTest.java</exclude>
                                 <exclude>**/OrganizationRepositoryTest.java</exclude>
                                 <exclude>**/ImportOrganizationsIT.java</exclude>
+                                <exclude>**/ImportOrganizationsBeyondFirstPage*IT.java</exclude>
                                 <exclude>**/OrganizationVersionConditionTest.java</exclude>
                                 <exclude>**/ImportRealmWithPasskeyPropertiesIT.java</exclude>
                             </testExcludes>
@@ -1043,6 +1044,7 @@ import org.keycloak.representations.userprofile.config.UPConfig;</token>
                                 <exclude>**/OrganizationGroupImportServiceTest.java</exclude>
                                 <exclude>**/OrganizationRepositoryTest.java</exclude>
                                 <exclude>**/ImportOrganizationsIT.java</exclude>
+                                <exclude>**/ImportOrganizationsBeyondFirstPage*IT.java</exclude>
                                 <exclude>**/OrganizationVersionConditionTest.java</exclude>
                                 <exclude>**/ImportRealmWithPasskeyPropertiesIT.java</exclude>
                             </testExcludes>
@@ -1183,6 +1185,7 @@ import org.keycloak.representations.userprofile.config.UPConfig;</token>
                                 <exclude>**/OrganizationGroupImportServiceTest.java</exclude>
                                 <exclude>**/OrganizationRepositoryTest.java</exclude>
                                 <exclude>**/ImportOrganizationsIT.java</exclude>
+                                <exclude>**/ImportOrganizationsBeyondFirstPage*IT.java</exclude>
                                 <exclude>**/OrganizationVersionConditionTest.java</exclude>
                                 <exclude>**/ImportRealmWithPasskeyPropertiesIT.java</exclude>
                             </testExcludes>
@@ -1310,6 +1313,7 @@ import org.keycloak.representations.userprofile.config.UPConfig;</token>
                                 <exclude>**/OrganizationGroupImportServiceTest.java</exclude>
                                 <exclude>**/OrganizationRepositoryTest.java</exclude>
                                 <exclude>**/ImportOrganizationsIT.java</exclude>
+                                <exclude>**/ImportOrganizationsBeyondFirstPage*IT.java</exclude>
                                 <exclude>**/OrganizationVersionConditionTest.java</exclude>
                                 <exclude>**/ImportRealmWithPasskeyPropertiesIT.java</exclude>
                             </testExcludes>

@@ -33,6 +33,8 @@ import de.adorsys.keycloak.config.util.JsonUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.keycloak.representations.idm.IdentityProviderRepresentation;
@@ -41,7 +43,10 @@ import org.keycloak.representations.idm.OrganizationDomainRepresentation;
 import org.keycloak.representations.idm.OrganizationRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 
+import jakarta.ws.rs.NotFoundException;
+
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -132,11 +137,11 @@ class OrganizationImportServiceTest {
         imported.put("groups", List.of(Map.of("name", "engineering")));
         realmImport.setOrganizationsRaw(List.of(imported));
 
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-a-id");
         OrganizationRepresentation created = new OrganizationRepresentation();
         created.setAlias("org-a");
         created.setId("org-a-id");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(created);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(created);
 
         service.doImport(realmImport);
 
@@ -161,12 +166,12 @@ class OrganizationImportServiceTest {
 
 
         when(organizationRepository.getAll("test")).thenReturn(List.of(existing));
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-a-id");
 
         OrganizationRepresentation created = new OrganizationRepresentation();
         created.setAlias("org-a");
         created.setId("org-a-id");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(created);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(created);
 
         when(organizationRepository.getIdentityProviders(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
         when(organizationRepository.getMembers(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
@@ -198,12 +203,12 @@ class OrganizationImportServiceTest {
 
         when(organizationRepository.getAll("test")).thenReturn(List.of(existing, withInvitations));
         when(invitationRepository.hasInvitations("test", withInvitations.getId())).thenReturn(true);
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-a-id");
 
         OrganizationRepresentation created = new OrganizationRepresentation();
         created.setAlias("org-a");
         created.setId("org-a-id");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(created);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(created);
 
         when(organizationRepository.getIdentityProviders(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
         when(organizationRepository.getMembers(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
@@ -228,12 +233,12 @@ class OrganizationImportServiceTest {
         realmImport.setOrganizationsRaw(List.of(imported));
 
         when(organizationRepository.getAll("test")).thenReturn(Collections.emptyList());
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-a-id");
 
         OrganizationRepresentation created = new OrganizationRepresentation();
         created.setAlias("org-a");
         created.setId("org-a-id");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(created);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(created);
 
         when(organizationRepository.getIdentityProviders(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
 
@@ -266,12 +271,12 @@ class OrganizationImportServiceTest {
         existing.setId("org-a-id");
         existing.setAlias("org-a");
         existing.setDescription("old-desc");
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.of(existing));
+        when(organizationRepository.getAll("test")).thenReturn(List.of(existing));
 
         OrganizationRepresentation resolved = new OrganizationRepresentation();
         resolved.setId("org-a-id");
         resolved.setAlias("org-a");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(resolved);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(resolved);
 
         IdentityProviderRepresentation idpToAdd = new IdentityProviderRepresentation();
         idpToAdd.setAlias("idp-a");
@@ -304,12 +309,12 @@ class OrganizationImportServiceTest {
         realmImport.setOrganizationsRaw(List.of(imported));
 
         when(organizationRepository.getAll("test")).thenReturn(Collections.emptyList());
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-a-id");
 
         OrganizationRepresentation created = new OrganizationRepresentation();
         created.setAlias("org-a");
         created.setId("org-a-id");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(created);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(created);
 
         IdentityProviderRepresentation existingIdp = new IdentityProviderRepresentation();
         existingIdp.setAlias("idp-old");
@@ -338,12 +343,12 @@ class OrganizationImportServiceTest {
         OrganizationRepresentation existing = new OrganizationRepresentation();
         existing.setId("org-a-id");
         existing.setAlias("org-a");
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.of(existing));
+        when(organizationRepository.getAll("test")).thenReturn(List.of(existing));
 
         OrganizationRepresentation resolved = new OrganizationRepresentation();
         resolved.setId("org-a-id");
         resolved.setAlias("org-a");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(resolved);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(resolved);
 
         IdentityProviderRepresentation idpKeep = new IdentityProviderRepresentation();
         idpKeep.setAlias("idp-keep");
@@ -462,10 +467,9 @@ class OrganizationImportServiceTest {
 
         OrganizationRepresentation orgA = organization("org-a-id", "org-a");
         OrganizationRepresentation orgB = organization("org-b-id", "org-b");
-        when(organizationRepository.search("test", "org-a")).thenReturn(Optional.of(orgA));
-        when(organizationRepository.search("test", "org-b")).thenReturn(Optional.of(orgB));
-        when(organizationRepository.getByAlias("test", "org-a")).thenReturn(orgA);
-        when(organizationRepository.getByAlias("test", "org-b")).thenReturn(orgB);
+        when(organizationRepository.getAll("test")).thenReturn(List.of(orgA, orgB));
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(orgA);
+        when(organizationRepository.getById("test", "org-b-id")).thenReturn(orgB);
         when(organizationRepository.getIdentityProviders(eq("test"), anyString()))
                 .thenReturn(List.of(identityProvider("corp")));
         when(organizationRepository.getMembers(eq("test"), anyString())).thenReturn(Collections.emptyList());
@@ -505,12 +509,12 @@ class OrganizationImportServiceTest {
         OrganizationRepresentation existing = new OrganizationRepresentation();
         existing.setId("org-a-id");
         existing.setAlias("org-a");
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.of(existing));
+        when(organizationRepository.getAll("test")).thenReturn(List.of(existing));
 
         OrganizationRepresentation resolved = new OrganizationRepresentation();
         resolved.setId("org-a-id");
         resolved.setAlias("org-a");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(resolved);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(resolved);
 
         when(organizationRepository.getIdentityProviders(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
         when(organizationRepository.getMembers(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
@@ -532,12 +536,12 @@ class OrganizationImportServiceTest {
         ));
 
         when(organizationRepository.getAll("test")).thenReturn(Collections.emptyList());
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-a-id");
 
         OrganizationRepresentation created = new OrganizationRepresentation();
         created.setAlias("org-a");
         created.setId("org-a-id");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(created);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(created);
 
         when(organizationRepository.getIdentityProviders(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
 
@@ -568,12 +572,12 @@ class OrganizationImportServiceTest {
         ));
 
         when(organizationRepository.getAll("test")).thenReturn(Collections.emptyList());
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-a-id");
 
         OrganizationRepresentation created = new OrganizationRepresentation();
         created.setAlias("org-a");
         created.setId("org-a-id");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(created);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(created);
 
         when(organizationRepository.getIdentityProviders(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
 
@@ -604,12 +608,12 @@ class OrganizationImportServiceTest {
         realmImport.setOrganizationsRaw(List.of(imported));
 
         when(organizationRepository.getAll("test")).thenReturn(Collections.emptyList());
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.empty());
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-a-id");
 
         OrganizationRepresentation created = new OrganizationRepresentation();
         created.setAlias("org-a");
         created.setId("org-a-id");
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(created);
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(created);
 
         when(organizationRepository.getIdentityProviders(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
         when(organizationRepository.getMembers(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
@@ -662,8 +666,8 @@ class OrganizationImportServiceTest {
         OrganizationRepresentation existing = new OrganizationRepresentation();
         existing.setId("org-a-id");
         existing.setAlias("org-a");
-        when(organizationRepository.search(eq("test"), eq("org-a"))).thenReturn(Optional.of(existing));
-        when(organizationRepository.getByAlias(eq("test"), eq("org-a"))).thenReturn(existing);
+        when(organizationRepository.getAll("test")).thenReturn(List.of(existing));
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(existing);
         when(organizationRepository.getIdentityProviders(eq("test"), eq("org-a-id"))).thenReturn(Collections.emptyList());
         ImportProcessingException refused = new ImportProcessingException("Cannot link identity provider: HTTP 400");
         doThrow(refused).when(organizationRepository).addIdentityProvider("test", "org-a-id", "missing-idp");
@@ -684,8 +688,8 @@ class OrganizationImportServiceTest {
         )));
 
         when(organizationRepository.getAll("test")).thenReturn(Collections.emptyList());
-        when(organizationRepository.search("test", "org-a")).thenReturn(Optional.empty());
-        when(organizationRepository.getByAlias("test", "org-a"))
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-a-id");
+        when(organizationRepository.getById("test", "org-a-id"))
                 .thenReturn(organization("org-a-id", "org-a", domain("a.example", false, null, false)));
         when(organizationRepository.getIdentityProviders("test", "org-a-id")).thenReturn(Collections.emptyList());
         when(organizationRepository.getMembers("test", "org-a-id")).thenReturn(Collections.emptyList());
@@ -799,7 +803,6 @@ class OrganizationImportServiceTest {
         )));
 
         OrganizationRepresentation existing = organization("org-a-id", "org-a", domain("a.example", false, "corp", true));
-        when(organizationRepository.getAll("test")).thenReturn(List.of(existing));
         mockExistingOrganization(existing);
         IdentityProviderRepresentation corp = new IdentityProviderRepresentation();
         corp.setAlias("corp");
@@ -812,9 +815,100 @@ class OrganizationImportServiceTest {
         order.verify(organizationRepository).removeIdentityProvider("test", "org-a-id", "corp");
     }
 
+    @Test
+    void doImport_shouldListTheOrganizationsOnlyOnce() {
+        when(managedProperties.getOrganization()).thenReturn(ImportManagedPropertiesValues.FULL);
+        OrganizationRepresentation orgA = organization("org-a-id", "org-a");
+        OrganizationRepresentation orgB = organization("org-b-id", "org-b");
+        when(organizationRepository.getAll("test")).thenReturn(List.of(orgA, orgB));
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(orgA);
+        when(organizationRepository.getById("test", "org-b-id")).thenReturn(orgB);
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-c-id");
+        when(organizationRepository.getById("test", "org-c-id")).thenReturn(organization("org-c-id", "org-c"));
+
+        service.doImport(realmWithOrganizations("org-a", "org-b", "org-c"));
+
+        // search and getByAlias list all organizations, too
+        verify(organizationRepository, times(1)).getAll("test");
+        verify(organizationRepository, never()).search(anyString(), anyString());
+        verify(organizationRepository, never()).getByAlias(anyString(), anyString());
+        verify(organizationRepository, times(1)).create(eq("test"), argThat(organization -> "org-c".equals(organization.getAlias())));
+        verify(organizationRepository, never()).delete(anyString(), any());
+    }
+
+    @Test
+    void doImport_fullManaged_shouldDeleteOnlyOmittedOrganizationsAfterTheDeclaredOnes() {
+        when(managedProperties.getOrganization()).thenReturn(ImportManagedPropertiesValues.FULL);
+        OrganizationRepresentation omitted = organization("omitted-id", "omitted");
+        OrganizationRepresentation orgA = organization("org-a-id", "org-a");
+        when(organizationRepository.getAll("test")).thenReturn(List.of(omitted, orgA));
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(orgA);
+        when(organizationRepository.create(eq("test"), any())).thenReturn("org-b-id");
+        when(organizationRepository.getById("test", "org-b-id")).thenReturn(organization("org-b-id", "org-b"));
+
+        service.doImport(realmWithOrganizations("org-a", "org-b"));
+
+        InOrder order = inOrder(organizationRepository);
+        order.verify(organizationRepository).create(eq("test"), any());
+        order.verify(organizationRepository).getMembers("test", "org-b-id");
+        order.verify(organizationRepository).delete("test", omitted);
+        verify(organizationRepository, times(1)).delete(anyString(), any());
+    }
+
+    // Both ways to delete: Keycloak before 26.5 has no invitations to check
+    @ParameterizedTest
+    @ValueSource(strings = {"26.0.5", "26.8.2"})
+    void doImport_fullManaged_shouldNotDeleteOrganizationsWhenTheImportFails(String keycloakVersion) {
+        when(keycloakProvider.getKeycloakVersion()).thenReturn(keycloakVersion);
+        when(managedProperties.getOrganization()).thenReturn(ImportManagedPropertiesValues.FULL);
+        when(organizationRepository.getAll("test")).thenReturn(List.of(organization("omitted-id", "omitted")));
+        ImportProcessingException refused = new ImportProcessingException("Cannot create organization: HTTP 400");
+        when(organizationRepository.create(eq("test"), any())).thenThrow(refused);
+        RealmImport realmImport = realmWithOrganizations("new-org");
+
+        ImportProcessingException error = assertThrows(ImportProcessingException.class, () -> service.doImport(realmImport));
+
+        assertSame(refused, error);
+        verify(organizationRepository, never()).delete(anyString(), any());
+    }
+
+    @Test
+    void doImport_noDelete_shouldKeepOmittedOrganizations() {
+        OrganizationRepresentation orgA = organization("org-a-id", "org-a");
+        when(organizationRepository.getAll("test")).thenReturn(List.of(organization("omitted-id", "omitted"), orgA));
+        when(organizationRepository.getById("test", "org-a-id")).thenReturn(orgA);
+
+        service.doImport(realmWithOrganizations("org-a"));
+
+        verify(organizationRepository, never()).delete(anyString(), any());
+    }
+
+    /** A dry run cannot read a planned organization, which ends the planning, but its plan must show the deletions. */
+    @Test
+    void doImport_dryRun_shouldPlanDeletionsBeforeAPlannedOrganizationIsRead() {
+        when(importConfigProperties.isDryRun()).thenReturn(true);
+        when(managedProperties.getOrganization()).thenReturn(ImportManagedPropertiesValues.FULL);
+        OrganizationRepresentation omitted = organization("omitted-id", "omitted");
+        when(organizationRepository.getAll("test")).thenReturn(List.of(omitted));
+        when(organizationRepository.create(eq("test"), any())).thenReturn("dry-run-1");
+        when(organizationRepository.getById("test", "dry-run-1")).thenThrow(new NotFoundException());
+        RealmImport realmImport = realmWithOrganizations("new-org");
+
+        assertThrows(NotFoundException.class, () -> service.doImport(realmImport));
+
+        verify(organizationRepository, times(1)).delete("test", omitted);
+    }
+
+    private static RealmImport realmWithOrganizations(String... aliases) {
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test");
+        realmImport.setOrganizationsRaw(Arrays.stream(aliases).map(alias -> Map.<String, Object>of("alias", alias)).toList());
+        return realmImport;
+    }
+
     private void mockExistingOrganization(OrganizationRepresentation existing) {
-        when(organizationRepository.search("test", existing.getAlias())).thenReturn(Optional.of(existing));
-        when(organizationRepository.getByAlias("test", existing.getAlias())).thenReturn(existing);
+        when(organizationRepository.getAll("test")).thenReturn(List.of(existing));
+        when(organizationRepository.getById("test", existing.getId())).thenReturn(existing);
         when(organizationRepository.getIdentityProviders("test", existing.getId())).thenReturn(Collections.emptyList());
         when(organizationRepository.getMembers("test", existing.getId())).thenReturn(Collections.emptyList());
     }

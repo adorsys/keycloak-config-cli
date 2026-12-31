@@ -44,6 +44,11 @@ def policy(version):
         shouldFailImportWhenKeycloakRefusesAnOrganizationChange
         shouldImportOrganizationGroups
     """)
+    organizations |= scenarios("ImportOrganizationsBeyondFirstPageIT", """
+        shouldNotDeleteOrganizationsWhenTheImportFails
+        shouldUpdateTheLastAndDeleteOnlyOmittedOrganizations
+    """)
+    organizations |= scenarios("ImportOrganizationsBeyondFirstPageNoDeleteIT", "shouldKeepOmittedOrganizations")
 
     for suite in ("DefaultChecksumKeyIT", "PerResourceChecksumKeyIT", "FailWhenChecksumChangedIT"):
         methods = ("hasToBeUpdated_with_multiple_files_fails" if suite == "FailWhenChecksumChangedIT"
@@ -72,7 +77,7 @@ def policy(version):
                     old_authz | scenarios("ImportExportedRealmIT", "shouldImportExportedRealm"))
     elif version == LEGACY:
         excluded.update(dict.fromkeys(passkeys, "Pre-26 profile excludes passkey settings introduced in 26.7"))
-        excluded.update(dict.fromkeys(organizations, "pre-keycloak26 excludes ImportOrganizationsIT at compile time"))
+        excluded.update(dict.fromkeys(organizations, "pre-keycloak26 excludes the organization tests at compile time"))
         expect_skip("keycloak/keycloak#40689, review when moving off 25.0.1",
                     scenarios("ImportParallelImportIT", "shouldUpdateRealm"))
         expect_skip("Profile default values require 26.4", scenarios("ImportUserProfileIT", "shouldCreateRealmWithDefaultValue"))

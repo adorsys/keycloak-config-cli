@@ -5,9 +5,9 @@ email, so keycloak-config-cli handles invitations as a separate, explicitly sele
 part of ordinary declarative realm import.
 
 Ordinary imports remain invitation-neutral: they do not create, renew, resend, or delete invitations.
-When `import.managed.organization=full` reconciles an organization list, the import fails without deleting
-anything if an omitted organization has pending or expired invitations, because Keycloak deletes the invitations
-with the organization. The error names those organizations. Add them to the import, or delete their invitations
+When `import.managed.organization=full` reconciles an organization list, the import fails without changing
+any organization if an omitted organization has pending or expired invitations, because Keycloak deletes the
+invitations with the organization. The error names those organizations. Add them to the import, or delete their invitations
 in Keycloak and run the import again. Omitted organizations without invitations are still removed.
 
 CLI processes sharing a lock directory serialize invitation batches and organization cleanup for the same

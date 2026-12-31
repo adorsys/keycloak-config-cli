@@ -80,15 +80,19 @@ public class OrganizationRepository {
                 .findFirst();
     }
 
+    public OrganizationRepresentation getByAlias(String realmName, String alias) {
+        OrganizationRepresentation org = search(realmName, alias)
+                .orElseThrow(() -> new NotFoundException("Organization with alias '" + alias + "' not found"));
+        return getById(realmName, org.getId());
+    }
+
     /**
      * @return the organization; its domains are {@link RoutedOrganizationDomainRepresentation}s that carry the
      *     identity provider routing of Keycloak 26.8+, which the admin client's representation drops
      */
-    public OrganizationRepresentation getByAlias(String realmName, String alias) {
-        OrganizationRepresentation org = search(realmName, alias)
-                .orElseThrow(() -> new NotFoundException("Organization with alias '" + alias + "' not found"));
-        OrganizationRepresentation representation = getResourceById(realmName, org.getId()).toRepresentation();
-        RoutedOrganizationDomainRepresentation.replaceDomains(representation, getDomains(realmName, org.getId()));
+    public OrganizationRepresentation getById(String realmName, String organizationId) {
+        OrganizationRepresentation representation = getResourceById(realmName, organizationId).toRepresentation();
+        RoutedOrganizationDomainRepresentation.replaceDomains(representation, getDomains(realmName, organizationId));
         return representation;
     }
 
@@ -100,11 +104,15 @@ public class OrganizationRepository {
         return domains == null ? List.of() : domains;
     }
 
-    public void create(String realmName, OrganizationRepresentation organization) {
+    /**
+     * @return the id of the new organization
+     */
+    public String create(String realmName, OrganizationRepresentation organization) {
         OrganizationsResource organizationsResource = getOrganizationsResource(realmName);
         try (Response response = organizationsResource.create(organization)) {
             String createdId = CreatedResponseUtil.getCreatedId(response);
             logger.debug("Created organization '{}' with id '{}'", organization.getAlias(), createdId);
+            return createdId;
         } catch (WebApplicationException error) {
             throw new ImportProcessingException(
                     String.format("Cannot create organization '%s' in realm '%s': %s",
