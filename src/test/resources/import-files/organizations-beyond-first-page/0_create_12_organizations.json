@@ -1,0 +1,127 @@
+{
+  "enabled": true,
+  "realm": "orgs-beyond-first-page",
+  "organizationsEnabled": true,
+  "organizations": [
+    {
+      "name": "Org 00",
+      "alias": "org-00",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-00.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 01",
+      "alias": "org-01",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-01.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 02",
+      "alias": "org-02",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-02.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 03",
+      "alias": "org-03",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-03.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 04",
+      "alias": "org-04",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-04.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 05",
+      "alias": "org-05",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-05.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 06",
+      "alias": "org-06",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-06.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 07",
+      "alias": "org-07",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-07.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 08",
+      "alias": "org-08",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-08.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 09",
+      "alias": "org-09",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-09.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 10",
+      "alias": "org-10",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-10.example"
+        }
+      ]
+    },
+    {
+      "name": "Org 11",
+      "alias": "org-11",
+      "enabled": true,
+      "domains": [
+        {
+          "name": "org-11.example"
+        }
+      ]
+    }
+  ]
+}

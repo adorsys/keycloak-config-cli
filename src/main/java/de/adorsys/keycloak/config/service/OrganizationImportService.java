@@ -213,32 +213,52 @@ public class OrganizationImportService {
     }
 
     private void createOrUpdateOrDeleteOrganizations(String realmName, List<OrganizationImport> organizations) {
-        List<OrganizationRepresentation> existingOrganizations = organizationRepository.getAll(realmName);
+        // Listing the organizations reads all pages, so this is done once per import. The declared aliases are unique,
+        // so an organization created below is never looked up again.
+        Map<String, OrganizationRepresentation> existingOrganizations = new LinkedHashMap<>();
+        organizationRepository.getAll(realmName)
+                .forEach(organization -> existingOrganizations.put(organization.getAlias(), organization));
 
-        if (importConfigProperties.getManaged().getOrganization() == ImportManagedPropertiesValues.FULL) {
-            deleteOrganizationsMissingInImport(realmName, organizations, existingOrganizations);
+        List<OrganizationRepresentation> omittedOrganizations = getOrganizationsToDelete(organizations, existingOrganizations);
+        checkInvitations(realmName, omittedOrganizations);
+
+        // A dry run cannot read an organization it only planned to create, so its planning can stop in the loop below.
+        // It deletes nothing, so plan the deletions first to always show them.
+        boolean dryRun = importConfigProperties.isDryRun();
+        if (dryRun) {
+            deleteOrganizations(realmName, omittedOrganizations);
         }
 
         for (OrganizationImport organization : organizations) {
-            createOrUpdateOrganization(realmName, organization);
+            createOrUpdateOrganization(
+                    realmName, organization, existingOrganizations.get(organization.organization().getAlias()));
+        }
+
+        // Only after all declared organizations were imported: a failed import must not delete any organization
+        if (!dryRun) {
+            deleteOrganizations(realmName, omittedOrganizations);
         }
     }
 
-    private void deleteOrganizationsMissingInImport(
-            String realmName,
+    private List<OrganizationRepresentation> getOrganizationsToDelete(
             List<OrganizationImport> organizations,
-            List<OrganizationRepresentation> existingOrganizations
+            Map<String, OrganizationRepresentation> existingOrganizations
     ) {
-        List<OrganizationRepresentation> omittedOrganizations = existingOrganizations.stream()
-                .filter(existingOrganization -> !hasOrganizationWithAlias(organizations, existingOrganization.getAlias()))
-                .toList();
-        if (!VersionUtil.ge(keycloakProvider.getKeycloakVersion(), INVITATIONS_MIN_VERSION)) {
-            omittedOrganizations.forEach(organization -> deleteOrganization(realmName, organization));
-            return;
-        }
+        if (importConfigProperties.getManaged().getOrganization() != ImportManagedPropertiesValues.FULL) return List.of();
 
-        // Keycloak deletes an organization's invitations with it, and ordinary imports never delete invitations.
-        // Check every omitted organization before deleting any, so the import fails without partial cleanup.
+        Set<String> declaredAliases = organizations.stream()
+                .map(organization -> organization.organization().getAlias())
+                .collect(Collectors.toSet());
+        return existingOrganizations.values().stream()
+                .filter(organization -> !declaredAliases.contains(organization.getAlias()))
+                .toList();
+    }
+
+    // Keycloak deletes an organization's invitations with it, and ordinary imports never delete invitations.
+    // Check every omitted organization before changing any organization, so the import fails without partial changes.
+    private void checkInvitations(String realmName, List<OrganizationRepresentation> omittedOrganizations) {
+        if (omittedOrganizations.isEmpty() || !supportsInvitations()) return;
+
         List<String> aliasesWithInvitations = omittedOrganizations.stream()
                 .filter(organization -> invitationRepository.hasInvitations(realmName, organization.getId()))
                 .map(OrganizationRepresentation::getAlias)
@@ -246,9 +266,19 @@ public class OrganizationImportService {
         if (!aliasesWithInvitations.isEmpty()) {
             throw organizationsWithInvitationsError(realmName, aliasesWithInvitations);
         }
+    }
+
+    private void deleteOrganizations(String realmName, List<OrganizationRepresentation> omittedOrganizations) {
+        if (omittedOrganizations.isEmpty()) return;
+
+        if (!supportsInvitations()) {
+            omittedOrganizations.forEach(organization -> deleteOrganization(realmName, organization));
+            return;
+        }
 
         for (OrganizationRepresentation omittedOrganization : omittedOrganizations) {
             invitationLock.withLock(omittedOrganization.getId(), () -> {
+                // an invitation can have been sent since checkInvitations
                 if (invitationRepository.hasInvitations(realmName, omittedOrganization.getId())) {
                     throw organizationsWithInvitationsError(realmName, List.of(omittedOrganization.getAlias()));
                 }
@@ -256,6 +286,10 @@ public class OrganizationImportService {
                 return null;
             });
         }
+    }
+
+    private boolean supportsInvitations() {
+        return VersionUtil.ge(keycloakProvider.getKeycloakVersion(), INVITATIONS_MIN_VERSION);
     }
 
     private void deleteOrganization(String realmName, OrganizationRepresentation organization) {
@@ -276,20 +310,24 @@ public class OrganizationImportService {
      * Therefore, identity providers are linked before the organization (and its domain routing) is updated, and
      * unlinked afterwards. A new organization is created without domain routing, which the update then sets.
      */
-    private void createOrUpdateOrganization(String realmName, OrganizationImport organizationImport) {
+    private void createOrUpdateOrganization(
+            String realmName,
+            OrganizationImport organizationImport,
+            OrganizationRepresentation listedOrganization
+    ) {
         OrganizationRepresentation organization = organizationImport.organization();
         String organizationAlias = organization.getAlias();
 
-        OrganizationRepresentation existingOrganization;
-        if (organizationRepository.search(realmName, organizationAlias).isPresent()) {
-            existingOrganization = organizationRepository.getByAlias(realmName, organizationAlias);
+        String organizationId;
+        if (listedOrganization != null) {
+            organizationId = listedOrganization.getId();
         } else {
             logger.debug("Create organization '{}' in realm '{}'", organizationAlias, realmName);
-            organizationRepository.create(realmName, withoutDomainRouting(organizationImport));
-            existingOrganization = organizationRepository.getByAlias(realmName, organizationAlias);
+            organizationId = organizationRepository.create(realmName, withoutDomainRouting(organizationImport));
         }
+        // the list may leave out details such as attributes
+        OrganizationRepresentation existingOrganization = organizationRepository.getById(realmName, organizationId);
 
-        String organizationId = existingOrganization.getId();
         addIdentityProviderAssociations(realmName, organizationId, organization);
         updateIdentityProviderLinkSettings(realmName, organizationId, organizationImport);
         updateOrganizationIfNecessary(realmName, organizationImport, existingOrganization);
@@ -390,10 +428,6 @@ public class OrganizationImportService {
                                 domain.isVerified(),
                                 domain.getIdentityProviderAlias(),
                                 Boolean.TRUE.equals(domain.getAutoRedirect()))));
-    }
-
-    private boolean hasOrganizationWithAlias(List<OrganizationImport> organizations, String alias) {
-        return organizations.stream().anyMatch(org -> Objects.equals(org.organization().getAlias(), alias));
     }
 
     private void addIdentityProviderAssociations(
