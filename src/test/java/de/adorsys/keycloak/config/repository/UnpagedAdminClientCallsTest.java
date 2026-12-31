@@ -69,6 +69,9 @@ class UnpagedAdminClientCallsTest {
             RESOURCE_PACKAGE + "ClientsResource.findAll(Z)", "ClientRepository.getAll(realmName)",
             RESOURCE_PACKAGE + "IdentityProvidersResource.findAll()", "IdentityProviderRepository.getAll(realmName)",
             RESOURCE_PACKAGE + "OrganizationsResource.getAll()", "OrganizationRepository.getAll(realmName)",
+            RESOURCE_PACKAGE + "OrganizationsResource.search(Ljava/lang/String;)", "OrganizationRepository.getAll(realmName)",
+            RESOURCE_PACKAGE + "OrganizationsResource.searchByAttribute(Ljava/lang/String;)",
+            "OrganizationRepository.getAll(realmName)",
             RESOURCE_PACKAGE + "OrganizationMembersResource.getAll()",
             "OrganizationRepository.getMembers(realmName, organizationId)"
     );
@@ -96,6 +99,8 @@ class UnpagedAdminClientCallsTest {
             "ClientsResource             | findAll | (Z)Ljava/util/List; | ClientRepository.getAll",
             "IdentityProvidersResource   | findAll | ()Ljava/util/List;  | IdentityProviderRepository.getAll",
             "OrganizationsResource       | getAll  | ()Ljava/util/List;  | OrganizationRepository.getAll",
+            "OrganizationsResource       | search  | (Ljava/lang/String;)Ljava/util/List; | OrganizationRepository.getAll",
+            "OrganizationsResource       | searchByAttribute | (Ljava/lang/String;)Ljava/util/List; | OrganizationRepository.getAll",
             "OrganizationMembersResource | getAll  | ()Ljava/util/List;  | OrganizationRepository.getMembers",
     })
     void shouldReportAnUnpagedCallFromANewCaller(String type, String method, String descriptor, String alternative) {
@@ -118,6 +123,10 @@ class UnpagedAdminClientCallsTest {
                     + "| (Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Integer;Ljava/lang/Integer;)Ljava/util/List;",
             "org/keycloak/admin/client/resource/OrganizationsResource | list "
                     + "| (Ljava/lang/Integer;Ljava/lang/Integer;)Ljava/util/List;",
+            "org/keycloak/admin/client/resource/OrganizationsResource | search "
+                    + "| (Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Integer;Ljava/lang/Integer;)Ljava/util/List;",
+            "org/keycloak/admin/client/resource/OrganizationsResource | searchByAttribute "
+                    + "| (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Ljava/util/List;",
             "org/keycloak/admin/client/resource/OrganizationMembersResource | search "
                     + "| (Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Integer;Ljava/lang/Integer;)Ljava/util/List;",
             // our own helpers
