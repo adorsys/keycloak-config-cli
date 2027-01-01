@@ -256,6 +256,44 @@ public class RealmImportService {
     }
 
     private void configureRealm(RealmImport realmImport, RealmRepresentation existingRealm) {
+        try {
+            runImportStages(realmImport, existingRealm);
+        } catch (RuntimeException error) {
+            if (!importProperties.isDryRun()) {
+                prepareNextImport(realmImport, error);
+            }
+            throw error;
+        }
+
+        if (importProperties.isDryRun()) {
+            logger.debug("Dry-run: skipping state and checksum updates for realm '{}'", realmImport.getRealm());
+            return;
+        }
+
+        stateService.doImport(realmImport);
+        checksumService.doImport(realmImport);
+    }
+
+    /**
+     * The realm is partly imported. Without this, the next import would not know which resources this one created,
+     * and would skip the realm if it gets the file of the last successful import again.
+     */
+    private void prepareNextImport(RealmImport realmImport, RuntimeException error) {
+        // in this order, because saving the state also writes back the attributes that were loaded before the import
+        for (Runnable step : List.<Runnable>of(
+                () -> stateService.saveCreatedResources(realmImport),
+                () -> checksumService.removeChecksum(realmImport))) {
+            try {
+                step.run();
+            } catch (RuntimeException stepError) {
+                logger.warn("Cannot record that the import of realm '{}' is incomplete. "
+                        + "Resources it created may have to be deleted manually: {}", realmImport.getRealm(), stepError.getMessage());
+                error.addSuppressed(stepError);
+            }
+        }
+    }
+
+    private void runImportStages(RealmImport realmImport, RealmRepresentation existingRealm) {
         String realmName = realmImport.getRealm();
         runImportStage(realmName, "otp-policy", () -> importOtpPolicy(realmImport));
         runImportStage(realmName, "client-scopes", () -> clientScopeImportService.doImport(realmImport));
@@ -282,14 +320,6 @@ public class RealmImportService {
         runImportStage(realmName, "client-scope-orphans", () -> clientScopeImportService.doRemoveOrphan(realmImport));
         runImportStage(realmName, "message-bundles", () -> messageBundleImportService.doImport(realmImport));
         runImportStage(realmName, "workflows", () -> workflowImportService.doImport(realmImport));
-
-        if (importProperties.isDryRun()) {
-            logger.debug("Dry-run: skipping state and checksum updates for realm '{}'", realmImport.getRealm());
-            return;
-        }
-
-        stateService.doImport(realmImport);
-        checksumService.doImport(realmImport);
     }
 
     private void runImportStage(String realm, String stageName, Runnable stage) {

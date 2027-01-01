@@ -169,6 +169,7 @@ public class GroupImportService {
 
     private void createGroup(String realmName, GroupRepresentation group) {
         groupRepository.createGroup(realmName, group);
+        stateService.addCreatedGroup(group.getName());
 
         GroupRepresentation existingGroup = loadCreatedGroupUsingRamp(realmName, group.getName(), 0);
         GroupRepresentation patchedGroup = CloneUtil.patch(existingGroup, group);

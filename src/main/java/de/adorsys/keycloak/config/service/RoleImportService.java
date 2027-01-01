@@ -190,6 +190,7 @@ public class RoleImportService {
         );
 
         roleRepository.createRealmRole(realmName, roleToImportWithoutDependencies);
+        stateService.addCreatedRealmRole(roleName);
     }
 
     private void createOrUpdateClientRoles(
@@ -243,6 +244,7 @@ public class RoleImportService {
                 roleToImport, RoleRepresentation.class, propertiesWithDependencies
         );
         roleRepository.createClientRole(realmName, clientId, roleToImportWithoutDependencies);
+        stateService.addCreatedClientRole(clientId, roleName);
     }
 
     private void updateRoleIfNeeded(

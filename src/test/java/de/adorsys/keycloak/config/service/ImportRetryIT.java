@@ -168,6 +168,75 @@ class ImportRetryIT extends AbstractImportIT {
         }
     }
 
+    @Test
+    void shouldDeleteWhatAFailedImportCreatedWhenItIsNoLongerInTheFile() throws Exception {
+        // the unrelated group is declared as well, but the import fails before it gets there
+        Path file = Files.writeString(directory.resolve("realm.json"), """
+                {
+                  "realm": "%s",
+                  "clients": [{"clientId": "%s", "publicClient": true}],
+                  "roles": {"realm": [{"name": "%s"}], "client": {"%s": [{"name": "reader"}]}},
+                  "groups": [{"name": "first-group"}, {"name": "%s", "realmRoles": ["missing-role"]}, {"name": "%s"}]
+                }
+                """.formatted(REALM_NAME, CLIENT, ROLE, CLIENT, GROUP, UNRELATED_GROUP));
+        ImportRun failed = runImport(keycloakUrl(), file);
+        assertThat(failed.output(), failed.exitCode(), is(1));
+        assertThat(client().getClientId(), is(CLIENT));
+        assertThat(roleNames(), hasItem(ROLE));
+        assertThat(groupNames(), containsInAnyOrder("first-group", GROUP, UNRELATED_GROUP));
+
+        Files.writeString(file, """
+                {
+                  "realm": "%s",
+                  "clients": [{"clientId": "other-client", "publicClient": true}],
+                  "roles": {"realm": [{"name": "other-role"}]},
+                  "groups": [{"name": "other-group"}]
+                }
+                """.formatted(REALM_NAME));
+        ImportRun corrected = runImport(keycloakUrl(), file);
+
+        assertThat(corrected.output(), corrected.exitCode(), is(0));
+        assertThat(realm().clients().findByClientId(CLIENT), is(empty()));
+        assertThat(roleNames(), not(hasItem(ROLE)));
+        assertThat(roleNames(), hasItem("other-role"));
+        assertThat(groupNames(), containsInAnyOrder("other-group", UNRELATED_GROUP));
+        assertThat(group(UNRELATED_GROUP).getId(), is(unrelatedGroupId));
+    }
+
+    @Test
+    void shouldImportThePreviousFileAgainAfterAFailedImport() throws Exception {
+        String previous = """
+                {"realm": "%s", "displayName": "Previous", "clients": [{"clientId": "previous-client", "publicClient": true}]}
+                """.formatted(REALM_NAME);
+        Path file = Files.writeString(directory.resolve("realm.json"), previous);
+        ImportRun first = runImport(keycloakUrl(), file);
+        assertThat(first.output(), first.exitCode(), is(0));
+        String previousClientId = realm().clients().findByClientId("previous-client").get(0).getId();
+        String previousChecksum = checksum();
+
+        Files.writeString(file, """
+                {
+                  "realm": "%s",
+                  "displayName": "Failed",
+                  "clients": [{"clientId": "previous-client", "publicClient": true}, {"clientId": "%s", "publicClient": true}],
+                  "groups": [{"name": "%s", "realmRoles": ["missing-role"]}]
+                }
+                """.formatted(REALM_NAME, CLIENT, GROUP));
+        ImportRun failed = runImport(keycloakUrl(), file);
+        assertThat(failed.output(), failed.exitCode(), is(1));
+        assertThat(client().getClientId(), is(CLIENT));
+        assertThat(checksum(), is(nullValue()));
+
+        Files.writeString(file, previous);
+        ImportRun restored = runImport(keycloakUrl(), file);
+
+        assertThat(restored.output(), restored.exitCode(), is(0));
+        assertThat(realm().toRepresentation().getDisplayName(), is("Previous"));
+        assertThat(realm().clients().findByClientId(CLIENT), is(empty()));
+        assertThat(realm().clients().findByClientId("previous-client").get(0).getId(), is(previousClientId));
+        assertThat(checksum(), is(previousChecksum));
+    }
+
     private void assertImported() {
         assertThat(realm().toRepresentation().getDisplayName(), is("From file"));
         assertThat(client().getRedirectUris(), contains("https://retry.example.com/*"));

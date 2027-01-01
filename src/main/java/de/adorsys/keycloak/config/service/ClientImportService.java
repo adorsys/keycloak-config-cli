@@ -257,6 +257,7 @@ public class ClientImportService {
         validateStandardTokenExchangeAttributes(realmName, clientToImport);
 
         clientRepository.create(realmName, clientToImport);
+        stateService.addCreatedClient(client);
     }
 
     private void prepareClientAttributesForCreate(ClientRepresentation clientToImport) {

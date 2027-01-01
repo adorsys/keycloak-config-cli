@@ -33,8 +33,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @ConditionalOnProperty(prefix = "run", name = "operation", havingValue = "IMPORT", matchIfMissing = true)
@@ -44,6 +48,9 @@ public class StateService {
     private final StateRepository stateRepository;
     private final ImportConfigProperties importConfigProperties;
 
+    /** Names of the resources that the current import created, by state entity. Filled from several threads. */
+    private final Map<String, Set<String>> created = new ConcurrentHashMap<>();
+
     @Autowired
     public StateService(StateRepository stateRepository, ImportConfigProperties importConfigProperties) {
         this.stateRepository = stateRepository;
@@ -51,6 +58,7 @@ public class StateService {
     }
 
     public void loadState(RealmImport realmImport) {
+        created.clear();
         stateRepository.loadCustomAttributes(realmImport.getRealm());
     }
 
@@ -61,6 +69,7 @@ public class StateService {
      * @param realmImport the {@link RealmRepresentation} instance which will be synchronized with the Keycloak
      */
     public void loadState(RealmRepresentation realmImport) {
+        created.clear();
         stateRepository.loadCustomAttributes(realmImport);
     }
 
@@ -80,6 +89,67 @@ public class StateService {
 
         stateRepository.update(realmImport);
         logger.debug("Updated states of realm '{}'", realmImport.getRealm());
+    }
+
+    /**
+     * Adds the resources that a failed import created to the state of the last successful import, so that a later import
+     * can delete them. Resources that the failed import only declared are not added, because they may not be its own.
+     */
+    public void saveCreatedResources(RealmImport realmImport) {
+        if (!importConfigProperties.getRemoteState().isEnabled() || created.isEmpty()) {
+            return;
+        }
+
+        created.forEach((entity, names) -> {
+            Set<String> state = new LinkedHashSet<>(stateRepository.getState(entity));
+            state.addAll(names);
+            stateRepository.setState(entity, List.copyOf(state));
+        });
+
+        stateRepository.update(realmImport);
+        logger.debug("Added the resources created by the failed import to the states of realm '{}'", realmImport.getRealm());
+    }
+
+    private void addCreated(String entity, String name) {
+        created.computeIfAbsent(entity, key -> ConcurrentHashMap.newKeySet()).add(name);
+    }
+
+    public void addCreatedRealmRole(String name) {
+        addCreated("roles-realm", name);
+    }
+
+    public void addCreatedClientRole(String client, String name) {
+        addCreated("roles-client-" + client, name);
+    }
+
+    public void addCreatedClient(ClientRepresentation client) {
+        addCreated("clients", getClientKey(client));
+    }
+
+    public void addCreatedClientAuthorizationResource(ClientRepresentation client, String name) {
+        // Keycloak uses the ID as client ID of a client that was imported with a name only
+        boolean hasClientId = !Objects.equals(client.getId(), client.getClientId());
+        addCreated("resources-client-" + (hasClientId ? getClientKey(client) : "name:" + client.getName()), name);
+    }
+
+    public void addCreatedRequiredAction(String alias) {
+        addCreated("required-actions", alias);
+    }
+
+    public void addCreatedComponent(String name, String parentComponentName) {
+        addCreated(parentComponentName != null ? "sub-components-" + parentComponentName : "components", name);
+    }
+
+    public void addCreatedMessageBundle(String locale) {
+        addCreated("message-bundles", locale);
+    }
+
+    public void addCreatedGroup(String name) {
+        addCreated("groups", name);
+    }
+
+    private static String getClientKey(ClientRepresentation client) {
+        return client.getClientId() != null ? client.getClientId() : "name:" + client.getName();
     }
 
     public List<String> getRealmRoles() {

@@ -38,10 +38,14 @@ Keycloak has no transaction across Admin API calls. If Keycloak refuses a later 
 but everything it wrote before that step stays in Keycloak. For example, clients and roles are imported before groups. If
 a group fails, the new clients and roles exist, while the groups, users and later resources are missing.
 
-The [checksum](CONFIGURATION.md) of the file is only stored after the last step. The next run with the same file therefore
-does not skip the realm. It updates the resources that already exist and creates the missing ones, so after fixing the
-cause you can run the same import again.
+The [checksum](CONFIGURATION.md) of the file is only stored after the last step, and a failed import removes the checksum
+of the previous one. The next run therefore does not skip the realm, whether you import the same file again, a corrected
+one or the previous one. It updates the resources that already exist and creates the missing ones.
 
-If you change the file before the next run, note that the [remote state](MANAGED.md) is also only stored after the last
-step. With remote state enabled (the default), the CLI does not know that it created the resources of the failed run. If
-they are no longer in the file, they stay in Keycloak and you have to remove them yourself.
+With [remote state](MANAGED.md) enabled (the default), the CLI also remembers which resources the failed run created. If
+one of them is not in the file of the next run, it is deleted under the same rules as after a successful import. For
+example, clients are deleted when the file has a `clients` list and `import.managed.client` is `full`. Resources that the
+failed run only changed stay as they are, and so do resources that it did not reach.
+
+The CLI cannot record this when its process is killed or when Keycloak cannot be reached anymore. In the last case it logs
+a warning.

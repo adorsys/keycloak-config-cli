@@ -119,6 +119,8 @@ public class ComponentImportService {
         }
 
         String componentId = componentRepository.create(realmName, componentToCreate);
+        stateService.addCreatedComponent(component.getName(),
+                parentId != null ? componentRepository.getById(realmName, parentId).getName() : null);
 
         MultivaluedHashMap<String, ComponentExportRepresentation> subComponents = component.getSubComponents();
         ComponentRepresentation exitingComponent = componentRepository.getById(realmName, componentId);
