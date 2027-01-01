@@ -50,6 +50,13 @@ The value read from the file, including its embedded newlines, becomes the `priv
 
 If a substituted YAML string starts with `{` or `[`, keycloak-config-cli attempts to read it as an object or array. Other substituted strings remain strings. For non-YAML resources, substitution still runs on the complete document before it is parsed.
 
+This matters when you keep the same configuration in both formats. In YAML, a multiline file can be used as it is. In a `.json` file, the value becomes part of the JSON text. Its line breaks are kept, so a PEM key needs no changes, but quotes and backslashes in the value must already be escaped:
+
+| Format | Import file | Content of the included file |
+| --- | --- | --- |
+| YAML | `description: $(file:UTF-8:notice.txt)` | `First line` and `Second "line"` on two lines |
+| JSON | `"description": "$(file:UTF-8:notice.json.txt)"` | `First line` and `Second \"line\"` on two lines, or `First line\nSecond \"line\"` on one line |
+
 Use the `!string` YAML tag when a field expects text that contains JSON or YAML syntax. The lookup still runs, and its result stays a string. Untagged substitutions still support structured fields such as `redirectUris`.
 
 ```yaml
