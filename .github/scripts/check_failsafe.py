@@ -101,6 +101,7 @@ def policy(version):
         """)
         fgap.update(scenarios("ImportFgapV2SkipIT", "shouldSkipAdminPermissionsClientOnUpdate shouldHandleAdminPermissionsWithPolicies"))
         fgap.update(scenarios("ImportFgapV2SkipServerInfoIT", "shouldImportAdminPermissionsClientWithFlowOverride"))
+        fgap.update(scenarios("DelegatedAdminPermissionIT", "shouldOnlyAllowChangesToTheGroupInTheImportedPermission"))
         expect_skip("FGAP v2 requires 26.2", fgap)
     else:
         raise ValueError(f"No reviewed Failsafe policy for {version}")
