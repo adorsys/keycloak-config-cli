@@ -67,6 +67,38 @@ For temporary exceptions, include the tracking issue and when to remove the
 exception. Test the change with the sample reports and a real run before
 changing the policy.
 
+### Large realm imports
+
+`LargeRealmImportIT` is part of the normal build. It imports a realm with more than two pages of clients and groups and
+reads every page back:
+
+```shell script
+./mvnw -Dit.test=LargeRealmImportIT verify
+```
+
+`LargeRealmImportBenchmark` measures larger imports and only runs when you ask for it. The content of the realm only
+depends on the size:
+
+```shell script
+./mvnw -Dit.test=LargeRealmImportBenchmark -Dbenchmark.size=2000 -Dbenchmark.repeats=5 verify
+```
+
+It times the initial import, an unchanged file with and without the checksum cache, and a small update. The times are
+those of the CLI process, without the start of Keycloak. The medians, samples, versions and number of processors are
+written to `target/large-realm-import.json`, without realm data.
+
+To look for a regression, copy that file, run the benchmark again on the same machine and pass the copy:
+
+```shell script
+./mvnw -Dit.test=LargeRealmImportBenchmark -Dbenchmark.size=2000 -Dbenchmark.repeats=5 \
+    -Dbenchmark.baseline=/path/to/baseline.json verify
+```
+
+A median that is more than 1.5 times the baseline is reported as slower. Runs on one machine usually differ by much less,
+while an accidental extra request per resource costs more. The report does not fail the build, because shared runners are
+too noisy for that. An incomplete import always fails, however fast it was, and so does a baseline that was measured with
+another size, version or number of processors.
+
 ## Run this project
 
 Start a local keycloak on port 8080:
