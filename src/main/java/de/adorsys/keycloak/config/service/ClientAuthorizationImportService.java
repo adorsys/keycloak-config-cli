@@ -563,6 +563,7 @@ public class ClientAuthorizationImportService {
 
         try {
             clientRepository.createAuthorizationResource(realmName, client.getId(), authorizationResourceToImport);
+            stateService.addCreatedClientAuthorizationResource(client, authorizationResourceToImport.getName());
         } catch (KeycloakRepositoryException e) {
             if (e.getMessage().contains("Authorization API not supported")) {
                 // V2 resource type definitions (Groups, Users, Clients, Roles) are auto-created by Keycloak

@@ -132,6 +132,7 @@ public class RequiredActionsImportService {
                 .deepClone(requiredActionToImport, RequiredActionProviderSimpleRepresentation.class);
 
         requiredActionRepository.create(realmName, requiredActionToCreate);
+        stateService.addCreatedRequiredAction(requiredActionToImport.getAlias());
 
         // See: https://github.com/keycloak/keycloak/blob/d266165f63013f0ea3480ddaa83108ff34da407e/services/src/main/java/org/keycloak/services/resources/admin/AuthenticationManagementResource.java#L932
         RequiredActionProviderRepresentation createdRequiredAction = requiredActionRepository

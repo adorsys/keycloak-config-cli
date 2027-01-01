@@ -70,6 +70,17 @@ public class ChecksumService {
                 importChecksum, attributeKey);
     }
 
+    /** Makes sure that no file is skipped by the next import, not even the one that was imported last. */
+    public void removeChecksum(RealmImport realmImport) {
+        RealmRepresentation existingRealm = realmRepository.get(realmImport.getRealm());
+        String attributeKey = getCustomAttributeKey(realmImport);
+
+        if (existingRealm.getAttributes().remove(attributeKey) != null) {
+            realmRepository.update(existingRealm);
+            logger.debug("Removed import checksum of realm '{}', attributeKey: '{}'", realmImport.getRealm(), attributeKey);
+        }
+    }
+
     public boolean hasToBeUpdated(RealmImport realmImport) {
         RealmRepresentation existingRealm = realmRepository.get(realmImport.getRealm());
         if (existingRealm == null) {

@@ -76,6 +76,9 @@ public class MessageBundleImportService {
                     .getRealmLocalizationTexts(localizationResource, locale);
 
             localizationResource.createOrUpdateRealmLocalizationTexts(locale, newMessageBundles);
+            if (oldMessageBundles == null || oldMessageBundles.isEmpty()) {
+                stateService.addCreatedMessageBundle(locale);
+            }
 
             // clean up
             if (oldMessageBundles != null
