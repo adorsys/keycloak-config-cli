@@ -16,6 +16,20 @@ The decoded Basic credentials contain `abc%2Bdef`; pre-encoding the value as `ab
 
 Keycloak 26.8.2 accepts Admin REST API tokens only from clients that have the built-in `kc-admin-api` client scope ([Keycloak upgrading guide](https://www.keycloak.org/docs/latest/upgrading/index.html), "Admin REST API now enforces an audience check"). On upgrade Keycloak assigns it to `admin-cli` and `security-admin-console` only. If `keycloak.client-id` names another client (for example a service-account client with `keycloak.grant-type=client_credentials`), assign `kc-admin-api` to that client as a default client scope, or every Admin API call fails with `HTTP 401 Unauthorized`.
 
+## Service account with limited permissions
+
+A service account of the imported realm does not need `realm-admin`. Use `keycloak.login-realm` to log in to that realm, set [`keycloak.skip-server-info`](SKIP_SERVER_INFO.md) and `keycloak.version`, and assign these roles of the `realm-management` client to the service account:
+
+| Role | Needed for |
+| --- | --- |
+| `manage-realm` | Update the realm. Every import does this, also to store the checksum and remote state. |
+| `view-clients` | Every import reads the client scopes of the realm. |
+| `view-identity-providers` | Every import reads the identity providers of the realm. |
+
+This is enough for a file that only contains realm settings such as `displayName`. Add the `manage-*` roles of the other resources in your file. Assign them before the first import: the realm is updated first, so a role that is missing for a later step fails the import after the realm was changed.
+
+The error shows what is missing. With `HTTP 401 Unauthorized`, Keycloak refuses the token itself; on Keycloak 26.8.2+ check the `kc-admin-api` client scope described above. With `HTTP 403 Forbidden`, the token is accepted, but the service account lacks a role or the file is for another realm.
+
 ## Signed JWT client authentication
 
 Set `keycloak.client-assertion-file` to use **Signed JWT** or **Signed JWT - Federated** authentication. The file overrides `keycloak.client-secret`, is read for every authentication request, and is never cached.
