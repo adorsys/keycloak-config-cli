@@ -74,7 +74,8 @@ def policy(version):
         excluded.update(dict.fromkeys(passkeys, "Pre-26 profile excludes passkey settings introduced in 26.7"))
         excluded.update(dict.fromkeys(organizations, "pre-keycloak26 excludes ImportOrganizationsIT at compile time"))
         expect_skip("keycloak/keycloak#40689, review when moving off 25.0.1",
-                    scenarios("ImportParallelImportIT", "shouldUpdateRealm"))
+                    scenarios("ImportParallelImportIT", "shouldUpdateRealm")
+                    | scenarios("ParallelImportParityIT", "shouldUpdateTheSameRealm"))
         expect_skip("Profile default values require 26.4", scenarios("ImportUserProfileIT", "shouldCreateRealmWithDefaultValue"))
         expect_skip("Identity provider types require 26.5", scenarios("ImportIdentityProviderTypesIT", """
             shouldCreateIdentityProviderWithTypes shouldUpdateIdentityProviderWithTypes
