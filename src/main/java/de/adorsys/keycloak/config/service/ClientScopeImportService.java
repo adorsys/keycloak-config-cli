@@ -69,6 +69,9 @@ public class ClientScopeImportService {
     }
 
     public void updateDefaultClientScopes(RealmImport realmImport, RealmRepresentation existingRealm) {
+        // do not read them in vain: this needs the role view-clients
+        if (realmImport.getDefaultDefaultClientScopes() == null && realmImport.getDefaultOptionalClientScopes() == null) return;
+
         List<String> existingDefaultDefaultClientScopes = realmRepository.getResource(realmImport.getRealm())
                 .getDefaultDefaultClientScopes()
                 .stream().map(ClientScopeRepresentation::getName)
