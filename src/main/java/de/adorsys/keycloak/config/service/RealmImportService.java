@@ -44,6 +44,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.NotFoundException;
 
 @Service
@@ -296,6 +297,10 @@ public class RealmImportService {
         try {
             stage.run();
         } catch (RuntimeException error) {
+            if (error instanceof ForbiddenException) {
+                logger.error("Keycloak refused access while importing {} of realm '{}'. The account that is used for the import"
+                        + " lacks a role for this. Changes before this step are not rolled back.", stageName, realm);
+            }
             if (!importProperties.isDryRun() || !dryRunPlan.hasCreationInRealm(realm) || !isMissingResource(error)) {
                 throw error;
             }

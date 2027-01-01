@@ -56,7 +56,6 @@ class RealmServiceAccountPermissionsIT extends AbstractImportIT {
     private static final String OTHER_REALM_NAME = "service-account-permissions-other";
     private static final String CLIENT = "limited-config-cli";
     private static final String WRITE_ROLE = "manage-realm";
-    private static final List<String> READ_ROLES = List.of("view-clients", "view-identity-providers");
     private static final boolean REQUIRES_ADMIN_API_SCOPE = VersionUtil.ge(KEYCLOAK_VERSION, "26.8.2");
 
     @TempDir
@@ -84,8 +83,6 @@ class RealmServiceAccountPermissionsIT extends AbstractImportIT {
         other.setEnabled(true);
         other.setDisplayName("Before");
         keycloakProvider.getInstance().realms().create(other);
-
-        grant(READ_ROLES);
     }
 
     @AfterEach
@@ -95,8 +92,8 @@ class RealmServiceAccountPermissionsIT extends AbstractImportIT {
     }
 
     @Test
-    void shouldUpdateTheRealmWithTheRequiredRoles() throws Exception {
-        grant(List.of(WRITE_ROLE));
+    void shouldUpdateTheRealmWithTheWriteRoleOnly() throws Exception {
+        grant(WRITE_ROLE);
         allowAdminApi();
 
         ImportRun run = importDisplayName(REALM_NAME);
@@ -107,6 +104,7 @@ class RealmServiceAccountPermissionsIT extends AbstractImportIT {
 
     @Test
     void shouldFailWithForbiddenWithoutTheWriteRole() throws Exception {
+        grant("view-realm");
         allowAdminApi();
 
         ImportRun run = importDisplayName(REALM_NAME);
@@ -118,8 +116,26 @@ class RealmServiceAccountPermissionsIT extends AbstractImportIT {
     }
 
     @Test
+    void shouldNameTheStepThatNeedsAnotherRole() throws Exception {
+        grant(WRITE_ROLE);
+        allowAdminApi();
+
+        ImportRun run = runImport("""
+                {
+                  "realm": "%s",
+                  "identityProviders": [{"alias": "example", "providerId": "oidc", "config": {"clientId": "example"}}]
+                }
+                """.formatted(REALM_NAME));
+
+        assertThat(run.output(), run.exitCode(), is(1));
+        assertThat(run.output(), containsString("refused access while importing identity-providers of realm '" + REALM_NAME + "'"));
+        assertThat(run.output(), containsString("HTTP 403 Forbidden"));
+        assertThat(realm(REALM_NAME).identityProviders().findAll().size(), is(0));
+    }
+
+    @Test
     void shouldFailWithForbiddenForAnotherRealm() throws Exception {
-        grant(List.of(WRITE_ROLE));
+        grant(WRITE_ROLE);
         allowAdminApi();
 
         ImportRun run = importDisplayName(OTHER_REALM_NAME);
@@ -132,7 +148,7 @@ class RealmServiceAccountPermissionsIT extends AbstractImportIT {
     /** Keycloak 26.8.2+ refuses the token itself. Older versions do not check its audience and have no such scope. */
     @Test
     void shouldFailWithUnauthorizedWithoutTheAdminApiScope() throws Exception {
-        grant(List.of(WRITE_ROLE));
+        grant(WRITE_ROLE);
 
         ImportRun run = importDisplayName(REALM_NAME);
 
@@ -152,14 +168,12 @@ class RealmServiceAccountPermissionsIT extends AbstractImportIT {
         assertThat("other realm", realm(OTHER_REALM_NAME).toRepresentation().getDisplayName(), is(expectedOther));
     }
 
-    private void grant(List<String> roleNames) {
+    private void grant(String roleName) {
         RealmResource realm = realm(REALM_NAME);
         String realmManagementId = clientId("realm-management");
-        List<RoleRepresentation> roles = roleNames.stream()
-                .map(name -> realm.clients().get(realmManagementId).roles().get(name).toRepresentation())
-                .toList();
+        RoleRepresentation role = realm.clients().get(realmManagementId).roles().get(roleName).toRepresentation();
         String serviceAccountId = realm.clients().get(clientId(CLIENT)).getServiceAccountUser().getId();
-        realm.users().get(serviceAccountId).roles().clientLevel(realmManagementId).add(roles);
+        realm.users().get(serviceAccountId).roles().clientLevel(realmManagementId).add(List.of(role));
     }
 
     private void allowAdminApi() {
@@ -182,9 +196,13 @@ class RealmServiceAccountPermissionsIT extends AbstractImportIT {
     }
 
     private ImportRun importDisplayName(String realm) throws IOException, InterruptedException {
-        Path file = Files.writeString(directory.resolve("realm.json"), """
+        return runImport("""
                 {"realm": "%s", "displayName": "After"}
                 """.formatted(realm));
+    }
+
+    private ImportRun runImport(String content) throws IOException, InterruptedException {
+        Path file = Files.writeString(directory.resolve("realm.json"), content);
         Path output = directory.resolve("output.log");
         ProcessBuilder builder = new ProcessBuilder(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),

@@ -181,9 +181,9 @@ public class IdentityProviderImportService {
     private void createOrUpdateOrDeleteIdentityProviderMappers(RealmImport realmImport) {
         String realmName = realmImport.getRealm();
         List<IdentityProviderMapperRepresentation> identityProviderMappers = realmImport.getIdentityProviderMappers();
-        List<IdentityProviderMapperRepresentation> existingIdentityProviderMappers = identityProviderMapperRepository.getAll(realmName);
-
         if (identityProviderMappers == null) return;
+
+        List<IdentityProviderMapperRepresentation> existingIdentityProviderMappers = identityProviderMapperRepository.getAll(realmName);
 
         if (importConfigProperties.getManaged().getIdentityProviderMapper() == ImportManagedPropertiesValues.FULL) {
             deleteIdentityProviderMappersMissingInImport(realmName, identityProviderMappers, existingIdentityProviderMappers);

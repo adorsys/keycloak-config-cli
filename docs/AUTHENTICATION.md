@@ -22,11 +22,13 @@ A service account of the imported realm does not need `realm-admin`. Use `keyclo
 
 | Role | Needed for |
 | --- | --- |
-| `manage-realm` | Update the realm. Every import does this, also to store the checksum and remote state. |
-| `view-clients` | Every import reads the client scopes of the realm. |
-| `view-identity-providers` | Every import reads the identity providers of the realm. |
+| `manage-realm` | Every import, because it updates the realm and stores the checksum and remote state. This is enough for realm settings such as `displayName`. |
+| `manage-clients` | `clients` |
+| `view-clients` | Realm roles, and the default client scopes of the realm |
+| `manage-users` | `users` and `groups` |
+| `manage-identity-providers` | `identityProviders` and `identityProviderMappers` |
 
-This is enough for a file that only contains realm settings such as `displayName`. Add the `manage-*` roles of the other resources in your file. Assign them before the first import: the realm is updated first, so a role that is missing for a later step fails the import after the realm was changed.
+Assign them before the first import: the realm is updated first, so a role that is missing for a later step fails the import after the realm was changed. The log names that step, for example `Keycloak refused access while importing identity-providers of realm 'my-realm'`.
 
 The error shows what is missing. With `HTTP 401 Unauthorized`, Keycloak refuses the token itself; on Keycloak 26.8.2+ check the `kc-admin-api` client scope described above. With `HTTP 403 Forbidden`, the token is accepted, but the service account lacks a role or the file is for another realm.
 
