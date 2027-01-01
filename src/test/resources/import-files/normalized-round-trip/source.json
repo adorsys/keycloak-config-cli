@@ -1,0 +1,54 @@
+{
+  "realm": "normalized-round-trip",
+  "enabled": true,
+  "accessTokenLifespan": 420,
+  "roles": {
+    "realm": [
+      {
+        "name": "team-role",
+        "description": "Has one client role",
+        "composite": true,
+        "composites": { "client": { "round-trip-app": ["reader"] } }
+      }
+    ],
+    "client": {
+      "round-trip-app": [{ "name": "reader", "description": "Read access" }]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "round-trip-app",
+      "name": "Round trip",
+      "enabled": true,
+      "publicClient": true,
+      "redirectUris": ["https://app.example.com/*"],
+      "protocolMappers": [
+        {
+          "name": "department",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "department",
+            "claim.name": "department",
+            "jsonType.label": "String",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "identityProviders": [
+    {
+      "alias": "company",
+      "displayName": "Company",
+      "providerId": "oidc",
+      "enabled": true,
+      "config": {
+        "clientId": "round-trip",
+        "clientAuthMethod": "private_key_jwt",
+        "authorizationUrl": "https://idp.example.com/authorize",
+        "tokenUrl": "https://idp.example.com/token"
+      }
+    }
+  ]
+}

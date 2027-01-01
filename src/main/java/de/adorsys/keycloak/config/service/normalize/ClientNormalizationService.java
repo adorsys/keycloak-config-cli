@@ -145,6 +145,13 @@ public class ClientNormalizationService {
             normalizedClient.setAuthenticationFlowBindingOverrides(overrides);
         }
         normalizedClient.setPublicClient(client.isPublicClient());
+
+        // The baseline is a client made in the admin console. Keycloak uses other defaults when these are missing in an
+        // import, so always include them.
+        normalizedClient.setDirectAccessGrantsEnabled(client.isDirectAccessGrantsEnabled());
+        normalizedClient.setFrontchannelLogout(client.isFrontchannelLogout());
+        normalizedClient.setRedirectUris(client.getRedirectUris());
+        normalizedClient.setWebOrigins(client.getWebOrigins());
         return normalizedClient;
     }
 
