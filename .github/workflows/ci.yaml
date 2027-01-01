@@ -223,6 +223,36 @@ jobs:
             keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}-slim.jar
             keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}-slim.jar.sha256
 
+  # Answers quickly whether the packaged CLI works at all. The matrix above covers the details.
+  packaged-cli-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: 21
+
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-21-maven-build-pom-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-21-maven-build-pom
+
+      - name: Package the CLI without tests
+        run: ./mvnw ${MAVEN_CLI_OPTS} -DskipTests package
+
+      - name: Import, plan and update a realm
+        run: python3 .github/scripts/packaged_cli_check.py
+
   build-pom-version:
     runs-on: ubuntu-latest
     timeout-minutes: 10

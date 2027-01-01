@@ -67,6 +67,22 @@ For temporary exceptions, include the tracking issue and when to remove the
 exception. Test the change with the sample reports and a real run before
 changing the policy.
 
+### Checking the packaged CLI
+
+Every pull request has a short check of the packaged JAR. It imports a small realm
+into a new Keycloak, plans an update with `--dry-run` and then applies it, and
+reads the client back after each step. To run it locally with Docker, after
+`./mvnw -DskipTests package`:
+
+```shell
+python3 .github/scripts/packaged_cli_check.py
+```
+
+To see what a failure looks like, add `--expected-uri https://wrong.example.com/`.
+To use a Keycloak that is already running, set `KEYCLOAK_USER` and
+`KEYCLOAK_PASSWORD` and add `--keycloak-url`. The check creates and deletes the
+realm `packaged-cli-check` there.
+
 ## Run this project
 
 Start a local keycloak on port 8080:
