@@ -218,7 +218,11 @@ public class KeycloakImportProvider {
 
     private ImportResource substituteImportResource(ImportResource importResource) {
         if (!isYamlResource(importResource)) {
-            importResource.setValue(substituteContent(importResource.getValue()));
+            String content = importResource.getValue();
+            String substituted = substituteContent(content);
+            importResource.setValue(isJsonResource(importResource)
+                    ? JsonLineBreaks.escapeSubstituted(content, substituted)
+                    : substituted);
         } else if (importConfigProperties.getVarSubstitution().isEnabled()) {
             // file substitutions that add list items must be expanded before the YAML is parsed (#1797)
             importResource.setValue(YamlFragmentIncludes.expand(
@@ -234,6 +238,10 @@ public class KeycloakImportProvider {
     private boolean isYamlResource(ImportResource resource) {
         String filename = resource.getFilename().toLowerCase(Locale.ROOT);
         return filename.endsWith(".yaml") || filename.endsWith(".yml");
+    }
+
+    private boolean isJsonResource(ImportResource resource) {
+        return resource.getFilename().toLowerCase(Locale.ROOT).endsWith(".json");
     }
 
     private String substituteContent(String content) {

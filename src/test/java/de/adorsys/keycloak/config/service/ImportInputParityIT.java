@@ -71,7 +71,7 @@ class ImportInputParityIT extends AbstractImportIT {
 
     @Test
     void shouldResolveTheSameValues() throws Exception {
-        // variables are replaced in the text of a JSON file, but in the parsed values of a YAML file
+        // variables are replaced in the text of a JSON file, but in the parsed values of a YAML file, so quotes need an escape
         Path jsonNotice = write("notice.json.txt", jsonEscape(NOTICE));
         Path yamlNotice = write("notice.txt", NOTICE);
 
@@ -84,6 +84,19 @@ class ImportInputParityIT extends AbstractImportIT {
             assertThat(format + ": display name", realm(format).getDisplayName(), is("Input parity"));
         }
         assertThat("client settings", comparable(client("json")), is(comparable(client("yaml"))));
+    }
+
+    @Test
+    void shouldKeepTheLineBreaksOfTheSameFile() throws Exception {
+        String pem = "-----BEGIN EXAMPLE-----\nZm9v\nYmFy\n-----END EXAMPLE-----\n";
+        String variable = "$(file:UTF-8:" + write("example.pem", pem) + ")";
+
+        assertSuccess(runImport(List.of(
+                write("realm.json", json("json", REDIRECT_URI, variable)),
+                write("realm.yaml", yaml("yaml", REDIRECT_URI, variable))), SUBSTITUTION));
+
+        assertThat("json: description", client("json").getDescription(), is(pem));
+        assertThat("yaml: description", client("yaml").getDescription(), is(pem));
     }
 
     @Test
