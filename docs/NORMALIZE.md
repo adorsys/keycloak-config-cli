@@ -71,6 +71,32 @@ only for bundled baselines; it does not strip private keys from user imports or
 exports. It does not remove other sensitive fields, so review prepared baselines
 before committing them.
 
+## Updating the round trip test
+
+`NormalizedRealmRoundTripIT` normalizes a full export, imports the result and
+compares the new realm with the export. It only runs on the Keycloak version of
+the export. To make an export for a newer version, which needs a baseline first,
+start a new Keycloak with an empty database and create the realm from
+`source.json`:
+
+```sh
+cd src/test/resources/import-files/normalized-round-trip
+/path/to/keycloak/bin/kcadm.sh create realms -f source.json
+```
+
+Stop Keycloak, export the realm without users, and remove the generated keys (requires `jq`):
+
+```sh
+VERSION=26.8.3 # Replace with the target Keycloak version
+/path/to/keycloak/bin/kc.sh export --realm normalized-round-trip --users skip --dir /tmp/export
+jq 'walk(if type == "object" then del(.privateKey, .certificate, .secret, .kid) else . end)' \
+  /tmp/export/normalized-round-trip-realm.json > "export-${VERSION}.json"
+```
+
+Then set `EXPORT_VERSION` in the test and remove the old export. The test ignores
+the IDs, the `access` of a client and the `types` of an identity provider,
+because Keycloak generates or derives them.
+
 ## Missing entries
 keycloak-config-cli will WARN if components that are present in a realm by default are missing from an exported realm.
 An example of such a message is:

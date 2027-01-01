@@ -81,6 +81,9 @@ def policy(version):
         """))
         expect_skip("Persistent invitations require 26.5", scenarios("OrganizationInvitationLifecycleIT",
                     "shouldSendOnceAndPreserveInvitationDuringFullImport"))
+        expect_skip("The export is from 26.8.3", scenarios("NormalizedRealmRoundTripIT", """
+            shouldRecreateTheRealmFromNormalizedYaml shouldRecreateTheRealmFromNormalizedJson
+        """))
         expect_skip("Workflow API unavailable on 25.0.1", scenarios("ImportWorkflowsIT", """
             shouldCreateRealmWithWorkflow shouldNotUpdateUnchangedWorkflow shouldUpdateWorkflow
             shouldDeleteRemovedWorkflow shouldCreateWorkflowFromYamlWithUnquotedOnKey

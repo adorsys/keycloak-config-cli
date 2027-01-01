@@ -75,6 +75,26 @@ public class ClientNormalizationServiceTest {
     }
 
     @Test
+    public void shouldKeepSettingsWithAnotherDefaultDuringImport() {
+        ClientRepresentation client = new ClientRepresentation();
+        client.setClientId("client1");
+        client.setDirectAccessGrantsEnabled(false);
+        client.setFrontchannelLogout(true);
+        client.setRedirectUris(List.of("/*"));
+        client.setWebOrigins(List.of("/*"));
+        when(baselineProvider.getClient(anyString(), anyString())).thenReturn(client);
+        // no difference with the baseline
+        when(javers.compare(any(), any())).thenReturn(mock(Diff.class));
+
+        ClientRepresentation result = service.normalizeClient(client, "26.8.3", new RealmRepresentation());
+
+        assertThat(result.isDirectAccessGrantsEnabled()).isFalse();
+        assertThat(result.isFrontchannelLogout()).isTrue();
+        assertThat(result.getRedirectUris()).containsExactly("/*");
+        assertThat(result.getWebOrigins()).containsExactly("/*");
+    }
+
+    @Test
     public void testNormalizeClient() {
         ClientRepresentation client = new ClientRepresentation();
         client.setClientId("client1");
