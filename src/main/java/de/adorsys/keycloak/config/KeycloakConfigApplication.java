@@ -27,6 +27,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.context.properties.bind.Binder;
 
 import java.util.Arrays;
+import java.util.Map;
 
 @SpringBootApplication(proxyBeanMethods = false)
 @EnableConfigurationProperties(RunConfigProperties.class)
@@ -43,10 +44,22 @@ public class KeycloakConfigApplication {
                 throw new IllegalArgumentException("Dry-run is only available for realm imports");
             }
         });
+        addImageDefaults(application, System.getenv());
         String[] arguments = Arrays.stream(args)
                 .map(KeycloakConfigApplication::normalizeDryRunFlag)
                 .toArray(String[]::new);
         Runtime.getRuntime().exit(SpringApplication.exit(application.run(arguments)));
+    }
+
+    /**
+     * The container image sets DEFAULT_IMPORT_FILES_LOCATIONS. It is applied as a default property, so that
+     * import.files.locations from a config file, an environment variable or the command line replaces it.
+     */
+    static void addImageDefaults(SpringApplication application, Map<String, String> environment) {
+        String locations = environment.get("DEFAULT_IMPORT_FILES_LOCATIONS");
+        if (locations != null && !locations.isBlank()) {
+            application.setDefaultProperties(Map.of("import.files.locations", locations));
+        }
     }
 
     private static String normalizeDryRunFlag(String argument) {
