@@ -309,7 +309,8 @@ public class RealmImportService {
                 return true;
             }
             if ((cause instanceof KeycloakRepositoryException || cause instanceof ImportProcessingException)
-                    && cause.getMessage() != null && cause.getMessage().startsWith("Cannot find ")) {
+                    && cause.getMessage() != null
+                    && (cause.getMessage().startsWith("Cannot find ") || cause.getMessage().contains(" for non existing client "))) {
                 return true;
             }
         }
