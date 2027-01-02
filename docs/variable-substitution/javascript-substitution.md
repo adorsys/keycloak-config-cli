@@ -10,15 +10,21 @@ JavaScript substitution allows you to use JavaScript expressions to dynamically 
 
 ## Enabling JavaScript Substitution
 
-To enable JavaScript substitution, use the following configuration:
+Use the standard JAR or the Docker image. The slim JAR in releases after 6.6.0 does not include the JavaScript engine.
+If you enable script evaluation with the slim JAR, the import stops before it contacts Keycloak, even if the file has no
+expressions. Ordinary variable substitution works with both JARs.
+
+JavaScript substitution is disabled by default. To enable it, use the following configuration:
 
 ```bash
+--import.var-substitution.enabled=true
 --import.var-substitution.script-evaluation-enabled=true
 ```
 
-#### Or via command line
+#### Or with environment variables
 
 ```bash
+export IMPORT_VAR_SUBSTITUTION_ENABLED=true
 export IMPORT_VAR_SUBSTITUTION_SCRIPT_EVALUATION_ENABLED=true
 ```
 

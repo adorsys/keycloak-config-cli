@@ -72,6 +72,18 @@ java -jar keycloak-config-cli-26.5.4.jar \
   --import.files.locations=/path/to/config/*.json
 ```
 
+#### Standard or slim JAR
+
+Releases after 6.6.0 have two JARs for each Keycloak version, with the same command line:
+
+| JAR | Use it for |
+| --- | --- |
+| `keycloak-config-cli-<keycloak-version>.jar` | All features, including [JavaScript substitution](./variable-substitution/javascript-substitution.md) |
+| `keycloak-config-cli-<keycloak-version>-slim.jar` | A smaller file, for imports with ordinary lookups such as `$(env:NAME)` or without substitution |
+
+The Docker image uses the standard JAR.
+[Choosing a CLI JAR](./blog/posts/2026-12-26-choosing-a-cli-jar.md) compares the two in more detail.
+
 ### Build from Source
 
 If you want to build from source:
@@ -81,13 +93,15 @@ git clone https://github.com/adorsys/keycloak-config-cli.git
 cd keycloak-config-cli
 ./mvnw clean package
 
-java -jar ./target/keycloak-config-cli-26.5.4.jar \
+java -jar ./target/keycloak-config-cli.jar \
   --keycloak.url=https://your-keycloak-server.com \
   --keycloak.ssl-verify=true \
   --keycloak.user=admin \
   --keycloak.password=admin \
   --import.files.locations=/path/to/config/*.json
 ```
+
+The build also creates the slim JAR, `target/keycloak-config-cli-slim.jar`.
 
 ### Homebrew (macOS)
 

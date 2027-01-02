@@ -97,6 +97,13 @@ docker pull adorsys/keycloak-config-cli:v6.5.0
 
 Download from [GitHub Releases](https://github.com/adorsys/keycloak-config-cli/releases).
 
+Releases after 6.6.0 have two JARs for each Keycloak version, with the same command line:
+
+| JAR | Use it for |
+| --- | --- |
+| `keycloak-config-cli-<keycloak-version>.jar` | All features, including [JavaScript substitution](variable-substitution/javascript-substitution.md) |
+| `keycloak-config-cli-<keycloak-version>-slim.jar` | A smaller file, for imports with ordinary lookups such as `$(env:NAME)` or without substitution |
+
 ### Helm
 
 ```bash
