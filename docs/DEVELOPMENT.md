@@ -67,6 +67,21 @@ For temporary exceptions, include the tracking issue and when to remove the
 exception. Test the change with the sample reports and a real run before
 changing the policy.
 
+### Comparing the JARs and the Docker image
+
+This builds the JARs and the Docker image from your checkout, and runs the same
+imports with each of them against a new Keycloak. It needs Java 21 and Docker:
+
+```shell
+python3 .github/scripts/packaging_parity.py --build
+```
+
+It creates a realm, repeats the import, changes it and tries an invalid file.
+After each step it compares the realm, client and groups in Keycloak, and checks
+that the IDs stay the same. It also checks that JavaScript substitution works
+with the standard JAR and the image, and that the slim JAR refuses it. The image
+only gets a local tag, and the containers and network are removed afterwards.
+
 ## Run this project
 
 Start a local keycloak on port 8080:

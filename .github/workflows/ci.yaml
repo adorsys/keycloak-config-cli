@@ -223,6 +223,33 @@ jobs:
             keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}-slim.jar
             keycloak-config-cli-${{ matrix.env.KEYCLOAK_VERSION }}-slim.jar.sha256
 
+  # The matrix tests the classes. This runs the packaged JARs and the image, which have their own libraries and entrypoint.
+  packaging-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: 21
+
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-21-maven-build-pom-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-21-maven-build-pom
+
+      - name: Build the JARs and the image, and compare their imports
+        run: python3 .github/scripts/packaging_parity.py --build
+
   build-pom-version:
     runs-on: ubuntu-latest
     timeout-minutes: 10
