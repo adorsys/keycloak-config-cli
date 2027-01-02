@@ -16,7 +16,6 @@ Variable substitution is **disabled by default** and must be explicitly enabled:
 
 ```bash
 export IMPORT_VAR_SUBSTITUTION_ENABLED=true
-export IMPORT_VAR_SUBSTITUTION_JAVASCRIPT_ENABLED=true
 export IMPORT_VAR_SUBSTITUTION_SCRIPT_EVALUATION_ENABLED=true
 ```
 
@@ -25,9 +24,11 @@ export IMPORT_VAR_SUBSTITUTION_SCRIPT_EVALUATION_ENABLED=true
 ```bash
 java -jar keycloak-config-cli.jar \
   --import.var-substitution.enabled=true \
-  --import.var-substitution.javascript.enabled=true \
-  --import.var-substitution.script-evaluation.enabled=true
+  --import.var-substitution.script-evaluation-enabled=true
 ```
+
+Only enable script evaluation if your files contain JavaScript expressions. It needs the standard JAR or the Docker
+image, see [JavaScript substitution](javascript-substitution.md).
 
 ## Security Considerations
 
