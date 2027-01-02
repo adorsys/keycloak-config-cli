@@ -104,6 +104,7 @@
         <maven-scm-plugin.version>2.1.0</maven-scm-plugin.version>
         <maven-surefire-plugin.version>3.2.5</maven-surefire-plugin.version>
         <mockserver.version>9.4.1</mockserver.version>
+        <nimbus-oidc-sdk.version>11.23</nimbus-oidc-sdk.version>
         <pmd-plugin.version>3.25.0</pmd-plugin.version>
         <pmd.version>7.30.0</pmd.version>
         <reproducible-build-maven-plugin.version>0.17</reproducible-build-maven-plugin.version>
@@ -482,6 +483,13 @@
             <groupId>com.unboundid</groupId>
             <artifactId>unboundid-ldapsdk</artifactId>
             <version>${unboundid-ldapsdk.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.nimbusds</groupId>
+            <artifactId>oauth2-oidc-sdk</artifactId>
+            <version>${nimbus-oidc-sdk.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
