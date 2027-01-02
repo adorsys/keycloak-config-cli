@@ -9,6 +9,7 @@ on:
       - feat/documentation
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build:
@@ -34,6 +35,16 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements-docs.txt
+
+      - name: Test the documentation scripts
+        run: python -m unittest discover -s scripts
+
+      # The page keeps the results in the repository when this fails.
+      - name: Refresh the CI results on the documentation site
+        continue-on-error: true
+        run: python scripts/ci_evidence.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fetch current keycloak-config-cli source
         run: git fetch --no-tags origin main:refs/remotes/origin/main
@@ -84,6 +95,13 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements-docs.txt
+
+      # The page keeps the results in the repository when this fails.
+      - name: Refresh the CI results on the documentation site
+        continue-on-error: true
+        run: python scripts/ci_evidence.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build Documentation
         run: mkdocs build --strict

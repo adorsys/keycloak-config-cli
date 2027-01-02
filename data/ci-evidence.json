@@ -1,0 +1,443 @@
+{
+  "run": 53016135976,
+  "finished": "2026-12-31T18:32:21Z",
+  "revision": "ddf43783f2266680da9228d1c66f63fa446f5a4d",
+  "cli": "6.6.1-SNAPSHOT",
+  "versions": [
+    {
+      "keycloak": "21.1.2",
+      "admin_client": "21.1.2",
+      "build": "passed",
+      "checks": null
+    },
+    {
+      "keycloak": "22.0.4",
+      "admin_client": "22.0.4",
+      "build": "passed",
+      "checks": null
+    },
+    {
+      "keycloak": "23.0.7",
+      "admin_client": "23.0.7",
+      "build": "passed",
+      "checks": null
+    },
+    {
+      "keycloak": "24.0.5",
+      "admin_client": "24.0.5",
+      "build": "passed",
+      "checks": null
+    },
+    {
+      "keycloak": "25.0.1",
+      "admin_client": "25.0.1",
+      "build": "passed",
+      "checks": {
+        "passed": {
+          "AttributeNormalizationServiceIT": 3,
+          "AuthFlowNormalizationServiceConfigIT": 4,
+          "AuthFlowNormalizationServiceFlowIT": 3,
+          "AuthorizeImportUsingServiceAccountIT": 5,
+          "ClientAssertionMockIT": 1,
+          "ClientPolicyNormalizationServiceIT": 6,
+          "ClientScopeNormalizationServiceIT": 3,
+          "ClientSecretEncodingMockIT": 1,
+          "CommandLineImportIT": 5,
+          "ComponentNormalizationServiceIT": 5,
+          "CookieMockIT": 1,
+          "DefaultChecksumKeyIT": 4,
+          "FailWhenChecksumChangedIT": 2,
+          "GroupNormalizationServiceIT": 3,
+          "ImportAuthenticationFlowsIT": 58,
+          "ImportAuthenticationFlowsWithManyIdentityProvidersIT": 3,
+          "ImportAuthenticatorConfigIT": 10,
+          "ImportClientPoliciesIT": 7,
+          "ImportClientRolesWithManyClientsIT": 2,
+          "ImportClientScopeMappingsIT": 9,
+          "ImportClientScopesIT": 13,
+          "ImportClientsIT": 47,
+          "ImportComponentsIT": 16,
+          "ImportCompositeRolesIT": 3,
+          "ImportDefaultGroupsIT": 7,
+          "ImportDryRunIT": 5,
+          "ImportExportedRealmIT": 1,
+          "ImportGroupsIT": 53,
+          "ImportIdentityProvidersIT": 14,
+          "ImportJavaScriptSubstitutionIT": 3,
+          "ImportManagedClientsFullIT": 1,
+          "ImportManagedNoDeleteIT": 3,
+          "ImportManagedWithEncryptedStateIT": 2,
+          "ImportMessageBundlesIT": 6,
+          "ImportParallelImportIT": 1,
+          "ImportRealmCustomImportKeyIT": 1,
+          "ImportRealmSubstitutionIT": 6,
+          "ImportRequiredActionsIT": 10,
+          "ImportRolesIT": 54,
+          "ImportScopeMappingsIT": 15,
+          "ImportSimpleRealmIT": 16,
+          "ImportUserFederationIT": 8,
+          "ImportUserProfileIT": 6,
+          "ImportUserUpdateIgnoredPropertiesIT": 1,
+          "ImportUsersIT": 25,
+          "ImportUsersMergeRolesAndGroupsIT": 3,
+          "KeycloakImportProviderIT": 28,
+          "KeycloakProviderIT": 9,
+          "ManagedGroupBoundariesIT": 6,
+          "PackagedJarIT": 2,
+          "PerResourceChecksumKeyIT": 4,
+          "RealmNormalizationServiceIT": 3,
+          "UserFederationNormalizationServiceIT": 2
+        },
+        "others": [
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldCreateRealmWithAuthorizationSettingsWhenFgapV2IsActive",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldGracefullyHandleFgapV2Http501Errors",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldHandleAdminPermissionsClientGracefully",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldHandleAuthorizationResourceCreationWithFgapV2",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldHandleRealmManagementPermissionsWhenFgapV2Active",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldImportAdminPermissionsPoliciesAndScopePermissions",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldImportV2AuthorizationSchemaSuccessfully",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldSkipAdminPermissionsClientWhenIncludedInImport",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldTransformResourcePlaceholdersCorrectlyForFgapV2",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportAuthorizationFgapV2CompatibilityIT.shouldUpdateAuthorizationSettingsWhenFgapV2Returns501",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportFgapV2SkipIT.shouldHandleAdminPermissionsWithPolicies",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportFgapV2SkipIT.shouldSkipAdminPermissionsClientOnUpdate",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportFgapV2SkipServerInfoIT.shouldImportAdminPermissionsClientWithFlowOverride",
+            "result": "expected skip",
+            "reason": "FGAP v2 requires 26.2"
+          },
+          {
+            "test": "ImportIdentityProviderTypesIT.shouldCreateIdentityProviderWithTypes",
+            "result": "expected skip",
+            "reason": "Identity provider types require 26.5"
+          },
+          {
+            "test": "ImportIdentityProviderTypesIT.shouldUpdateIdentityProviderWithTypes",
+            "result": "expected skip",
+            "reason": "Identity provider types require 26.5"
+          },
+          {
+            "test": "ImportOrganizationsIT.shouldFailImportWhenKeycloakRefusesAnOrganizationChange",
+            "result": "not applicable",
+            "reason": "pre-keycloak26 excludes ImportOrganizationsIT at compile time"
+          },
+          {
+            "test": "ImportOrganizationsIT.shouldImportAndKeepOrganizationDomainRouting",
+            "result": "not applicable",
+            "reason": "pre-keycloak26 excludes ImportOrganizationsIT at compile time"
+          },
+          {
+            "test": "ImportOrganizationsIT.shouldImportIndependentLinkSettingsForSharedIdentityProviderIdempotently",
+            "result": "not applicable",
+            "reason": "pre-keycloak26 excludes ImportOrganizationsIT at compile time"
+          },
+          {
+            "test": "ImportOrganizationsIT.shouldImportManyOrganizationsWithPagination",
+            "result": "not applicable",
+            "reason": "pre-keycloak26 excludes ImportOrganizationsIT at compile time"
+          },
+          {
+            "test": "ImportOrganizationsIT.shouldImportOrganizationGroups",
+            "result": "not applicable",
+            "reason": "pre-keycloak26 excludes ImportOrganizationsIT at compile time"
+          },
+          {
+            "test": "ImportOrganizationsIT.shouldImportOrganizations",
+            "result": "not applicable",
+            "reason": "pre-keycloak26 excludes ImportOrganizationsIT at compile time"
+          },
+          {
+            "test": "ImportOrganizationsIT.shouldManageOrganizationMembersBeyondFirstPage",
+            "result": "not applicable",
+            "reason": "pre-keycloak26 excludes ImportOrganizationsIT at compile time"
+          },
+          {
+            "test": "ImportParallelImportIT.shouldUpdateRealm",
+            "result": "expected skip",
+            "reason": "keycloak/keycloak#40689, review when moving off 25.0.1"
+          },
+          {
+            "test": "ImportRealmWithPasskeyPropertiesIT.shouldImportRealmWithPasskeysDisabled",
+            "result": "not applicable",
+            "reason": "Pre-26 profile excludes passkey settings introduced in 26.7"
+          },
+          {
+            "test": "ImportRealmWithPasskeyPropertiesIT.shouldImportRealmWithPasskeysEnabled",
+            "result": "not applicable",
+            "reason": "Pre-26 profile excludes passkey settings introduced in 26.7"
+          },
+          {
+            "test": "ImportRealmWithPasskeyPropertiesIT.shouldPreservePasskeySettingsWhenUpdatingRealm",
+            "result": "not applicable",
+            "reason": "Pre-26 profile excludes passkey settings introduced in 26.7"
+          },
+          {
+            "test": "ImportUserProfileIT.shouldCreateRealmButNoUserProfileEnabled",
+            "result": "expected skip",
+            "reason": "Legacy profile switch removed in Keycloak 23"
+          },
+          {
+            "test": "ImportUserProfileIT.shouldCreateRealmWithDefaultValue",
+            "result": "expected skip",
+            "reason": "Profile default values require 26.4"
+          },
+          {
+            "test": "ImportUserProfileIT.shouldUpdateRealmByRemoveProfileWhenSwitchedOff",
+            "result": "expected skip",
+            "reason": "Legacy profile switch removed in Keycloak 23"
+          },
+          {
+            "test": "ImportWorkflowConcurrencyIT.shouldRestartAndCancelImportedWorkflowsOnLogin",
+            "result": "expected skip",
+            "reason": "Workflow concurrency requires 26.6"
+          },
+          {
+            "test": "ImportWorkflowsIT.shouldCreateRealmWithWorkflow",
+            "result": "expected skip",
+            "reason": "Workflow API unavailable on 25.0.1"
+          },
+          {
+            "test": "ImportWorkflowsIT.shouldCreateWorkflowFromYamlWithUnquotedOnKey",
+            "result": "expected skip",
+            "reason": "Workflow API unavailable on 25.0.1"
+          },
+          {
+            "test": "ImportWorkflowsIT.shouldDeleteRemovedWorkflow",
+            "result": "expected skip",
+            "reason": "Workflow API unavailable on 25.0.1"
+          },
+          {
+            "test": "ImportWorkflowsIT.shouldNotUpdateUnchangedWorkflow",
+            "result": "expected skip",
+            "reason": "Workflow API unavailable on 25.0.1"
+          },
+          {
+            "test": "ImportWorkflowsIT.shouldUpdateWorkflow",
+            "result": "expected skip",
+            "reason": "Workflow API unavailable on 25.0.1"
+          },
+          {
+            "test": "OrganizationInvitationLifecycleIT.shouldSendOnceAndPreserveInvitationDuringFullImport",
+            "result": "expected skip",
+            "reason": "Persistent invitations require 26.5"
+          }
+        ]
+      }
+    },
+    {
+      "keycloak": "26.0.5",
+      "admin_client": "26.0.2",
+      "build": "passed",
+      "checks": null
+    },
+    {
+      "keycloak": "26.1.0",
+      "admin_client": "26.0.4",
+      "build": "passed",
+      "checks": null
+    },
+    {
+      "keycloak": "26.5.5",
+      "admin_client": "26.0.8",
+      "build": "passed",
+      "checks": null
+    },
+    {
+      "keycloak": "26.6.2",
+      "admin_client": "26.0.8",
+      "build": "passed",
+      "checks": null
+    },
+    {
+      "keycloak": "26.7.4",
+      "admin_client": "26.0.13",
+      "build": "passed",
+      "checks": null
+    },
+    {
+      "keycloak": "26.8.3",
+      "admin_client": "26.0.13",
+      "build": "passed",
+      "checks": {
+        "passed": {
+          "AttributeNormalizationServiceIT": 3,
+          "AuthFlowNormalizationServiceConfigIT": 4,
+          "AuthFlowNormalizationServiceFlowIT": 3,
+          "AuthorizeImportUsingServiceAccountIT": 5,
+          "ClientAssertionMockIT": 1,
+          "ClientPolicyNormalizationServiceIT": 6,
+          "ClientScopeNormalizationServiceIT": 3,
+          "ClientSecretEncodingMockIT": 1,
+          "CommandLineImportIT": 5,
+          "ComponentNormalizationServiceIT": 5,
+          "CookieMockIT": 1,
+          "DefaultChecksumKeyIT": 4,
+          "FailWhenChecksumChangedIT": 2,
+          "GroupNormalizationServiceIT": 3,
+          "ImportAuthenticationFlowsIT": 58,
+          "ImportAuthenticationFlowsWithManyIdentityProvidersIT": 3,
+          "ImportAuthenticatorConfigIT": 10,
+          "ImportAuthorizationFgapV2CompatibilityIT": 10,
+          "ImportClientPoliciesIT": 7,
+          "ImportClientRolesWithManyClientsIT": 2,
+          "ImportClientScopeMappingsIT": 9,
+          "ImportClientScopesIT": 13,
+          "ImportClientsIT": 37,
+          "ImportComponentsIT": 16,
+          "ImportCompositeRolesIT": 3,
+          "ImportDefaultGroupsIT": 7,
+          "ImportDryRunIT": 5,
+          "ImportFgapV2SkipIT": 2,
+          "ImportFgapV2SkipServerInfoIT": 1,
+          "ImportGroupsIT": 53,
+          "ImportIdentityProviderTypesIT": 2,
+          "ImportIdentityProvidersIT": 14,
+          "ImportJavaScriptSubstitutionIT": 3,
+          "ImportManagedClientsFullIT": 1,
+          "ImportManagedNoDeleteIT": 3,
+          "ImportManagedWithEncryptedStateIT": 2,
+          "ImportMessageBundlesIT": 6,
+          "ImportOrganizationsIT": 7,
+          "ImportParallelImportIT": 2,
+          "ImportRealmCustomImportKeyIT": 1,
+          "ImportRealmSubstitutionIT": 6,
+          "ImportRealmWithPasskeyPropertiesIT": 3,
+          "ImportRequiredActionsIT": 10,
+          "ImportRolesIT": 54,
+          "ImportScopeMappingsIT": 15,
+          "ImportSimpleRealmIT": 16,
+          "ImportUserFederationIT": 8,
+          "ImportUserProfileIT": 7,
+          "ImportUserUpdateIgnoredPropertiesIT": 1,
+          "ImportUsersIT": 25,
+          "ImportUsersMergeRolesAndGroupsIT": 3,
+          "ImportWorkflowConcurrencyIT": 1,
+          "ImportWorkflowsIT": 5,
+          "KeycloakImportProviderIT": 28,
+          "KeycloakProviderIT": 9,
+          "ManagedGroupBoundariesIT": 6,
+          "OrganizationInvitationLifecycleIT": 1,
+          "PackagedJarIT": 2,
+          "PerResourceChecksumKeyIT": 4,
+          "RealmNormalizationServiceIT": 3,
+          "UserFederationNormalizationServiceIT": 2
+        },
+        "others": [
+          {
+            "test": "ImportClientsIT.shouldAddAuthzPoliciesForRealmManagement",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportClientsIT.shouldNotTriggerErrorWhenReferencingInvalidUuidInFineGrainedAuthz",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportClientsIT.shouldRemoveAuthzPoliciesForRealmManagement",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportClientsIT.shouldRemoveClientAndAuthzPoliciesForRealmManagement",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportClientsIT.shouldUpdateAuthzPoliciesForRealmManagement",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportClientsIT.shouldUpdateAuthzPoliciesPerGroupsWithPlaceholdersForRealmManagement",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportClientsIT.shouldUpdateAuthzPoliciesPerIdentityProvidersForRealmManagement",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportClientsIT.shouldUpdateAuthzPoliciesPerIdentityProvidersWithPlaceholdersForRealmManagement",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportClientsIT.shouldUpdateAuthzPoliciesPerRolesWithPlaceholdersForRealmManagement",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportClientsIT.updateRealmWithClientWithMoreThan100RolesInRealmManagementAuthorization",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportExportedRealmIT.shouldImportExportedRealm",
+            "result": "expected skip",
+            "reason": "FGAP v2 replaces legacy realm-management authorization from 26.2"
+          },
+          {
+            "test": "ImportUserProfileIT.shouldCreateRealmButNoUserProfileEnabled",
+            "result": "expected skip",
+            "reason": "Legacy profile switch removed in Keycloak 23"
+          },
+          {
+            "test": "ImportUserProfileIT.shouldUpdateRealmByRemoveProfileWhenSwitchedOff",
+            "result": "expected skip",
+            "reason": "Legacy profile switch removed in Keycloak 23"
+          }
+        ]
+      }
+    }
+  ]
+}

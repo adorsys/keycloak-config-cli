@@ -12,5 +12,6 @@ This section covers the compatibility matrix, known limitations, and guidelines 
 ## Key Topics
 
 - [Keycloak Versions](keycloak-versions.md) - Details on supported Keycloak versions and their mapping with keycloak-config-cli.
+- [Test Results](test-results.md) - Results of the last CI run for each tested Keycloak version, with skipped tests and their reasons.
 - [Red Hat SSO Compatibility](../docker-helm/RedHat-SSO-compatibility.md) - Specific guidelines for RH-SSO deployments.
 - [Limitations](limitations.md) - Known bounds, unsupported features, and workarounds.

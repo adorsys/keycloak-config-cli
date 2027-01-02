@@ -10,6 +10,7 @@ edit_uri: ""
 
 hooks:
   - scripts/mkdocs_hooks.py
+  - scripts/ci_evidence.py
 
 
 docs_dir: docs
@@ -171,6 +172,7 @@ nav:
       - Compatibility:
           - Overview: compatibility/overview.md
           - Keycloak Versions: compatibility/keycloak-versions.md
+          - Test Results: compatibility/test-results.md
           - Red Hat SSO: compatibility/rhso-support.md
           - Limitations: compatibility/limitations.md
       - Organizations:
