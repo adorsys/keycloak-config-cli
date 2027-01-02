@@ -35,3 +35,11 @@ Start the documentation.
 ```Bash
 mkdocs serve
 ```
+
+The page with the test results per Keycloak version shows `data/ci-evidence.json`.
+To update this file with the last CI run of `main`, set `GITHUB_TOKEN` to a token
+that can read public repositories and run:
+
+```Bash
+python scripts/ci_evidence.py
+```

@@ -30,6 +30,9 @@ The authoritative list and profile-selection rules are in the source
 Documentation CI extracts the `KEYCLOAK_VERSION` entries from that file and
 fails if this page omits a tested version.
 
+See [Test results per Keycloak version](test-results.md) for the results of the
+last CI run, including the tests that were skipped and why.
+
 ## Choose an image
 
 For production, use an immutable image tag containing both the
